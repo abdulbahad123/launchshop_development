@@ -259,6 +259,32 @@ class HomeController extends Controller
             });
         }
 
+        if ($data['ubs']->theme == 'jewellery' && $data['flash_items']->count() < 4) {
+            $existingIds = $data['flash_items']->pluck('item_id')->filter()->toArray();
+            $moreItems = DB::table('user_items')->where('user_items.user_id', $user->id)
+                ->where('user_items.status', 1)
+                ->whereNotIn('user_items.id', $existingIds)
+                ->join('user_item_contents', 'user_items.id', '=', 'user_item_contents.item_id')
+                ->leftJoin('user_item_categories', function ($join) use ($userCurrentLang) {
+                    $join->on('user_item_contents.category_id', '=', 'user_item_categories.id')
+                        ->where('user_item_categories.language_id', '=', $userCurrentLang->id);
+                })
+                ->select('user_items.*', 'user_items.id AS item_id', 'user_item_contents.*', 'user_item_categories.name AS category', 'user_item_categories.slug AS category_slug')
+                ->orderBy('user_items.id', 'DESC')
+                ->where('user_item_contents.language_id', '=', $userCurrentLang->id)
+                ->take(4 - $data['flash_items']->count())
+                ->get();
+
+            foreach ($moreItems as $mi) {
+                $mi->flash = 1;
+                $mi->flash_amount = !empty($mi->flash_amount) && $mi->flash_amount > 0 ? $mi->flash_amount : 15;
+                $mi->start_date = !empty($mi->start_date) ? $mi->start_date : date('Y-m-d');
+                $mi->end_date = !empty($mi->end_date) ? $mi->end_date : date('Y-m-d', strtotime('+30 days'));
+                $mi->end_time = !empty($mi->end_time) ? $mi->end_time : '23:59';
+                $data['flash_items']->push($mi);
+            }
+        }
+
 
         $data['keywords'] = json_decode($userCurrentLang->keywords, true);
 

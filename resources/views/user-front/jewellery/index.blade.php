@@ -110,14 +110,14 @@
 
   @if ($ubs->category_section == 1)
     <!-- Category Area Start (Task 2) -->
-    <section class="jewellery-category-section py-80 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+    <section class="jewellery-category-section pt-30 pb-50 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
       <div class="container">
         {{-- Centered Section Header --}}
         <div class="jewellery-section-header text-center mb-40">
           <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
             <span class="gold-accent-line"></span>
             <h2 class="section-main-title mb-0">
-              {{ $userSec->category_section_title ?? ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) }}
+              {!! !empty($userSec->category_section_title) ? str_replace(['<br>', '<br/>', '<br />', '&lt;br&gt;', '&lt;br/&gt;'], ' ', $userSec->category_section_title) : ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) !!}
             </h2>
             <span class="gold-accent-line"></span>
           </div>
@@ -226,9 +226,11 @@
             $b1_sub = !empty($b1->subtitle) ? $b1->subtitle : ($keywords['Flat 20% OFF'] ?? __('Flat 20% OFF'));
             $b1_btn = !empty($b1->button_text) ? $b1->button_text : ($keywords['Shop Discount'] ?? __('Shop Discount'));
             $b1_url = !empty($b1->banner_url) ? $b1->banner_url : route('front.user.shop', getParam());
-            $b1_img = !empty($b1->banner_img) 
-                ? asset('assets/front/img/user/banners/' . $b1->banner_img)
-                : asset('assets/user-front/images/jewellery/promo_banner_cream.png');
+            
+            $b1_img = asset('assets/user-front/images/jewellery/promo_ring_transparent.png');
+            if (!empty($b1->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b1->banner_img)) && !str_contains($b1->banner_img, 'cream')) {
+                $b1_img = asset('assets/front/img/user/banners/' . $b1->banner_img);
+            }
           @endphp
 
           <div class="col-lg-6 col-12 mb-30" data-aos="fade-right" data-aos-delay="100">
@@ -260,9 +262,11 @@
             $b2_sub = !empty($b2->subtitle) ? $b2->subtitle : ($keywords['Classic Designs for Every Celebration'] ?? __('Classic Designs for Every Celebration'));
             $b2_btn = !empty($b2->button_text) ? $b2->button_text : ($keywords['Explore Now'] ?? __('Explore Now'));
             $b2_url = !empty($b2->banner_url) ? $b2->banner_url : route('front.user.shop', getParam());
-            $b2_img = !empty($b2->banner_img) 
-                ? asset('assets/front/img/user/banners/' . $b2->banner_img)
-                : asset('assets/user-front/images/jewellery/promo_banner_emerald.png');
+            
+            $b2_img = asset('assets/user-front/images/jewellery/promo_necklace_art.png');
+            if (!empty($b2->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b2->banner_img)) && !str_contains($b2->banner_img, 'emerald')) {
+                $b2_img = asset('assets/front/img/user/banners/' . $b2->banner_img);
+            }
           @endphp
 
           <div class="col-lg-6 col-12 mb-30" data-aos="fade-left" data-aos-delay="150">

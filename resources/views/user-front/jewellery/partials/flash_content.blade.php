@@ -108,15 +108,25 @@
                 </a>
 
                 {{-- Flash Countdown Badge (If Flash Active) --}}
-                @if ($item->flash == 1 && !empty($item->end_date))
+                @if ($isFlash)
+                  @php
+                    $calcEndDate = !empty($item->end_date) ? $item->end_date : date('Y-m-d', strtotime('+30 days'));
+                    $calcEndTime = !empty($item->end_time) ? $item->end_time : '23:59';
+                  @endphp
                   <div class="jewellery-flash-badge product-countdown"
-                    data-start_date="{{ $item->start_date }}"
-                    data-end_time="{{ $item->end_time }}"
-                    data-end_date="{{ $item->end_date }}"
+                    data-start_date="{{ $item->start_date ?? date('Y-m-d') }}"
+                    data-end_time="{{ $calcEndTime }}"
+                    data-end_date="{{ $calcEndDate }}"
                     data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
                     data-item_id="{{ $item->item_id }}">
-                    <i class="fal fa-clock me-1"></i>
-                    <span class="count-value_{{ $item->item_id }} fw-bold"></span>
+                    <i class="fal fa-clock me-1 text-gold"></i>
+                    <span class="days"><span class="count-value_{{ $item->item_id }}">00</span>d</span>
+                    <span class="colon-sep">:</span>
+                    <span class="hours"><span class="count-value_{{ $item->item_id }}">00</span>h</span>
+                    <span class="colon-sep">:</span>
+                    <span class="minutes"><span class="count-value_{{ $item->item_id }}">00</span>m</span>
+                    <span class="colon-sep">:</span>
+                    <span class="seconds"><span class="count-value_{{ $item->item_id }}">00</span>s</span>
                   </div>
                 @endif
 
