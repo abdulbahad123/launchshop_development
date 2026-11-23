@@ -237,41 +237,34 @@
 
       if (input.files && input.files[0]) {
         var file = input.files[0];
-        if (file.type === 'image/svg+xml') {
-          var reader = new FileReader();
-          reader.onload = function(e) {
-            $('.showImage img').attr('src', e.target.result);
-          };
-          reader.readAsDataURL(file);
-          return;
-        }
-
-        var img = new Image();
-        var objectUrl = URL.createObjectURL(file);
-        img.onload = function() {
-          var actualW = this.naturalWidth;
-          var actualH = this.naturalHeight;
-          URL.revokeObjectURL(objectUrl);
-
-          if (actualW !== recW || actualH !== recH) {
-            var relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
-            var msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
-            if (errEl) {
-              errEl.innerHTML = msg;
-            }
-            input.value = '';
+        var reader = new FileReader();
+        reader.onload = function(e) {
+          var dataUrl = e.target.result;
+          if (file.type === 'image/svg+xml') {
+            $('.showImage img').attr('src', dataUrl);
             return;
           }
 
-          $('.showImage img').attr('src', this.src);
+          var img = new Image();
+          img.onload = function() {
+            var actualW = this.naturalWidth;
+            var actualH = this.naturalHeight;
+
+            if (actualW !== recW || actualH !== recH) {
+              var relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
+              var msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
+              if (errEl) {
+                errEl.innerHTML = msg;
+              }
+              input.value = '';
+              return;
+            }
+
+            $('.showImage img').attr('src', dataUrl);
+          };
+          img.src = dataUrl;
         };
-        img.onerror = function() {
-          URL.revokeObjectURL(objectUrl);
-        };
-        img.src = objectUrl;
-      }
-    };
-        reader.readAsDataURL(input.files[0]);
+        reader.readAsDataURL(file);
       }
     }
     function previewCategoryBgImg(input) {
