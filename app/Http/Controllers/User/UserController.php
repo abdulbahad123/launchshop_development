@@ -114,6 +114,12 @@ class UserController extends Controller
             }
         }
 
+        // If package is expired, redirect directly to extend package page instead of the dashboard
+        $activeOrPendingPackage = \App\Http\Helpers\UserPermissionHelper::currPackageOrPending($user->id);
+        if (is_null($activeOrPendingPackage) && !Session::has('staff_id')) {
+            return redirect()->route('user.plan.extend.index');
+        }
+
         if ($user->preview_template == 1) {
             $this->seedMockOrdersIfNecessary($user);
         }

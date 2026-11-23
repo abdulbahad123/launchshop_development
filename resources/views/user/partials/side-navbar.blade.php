@@ -4,9 +4,18 @@
       ->first();
   $user = Auth::guard('web')->user();
   $package = \App\Http\Helpers\UserPermissionHelper::currPackageOrPending($user->id);
+  $isExpired = is_null($package);
   if (!empty($user)) {
       $permissions = \App\Http\Helpers\UserPermissionHelper::packagePermission($user->id);
       $permissions = json_decode($permissions, true);
+  }
+  if ($isExpired) {
+      $permissions = [
+          'Shop Management', 'Products', 'Categories', 'Subcategories', 'Product Labels', 'Product Variants',
+          'Orders', 'Sales Report', 'Coupons', 'Shipping Charges', 'Shipping Integration', 'Currencies',
+          'Registered Customers', 'Staff Management', 'Push Notification', 'Pages', 'Custom Page',
+          'Subscribers', 'QR Builder', 'Shop Settings', 'Custom Domain', 'Subdomain'
+      ];
   }
 
   if (Session::has('staff_id')) {
@@ -62,7 +71,31 @@
       }
   }
 @endphp
-<div class="sidebar sidebar-style-2" data-background-color="dark2">
+@if ($isExpired)
+<style>
+  .sidebar.is-expired .sidebar-lock-badge {
+    color: #f59e0b !important;
+    font-size: 11px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .sidebar.is-expired .nav-primary > .nav-item > a .sidebar-lock-badge {
+    position: absolute;
+    right: 36px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .sidebar.is-expired .nav-primary > .nav-item:not(.has-caret) > a .sidebar-lock-badge {
+    right: 18px;
+  }
+  .sidebar.is-expired .nav-collapse li > a .sidebar-lock-badge {
+    float: right;
+    margin-top: 4px;
+    font-size: 10px;
+  }
+</style>
+@endif
+<div class="sidebar sidebar-style-2 {{ $isExpired ? 'is-expired' : '' }}" data-background-color="dark2">
   <div class="d-flex justify-content-end pt-3 pr-3 pb-0 d-lg-none" style="position: relative; z-index: 10000;">
     <button type="button" class="btn btn-icon btn-sm text-white bg-transparent border-0 mobile-sidebar-close" style="font-size: 22px; cursor: pointer; position: relative; z-index: 10001; padding: 5px 10px;">
       <i class="fas fa-times"></i>
@@ -97,10 +130,13 @@
           <div class="clearfix"></div>
           <div class="collapse in" id="collapseExample">
             <ul class="nav">
-              @if (!is_null($package))
+              @if (!is_null($package) || $isExpired)
                 <li>
-                  <a href="{{ route('user-profile-update', ['language' => $defaultLang]) }}">
+                  <a href="{{ $isExpired ? route('user.plan.extend.index') : route('user-profile-update', ['language' => $defaultLang]) }}">
                     <span class="link-collapse">{{ __('Edit Profile') }}</span>
+                    @if ($isExpired)
+                      <i class="fas fa-lock sidebar-lock-badge float-right"></i>
+                    @endif
                   </a>
                 </li>
               @endif
@@ -130,16 +166,19 @@
           </div>
         </div>
         @if (!Session::has('staff_id'))
-        <li class="nav-item
+        <li class="nav-item dashboard-nav-item
                 @if (request()->path() == 'user/dashboard') active @endif">
-          <a href="{{ route('user-dashboard') }}">
+          <a href="{{ $isExpired ? route('user.plan.extend.index') : route('user-dashboard') }}">
             <i class="fas fa-tachometer-alt"></i>
             <p>{{ __('Dashboard') }}</p>
+            @if ($isExpired)
+              <i class="fas fa-lock sidebar-lock-badge"></i>
+            @endif
           </a>
         </li>
         @endif
 
-        @if (!is_null($package))
+        @if (!is_null($package) || $isExpired)
           {{-- START SHOP MANAGEMENT --}}
           <li
             class="nav-item
@@ -397,7 +436,7 @@
           </li>
           {{-- END SHOP MANAGEMENT --}}
         @endif
-        @if (!is_null($package))
+        @if (!is_null($package) || $isExpired)
           @if (hasStaffPerm('Coupons'))
           <li class=" nav-item @if (request()->routeIs('user.coupon.index')) active @endif">
             <a href="{{ route('user.coupon.index') }}">
@@ -440,7 +479,7 @@
           @endif
         @endif
         {{-- Registered Users --}}
-        @if (!is_null($package) && hasStaffPerm('Registered Customers'))
+        @if ((!is_null($package) || $isExpired) && hasStaffPerm('Registered Customers'))
           <li
             class="nav-item
          @if (request()->path() == 'user/register/users') active
@@ -486,7 +525,7 @@
         @endif
 
         {{-- Staff Management --}}
-        @if (!is_null($package) && !empty($permissions) && in_array('Staff Management', $permissions) && hasStaffPerm('Staff Management'))
+        @if ((!is_null($package) || $isExpired) && !empty($permissions) && in_array('Staff Management', $permissions) && hasStaffPerm('Staff Management'))
           <li
             class="nav-item
               @if (request()->routeIs('user.role.*')) active
@@ -517,7 +556,7 @@
           </li>
         @endif
 
-        @if (!is_null($package))
+        @if (!is_null($package) || $isExpired)
           @if (hasStaffPerm('Pages') && (empty($admin->role) || (!empty($permissions) && in_array('Pages', $permissions))))
             {{-- Dynamic Pages --}}
             <li
@@ -1176,7 +1215,7 @@
           @endif
         @endif
 
-        @if (!is_null($package) && hasStaffPerm('Subscribers'))
+        @if ((!is_null($package) || $isExpired) && hasStaffPerm('Subscribers'))
           {{-- Subscribers --}}
           <li
             class="nav-item
@@ -1213,7 +1252,7 @@
         {{-- membership --}}
         @if (!Session::has('staff_id'))
         <li
-          class="nav-item
+          class="nav-item membership-nav-item
           @if (request()->routeIs('user.payment-log.index')) active
           @elseif(request()->routeIs('user.plan.extend.index')) active
           @elseif(request()->routeIs('user.plan.extend.checkout')) active @endif">
@@ -1281,7 +1320,7 @@
         @endif
 
 
-        @if (!is_null($package) && hasStaffPerm('Shop Settings'))
+        @if ((!is_null($package) || $isExpired) && hasStaffPerm('Shop Settings'))
           <li
             class="nav-item
                     @if (request()->routeIs('user.theme.version')) active
@@ -1402,7 +1441,7 @@
 
 
 
-                @if (!is_null($package))
+                @if (!is_null($package) || $isExpired)
                   {{-- Start Payment getway --}}
                   <li
                     class="submenu @if (request()->routeIs('user.gateway.index')) selected   @elseif(request()->routeIs('user.gateway.offline')) selected @endif">
@@ -1432,7 +1471,7 @@
                 @endif
 
                 {{-- Domain & URL --}}
-                @if (!is_null($package))
+                @if (!is_null($package) || $isExpired)
                   <li
                     class="submenu
               @if (request()->routeIs('user-domains')) selected
@@ -1482,6 +1521,58 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    @if ($isExpired)
+    var extendUrl = "{{ route('user.plan.extend.index') }}";
+
+    // 1. Point all leaf nav links (except inside Membership) to extendUrl and attach lock badge
+    var allLeafLinks = document.querySelectorAll('.sidebar.is-expired .nav-primary li:not(.membership-nav-item) a:not([data-toggle="collapse"])');
+    allLeafLinks.forEach(function(link) {
+        link.setAttribute('href', extendUrl);
+        if (!link.querySelector('.sidebar-lock-badge')) {
+            var lock = document.createElement('i');
+            lock.className = 'fas fa-lock sidebar-lock-badge';
+            lock.title = "{{ __('Membership Expired - Extend Package to unlock') }}";
+            link.appendChild(lock);
+        }
+    });
+
+    // 2. Add lock icon to accordion parent toggles (Shop Management, Pages, Settings, etc.)
+    var parentToggles = document.querySelectorAll('.sidebar.is-expired .nav-primary > li.nav-item:not(.membership-nav-item) > a[data-toggle="collapse"]');
+    parentToggles.forEach(function(toggle) {
+        toggle.parentElement.classList.add('has-caret');
+        if (!toggle.querySelector('.sidebar-lock-badge')) {
+            var lock = document.createElement('i');
+            lock.className = 'fas fa-lock sidebar-lock-badge';
+            lock.title = "{{ __('Membership Expired - Extend Package to unlock') }}";
+            var caret = toggle.querySelector('.caret');
+            if (caret) {
+                toggle.insertBefore(lock, caret);
+            } else {
+                toggle.appendChild(lock);
+            }
+        }
+    });
+
+    // 3. Add lock icon to nested sub-accordions (e.g. Products, Orders)
+    var submenuToggles = document.querySelectorAll('.sidebar.is-expired .nav-collapse li.submenu > a[data-toggle="collapse"]');
+    submenuToggles.forEach(function(toggle) {
+        if (!toggle.querySelector('.sidebar-lock-badge')) {
+            var lock = document.createElement('i');
+            lock.className = 'fas fa-lock sidebar-lock-badge';
+            lock.style.float = 'right';
+            lock.style.marginRight = '10px';
+            lock.style.marginTop = '4px';
+            lock.title = "{{ __('Membership Expired - Extend Package to unlock') }}";
+            var caret = toggle.querySelector('.caret');
+            if (caret) {
+                toggle.insertBefore(lock, caret);
+            } else {
+                toggle.appendChild(lock);
+            }
+        }
+    });
+    @endif
+
     var searchForm = document.getElementById('sidebarSearchForm');
     var searchInput = document.querySelector('.sidebar-search');
     if (searchForm) {
