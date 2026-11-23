@@ -67,22 +67,23 @@
             $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
             $checkWishList = $customer_id ? checkWishList($item->item_id, $customer_id) : false;
 
-            $currentPrice = $item->flash == 1
+            $isFlash = !empty($item->flash) && $item->flash == 1;
+            $currentPrice = $isFlash && !empty($item->flash_amount)
                 ? ($item->current_price - $item->current_price * ($item->flash_amount / 100))
-                : $item->current_price;
-            $oldPrice = $item->flash == 1
-                ? $item->current_price
-                : $item->previous_price;
+                : ($item->current_price ?? 0);
+            $oldPrice = $isFlash
+                ? ($item->current_price ?? 0)
+                : ($item->previous_price ?? 0);
 
             $discountPercent = 0;
-            if ($item->flash == 1 && $item->flash_amount > 0) {
+            if ($isFlash && !empty($item->flash_amount) && $item->flash_amount > 0) {
                 $discountPercent = round($item->flash_amount);
             } elseif (!empty($oldPrice) && $oldPrice > $currentPrice) {
                 $discountPercent = round((($oldPrice - $currentPrice) / $oldPrice) * 100);
             }
 
             $ratingVal = !empty($item->rating) && $item->rating > 0 ? (float)$item->rating : 4.8;
-            $reviewsCount = reviewCount($item->item_id);
+            $reviewsCount = reviewCount($item->item_id ?? 0);
           @endphp
 
           <div class="col-xl-3 col-lg-4 col-md-6 col-6 mb-30" data-aos="fade-up" data-aos-delay="{{ ($loop->index % 4) * 100 + 100 }}">
@@ -135,15 +136,17 @@
                     <i class="fal fa-random"></i>
                   </a>
 
-                  @if ($item->item_type == 'digital')
+                  @if (!empty($item->type) && $item->type == 'digital')
                     <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
                       class="btn btn-action-circle" data-bs-toggle="tooltip" title="{{ $keywords['View'] ?? __('View') }}">
                       <i class="fal fa-shopping-bag"></i>
                     </a>
                   @else
                     <a href="javascript:void(0)"
-                      data-url="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
-                      class="btn btn-action-circle add-to-cart-btn" data-bs-toggle="tooltip" title="{{ $keywords['Add to Cart'] ?? __('Add to Cart') }}">
+                      data-totalVari="{{ check_variation($item->item_id ?? 0) }}"
+                      data-variations="{{ check_variation($item->item_id ?? 0) > 0 ? 'yes' : null }}"
+                      data-href="{{ route('front.user.add.cart', ['id' => $item->item_id ?? 0, getParam()]) }}"
+                      class="btn btn-action-circle cart-link" data-bs-toggle="tooltip" title="{{ $keywords['Add to Cart'] ?? __('Add to Cart') }}">
                       <i class="fal fa-shopping-bag"></i>
                     </a>
                   @endif
