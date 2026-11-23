@@ -764,6 +764,28 @@ function addToCartDetails() {
 
 //for product detail page
 function addToCartDetails2() {
+    var $variantRows = $('#variantListULDetails .variant-group-row, #variantListULDetails .list-item');
+    if ($variantRows.length > 0) {
+        var unselected = false;
+        $variantRows.each(function() {
+            if ($(this).find('.variantUL li input:checked').length === 0) {
+                unselected = true;
+                return false;
+            }
+        });
+        if (unselected) {
+            var msg = (typeof select_a_variant !== 'undefined' && select_a_variant) ? select_a_variant : "Select the variant to buy the product";
+            toastr["error"](msg);
+            var $target = $('#variantListULDetails');
+            if ($target.length) {
+                $('html, body').animate({
+                    scrollTop: $target.offset().top - 120
+                }, 400);
+            }
+            return;
+        }
+    }
+
     $(".request-loader").addClass("show");
     let $input = $(".item_quantity_details input");
     let qty = parseInt($input.val());

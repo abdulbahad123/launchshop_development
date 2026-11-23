@@ -629,17 +629,19 @@
               }
 
               // Auto-resolve multi-image gallery from master SQL / thumbnail matching if DB only has <= 1 image
-              if (count($slidesList) <= 1) {
-                  $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
-                  if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
-                      $slidesList = [];
-                      foreach ($resolvedImgs as $imgName) {
-                          $sSrc = user_item_image_url($imgName, 'slider');
-                          if (!empty($sSrc) && !in_array($sSrc, $slidesList) && $sSrc !== $placeholderImg) {
-                              $slidesList[] = $sSrc;
+              if (count($slidesList) <= 1 && class_exists(\App\Http\Helpers\ItemImageSqlHelper::class)) {
+                  try {
+                      $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
+                      if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
+                          $slidesList = [];
+                          foreach ($resolvedImgs as $imgName) {
+                              $sSrc = user_item_image_url($imgName, 'slider');
+                              if (!empty($sSrc) && !in_array($sSrc, $slidesList) && $sSrc !== $placeholderImg) {
+                                  $slidesList[] = $sSrc;
+                              }
                           }
                       }
-                  }
+                  } catch (\Throwable $e) {}
               }
 
               if (empty($slidesList)) {
@@ -1155,12 +1157,40 @@
                     }
 
                     function buyNowProductDetails() {
+                      // Check variant selection before proceeding
+                      var $variantRows = $('#variantListULDetails .variant-group-row, #variantListULDetails .list-item');
+                      if ($variantRows.length > 0) {
+                        var unselected = false;
+                        $variantRows.each(function() {
+                          if ($(this).find('.variantUL li input:checked').length === 0) {
+                            unselected = true;
+                            return false;
+                          }
+                        });
+                        if (unselected) {
+                          var msg = (typeof select_a_variant !== 'undefined' && select_a_variant) ? select_a_variant : "{{ __('Select the variant to buy the product') }}";
+                          if (typeof toastr !== 'undefined') {
+                            toastr["error"](msg);
+                          } else {
+                            alert(msg);
+                          }
+                          var $target = $('#variantListULDetails');
+                          if ($target.length) {
+                            $('html, body').animate({
+                              scrollTop: $target.offset().top - 120
+                            }, 400);
+                          }
+                          return;
+                        }
+                      }
+
                       if (typeof addToCartDetails2 === 'function') {
                         $(".request-loader").addClass("show");
                         let $input = $(".item_quantity_details input");
                         let qty = parseInt($input.val()) || 1;
                         let item_id = $('#details_item_id').val();
-                        let url = mainurl + "/add-to-cart/" + item_id;
+                        let cleanBase = (typeof mainurl !== 'undefined' ? mainurl : '').split('?')[0].replace(/\/+$/, '');
+                        let url = cleanBase + "/add-to-cart/" + item_id;
                         let final_price = typeof totalPriceDetails2 === 'function' ? totalPriceDetails2(qty) : 0;
 
                         if (typeof stErr !== 'undefined' && stErr > 0) {
@@ -1174,10 +1204,14 @@
                         let variantData = typeof variant !== 'undefined' ? JSON.stringify(variant) : '{}';
                         $.get(url + ',,,' + qty + ',,,' + final_price + ',,,' + variantData, function (res) {
                           $(".request-loader").removeClass("show");
+                          if (res.error) {
+                            toastr["error"](res.error);
+                            return;
+                          }
                           window.location.href = "{{ route('front.user.checkout', getParam()) }}";
                         }).fail(function() {
                           $(".request-loader").removeClass("show");
-                          window.location.href = "{{ route('front.user.checkout', getParam()) }}";
+                          toastr["error"]("Failed to proceed to checkout. Please try again.");
                         });
                       } else {
                         window.location.href = "{{ route('front.user.checkout', getParam()) }}";
@@ -1905,13 +1939,39 @@
 
       // Buy Now functionality
       function buyNowDetails() {
+        var $variantRows = $('#variantListULDetails .variant-group-row, #variantListULDetails .list-item');
+        if ($variantRows.length > 0) {
+          var unselected = false;
+          $variantRows.each(function() {
+            if ($(this).find('.variantUL li input:checked').length === 0) {
+              unselected = true;
+              return false;
+            }
+          });
+          if (unselected) {
+            var msg = (typeof select_a_variant !== 'undefined' && select_a_variant) ? select_a_variant : "{{ __('Select the variant to buy the product') }}";
+            if (typeof toastr !== 'undefined') {
+              toastr["error"](msg);
+            } else {
+              alert(msg);
+            }
+            var $target = $('#variantListULDetails');
+            if ($target.length) {
+              $('html, body').animate({
+                scrollTop: $target.offset().top - 120
+              }, 400);
+            }
+            return;
+          }
+        }
+
         $(".request-loader").addClass("show");
         let $input = $(".item_quantity_details input");
-        let qty = parseInt($input.val());
+        let qty = parseInt($input.val()) || 1;
         let item_id = $('#details_item_id').val();
         let cleanBase = (typeof mainurl !== 'undefined' ? mainurl : '').split('?')[0].replace(/\/+$/, '');
         let url = cleanBase + "/add-to-cart/" + item_id;
-        let final_price = totalPriceDetails2(qty);
+        let final_price = typeof totalPriceDetails2 === 'function' ? totalPriceDetails2(qty) : 0;
 
         if (stErr > 0) {
           stErrMsg.forEach(msg => {
@@ -1922,12 +1982,15 @@
           let cartUrl = url;
 
           $.get(cartUrl + ',,,' + qty + ',,,' + final_price + ',,,' + JSON.stringify(variant), function (res) {
+            $(".request-loader").removeClass("show");
             if (res.message) {
               window.location.href = "{{ route('front.user.checkout', getParam()) }}";
             } else {
-              toastr["error"](res.error);
-              $(".request-loader").removeClass("show");
+              toastr["error"](res.error || "{{ __('Select the variant to buy the product') }}");
             }
+          }).fail(function() {
+            $(".request-loader").removeClass("show");
+            toastr["error"]("Failed to proceed to checkout. Please try again.");
           });
         }
       }

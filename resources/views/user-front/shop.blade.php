@@ -539,6 +539,19 @@
         } else {
           $('.shop-category-pills .pill-item[data-category-slug-="all"]').addClass('active');
         }
+      });
+
+      // Mousewheel horizontal scroll on category pills
+      var pillsContainer = document.querySelector('.shop-category-pills');
+      if (pillsContainer) {
+        pillsContainer.addEventListener('wheel', function(e) {
+          if (e.deltaY !== 0) {
+            e.preventDefault();
+            pillsContainer.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      }
+
       // Auto smooth scroll to products list when redirected from category click
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.has('category') || window.location.hash === '#show-products') {

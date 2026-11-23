@@ -107,31 +107,48 @@
   <img class="bg-img" src="{{ $breadcrumbBgImg }}" data-src="{{ $breadcrumbBgImg }}" alt="Banner" style="display:none;">
   <div class="container position-relative" style="z-index: 2;">
     <div class="row align-items-center justify-content-between">
-      <div class="col-xl-7 col-lg-7 col-md-8 col-12">
-        <div class="content text-start">
-          <h2 style="{{ $isUrbanTheme || $isFashionTheme ? 'font-weight: 600; color: #1a1a1a; letter-spacing: -0.3px;' : '' }} word-break: break-word;">@yield('breadcrumb_title')</h2>
-          <nav aria-label="breadcrumb">
-            <ol class="breadcrumb justify-content-start mb-0" style="background: transparent; padding: 0;">
-              <li class="breadcrumb-item"><a
-                  href="{{ route('front.user.detail.view', getParam()) }}" style="{{ $isUrbanTheme || $isFashionTheme ? 'color: #666; text-decoration: none;' : '' }}">{{ $keywords['Home'] ?? __('Home') }}</a></li>
-              <li class="breadcrumb-item active" aria-current="page" style="{{ $isUrbanTheme || $isFashionTheme ? 'color: #a87d52; font-weight: 500;' : '' }}">
-                @if (
-                    !request()->routeIs('customer.itemcheckout.offline.success') &&
-                        !request()->routeIs('customer.success.page') &&
-                        !request()->routeIs('front.user.productDetails') &&
-                        !request()->routeIs('user-front.blog_details'))
+      @hasSection('breadcrumb_right')
+        <div class="col-xxl-2 col-xl-3 col-lg-3 col-md-4 col-12 mb-3 mb-md-0">
+          <div class="content text-start">
+            <h2 style="{{ $isUrbanTheme || $isFashionTheme ? 'font-weight: 600; color: #1a1a1a; letter-spacing: -0.3px;' : '' }} word-break: break-word;">@yield('breadcrumb_title')</h2>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb justify-content-start mb-0" style="background: transparent; padding: 0;">
+                <li class="breadcrumb-item"><a
+                    href="{{ route('front.user.detail.view', getParam()) }}" style="{{ $isUrbanTheme || $isFashionTheme ? 'color: #666; text-decoration: none;' : '' }}">{{ $keywords['Home'] ?? __('Home') }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page" style="{{ $isUrbanTheme || $isFashionTheme ? 'color: #a87d52; font-weight: 500;' : '' }}">
                   @yield('breadcrumb_title')
-                @else
-                  @yield('breadcrumb_second_title')
-                @endif
-              </li>
-            </ol>
-          </nav>
+                </li>
+              </ol>
+            </nav>
+          </div>
         </div>
-      </div>
-      <div class="col-xl-5 col-lg-5 col-md-4 col-12">
-        @yield('breadcrumb_right')
-      </div>
+        <div class="col-xxl-10 col-xl-9 col-lg-9 col-md-8 col-12">
+          @yield('breadcrumb_right')
+        </div>
+      @else
+        <div class="col-xl-7 col-lg-7 col-md-8 col-12">
+          <div class="content text-start">
+            <h2 style="{{ $isUrbanTheme || $isFashionTheme ? 'font-weight: 600; color: #1a1a1a; letter-spacing: -0.3px;' : '' }} word-break: break-word;">@yield('breadcrumb_title')</h2>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb justify-content-start mb-0" style="background: transparent; padding: 0;">
+                <li class="breadcrumb-item"><a
+                    href="{{ route('front.user.detail.view', getParam()) }}" style="{{ $isUrbanTheme || $isFashionTheme ? 'color: #666; text-decoration: none;' : '' }}">{{ $keywords['Home'] ?? __('Home') }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page" style="{{ $isUrbanTheme || $isFashionTheme ? 'color: #a87d52; font-weight: 500;' : '' }}">
+                  @if (
+                      !request()->routeIs('customer.itemcheckout.offline.success') &&
+                          !request()->routeIs('customer.success.page') &&
+                          !request()->routeIs('front.user.productDetails') &&
+                          !request()->routeIs('user-front.blog_details'))
+                    @yield('breadcrumb_title')
+                  @else
+                    @yield('breadcrumb_second_title')
+                  @endif
+                </li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      @endif
     </div>
   </div>
 </div>

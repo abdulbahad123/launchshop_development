@@ -18,17 +18,19 @@
     }
 
     // Auto-resolve multi-image gallery from master SQL / thumbnail matching if DB only has <= 1 image
-    if (count($slides) <= 1) {
-        $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
-        if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
-            $slides = [];
-            foreach ($resolvedImgs as $imgName) {
-                $sSrc = user_item_image_url($imgName, 'slider');
-                if (!empty($sSrc) && !in_array($sSrc, $slides) && $sSrc !== $placeholderImg) {
-                    $slides[] = $sSrc;
+    if (count($slides) <= 1 && class_exists(\App\Http\Helpers\ItemImageSqlHelper::class)) {
+        try {
+            $resolvedImgs = \App\Http\Helpers\ItemImageSqlHelper::resolveSliderImagesForItem($product->item ?? null);
+            if (!empty($resolvedImgs) && count($resolvedImgs) > 1) {
+                $slides = [];
+                foreach ($resolvedImgs as $imgName) {
+                    $sSrc = user_item_image_url($imgName, 'slider');
+                    if (!empty($sSrc) && !in_array($sSrc, $slides) && $sSrc !== $placeholderImg) {
+                        $slides[] = $sSrc;
+                    }
                 }
             }
-        }
+        } catch (\Throwable $e) {}
     }
 
     if (empty($slides)) {
