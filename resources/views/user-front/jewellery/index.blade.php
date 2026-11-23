@@ -219,7 +219,7 @@
         @endphp
 
         <div class="row gx-xl-4 gx-3">
-          {{-- Banner 1: Champagne / Peach Luxury Card --}}
+          {{-- Banner 1: Full Background Golden Diamond Ring Card --}}
           @php
             $b1 = $bCount > 0 ? $middleBanners[0] : null;
             $b1_title = !empty($b1->title) ? $b1->title : ($keywords['Sparkle More Save More'] ?? __('Sparkle More Save More'));
@@ -227,35 +227,28 @@
             $b1_btn = !empty($b1->button_text) ? $b1->button_text : ($keywords['Shop Discount'] ?? __('Shop Discount'));
             $b1_url = !empty($b1->banner_url) ? $b1->banner_url : route('front.user.shop', getParam());
             
-            $b1_img = asset('assets/user-front/images/jewellery/promo_ring_transparent.png');
+            $b1_img = asset('assets/user-front/images/jewellery/Golden Diamond Ring on Silky Fabric.png');
             if (!empty($b1->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b1->banner_img)) && !str_contains($b1->banner_img, 'cream')) {
                 $b1_img = asset('assets/front/img/user/banners/' . $b1->banner_img);
             }
           @endphp
 
           <div class="col-lg-6 col-12 mb-30" data-aos="fade-right" data-aos-delay="100">
-            <div class="jewellery-promo-card promo-cream position-relative overflow-hidden">
-              <div class="row align-items-center h-100 gx-0">
-                <div class="col-sm-7 col-12 promo-content-col">
-                  <div class="promo-text-wrap">
-                    <h3 class="promo-heading text-dark">{{ $b1_title }}</h3>
-                    <div class="promo-highlight-gold">{{ $b1_sub }}</div>
-                    <p class="promo-subtext text-muted mb-3">{{ $keywords['On Selected Jewellery'] ?? __('On Selected Jewellery') }}</p>
-                    <a href="{{ $b1_url }}" class="promo-btn-dark">
-                      {{ $b1_btn }} <i class="fal fa-arrow-right ms-2"></i>
-                    </a>
-                  </div>
-                </div>
-                <div class="col-sm-5 col-12 promo-img-col text-end">
-                  <img class="lazyload promo-art-img"
-                    data-src="{{ $b1_img }}"
-                    alt="{{ $b1_title }}">
-                </div>
+            <div class="jewellery-promo-card promo-card-full-bg position-relative overflow-hidden"
+              style="background-image: url('{{ $b1_img }}');">
+              <div class="promo-bg-overlay gold-overlay"></div>
+              <div class="promo-content-wrap position-relative z-2">
+                <h3 class="promo-heading text-dark">{{ $b1_title }}</h3>
+                <div class="promo-highlight-gold">{{ $b1_sub }}</div>
+                <p class="promo-subtext text-muted mb-3">{{ $keywords['On Selected Jewellery'] ?? __('On Selected Jewellery') }}</p>
+                <a href="{{ $b1_url }}" class="promo-btn-dark">
+                  {{ $b1_btn }} <i class="fal fa-arrow-right ms-2"></i>
+                </a>
               </div>
             </div>
           </div>
 
-          {{-- Banner 2: Emerald Green Luxury Card --}}
+          {{-- Banner 2: Full Background Emerald Satin Necklace Card --}}
           @php
             $b2 = $bCount > 1 ? $middleBanners[1] : null;
             $b2_title = !empty($b2->title) ? $b2->title : ($keywords['Traditional Elegance Timeless Beauty'] ?? __('Traditional Elegance Timeless Beauty'));
@@ -263,29 +256,22 @@
             $b2_btn = !empty($b2->button_text) ? $b2->button_text : ($keywords['Explore Now'] ?? __('Explore Now'));
             $b2_url = !empty($b2->banner_url) ? $b2->banner_url : route('front.user.shop', getParam());
             
-            $b2_img = asset('assets/user-front/images/jewellery/promo_necklace_art.png');
+            $b2_img = asset('assets/user-front/images/jewellery/Emerald Satin Temple Gold Necklace.png');
             if (!empty($b2->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b2->banner_img)) && !str_contains($b2->banner_img, 'emerald')) {
                 $b2_img = asset('assets/front/img/user/banners/' . $b2->banner_img);
             }
           @endphp
 
           <div class="col-lg-6 col-12 mb-30" data-aos="fade-left" data-aos-delay="150">
-            <div class="jewellery-promo-card promo-emerald position-relative overflow-hidden">
-              <div class="row align-items-center h-100 gx-0">
-                <div class="col-sm-7 col-12 promo-content-col">
-                  <div class="promo-text-wrap">
-                    <h3 class="promo-heading text-gold">{{ $b2_title }}</h3>
-                    <p class="promo-subtext text-light-muted mb-4">{{ $b2_sub }}</p>
-                    <a href="{{ $b2_url }}" class="promo-btn-outline-gold">
-                      {{ $b2_btn }} <i class="fal fa-arrow-right ms-2"></i>
-                    </a>
-                  </div>
-                </div>
-                <div class="col-sm-5 col-12 promo-img-col text-end">
-                  <img class="lazyload promo-art-img"
-                    data-src="{{ $b2_img }}"
-                    alt="{{ $b2_title }}">
-                </div>
+            <div class="jewellery-promo-card promo-card-full-bg position-relative overflow-hidden"
+              style="background-image: url('{{ $b2_img }}');">
+              <div class="promo-bg-overlay emerald-overlay"></div>
+              <div class="promo-content-wrap position-relative z-2">
+                <h3 class="promo-heading text-gold">{{ $b2_title }}</h3>
+                <p class="promo-subtext text-light-muted mb-4">{{ $b2_sub }}</p>
+                <a href="{{ $b2_url }}" class="promo-btn-outline-gold">
+                  {{ $b2_btn }} <i class="fal fa-arrow-right ms-2"></i>
+                </a>
               </div>
             </div>
           </div>

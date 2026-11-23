@@ -66,6 +66,7 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'userstatus', 'Demo',
 
             Route::get('/static-hero-section', 'User\StaticHeroSectionController@index')->name('user.home_page.static_hero_section');
             Route::post('/static-hero-section/update', 'User\StaticHeroSectionController@update')->name('user.home_page.static_hero_section.update');
+            Route::get('/static-hero-section/remove-image/{language_id}', 'User\StaticHeroSectionController@removeImage')->name('user.home_page.static_hero_section.remove_image');
 
             Route::get('/cta-section', 'User\CtaSectionController@index')->name('user.cta_section.index');
             Route::post('/cta-section/update', 'User\CtaSectionController@update')->name('user.cta_section.update');

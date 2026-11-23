@@ -726,7 +726,7 @@
                         </li>
 
                         @php
-                          $__allow_hero_section = ['pet'];
+                          $__allow_hero_section = ['pet', 'jewellery'];
                         @endphp
                         @if (in_array($userBs->theme, $__allow_hero_section))
                           <li class="

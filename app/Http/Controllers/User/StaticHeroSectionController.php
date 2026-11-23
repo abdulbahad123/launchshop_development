@@ -82,5 +82,22 @@ class StaticHeroSectionController extends Controller
         return 'success';
     }
 
+    public function removeImage($language_id)
+    {
+        $data = StaticHeroSection::where('user_id', Auth::guard('web')->user()->id)
+            ->where('language_id', $language_id)
+            ->first();
 
+        if ($data) {
+            $destDir = public_path('assets/front/img/hero-section');
+            if (!empty($data->background_image) && file_exists($destDir . DIRECTORY_SEPARATOR . $data->background_image)) {
+                @unlink($destDir . DIRECTORY_SEPARATOR . $data->background_image);
+            }
+            $data->background_image = null;
+            $data->save();
+        }
+
+        Session::flash('success', __('Image deleted successfully'));
+        return back();
+    }
 }

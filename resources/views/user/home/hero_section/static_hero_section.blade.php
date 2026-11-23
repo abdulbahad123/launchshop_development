@@ -74,8 +74,8 @@
                 <img
                   src="{{ !is_null(@$data->background_image) ? asset('assets/front/img/hero-section/' . @$data->background_image) : asset('assets/admin/img/noimage.jpg') }}"
                   alt="..." class="img-thumbnail" id="hero_section_background_image_preview">
-                @if (!is_null(@$ubs->hero_section_background_image))
-                  <x-remove-button url="{{ route('user.remove_image', ['language_id' => $language->id]) }}"
+                @if (!empty($data->background_image))
+                  <x-remove-button url="{{ route('user.home_page.static_hero_section.remove_image', ['language_id' => $language->id]) }}"
                     name="hero_section_background_image" type="image" />
                 @endif
               </div>
