@@ -12,7 +12,7 @@
 
 @section('content')
   <div class="page-header">
-    <h4 class="page-title">{{ __('Add Slider') }}</h4>
+    <h4 class="page-title">{{ $userBs->theme == 'jewellery' ? __('Add Hero Banner') : __('Add Slider') }}</h4>
     <ul class="breadcrumbs">
       <li class="nav-home">
         <a href="{{ route('user-dashboard') }}">
@@ -41,7 +41,7 @@
         <i class="flaticon-right-arrow"></i>
       </li>
       <li class="nav-item">
-        <a href="#">{{ __('Add Slider') }}</a>
+        <a href="#">{{ $userBs->theme == 'jewellery' ? __('Add Hero Banner') : __('Add Slider') }}</a>
       </li>
     </ul>
   </div>
@@ -50,7 +50,7 @@
     <div class="col-md-12">
       <div class="card">
         <div class="card-header">
-          <div class="card-title d-inline-block">{{ __('Add Slider') }}</div>
+          <div class="card-title d-inline-block">{{ $userBs->theme == 'jewellery' ? __('Add Hero Banner') : __('Add Slider') }}</div>
 
           <a class="btn btn-info btn-sm float-right d-inline-block"
             href="{{ route('user.home_page.hero.slider_version') . '?language=' . $userDefaultLang->code }}">
@@ -81,7 +81,7 @@
                   @endif
                 </div>
                 <input type="hidden" name="is_static" class="form-control" value="0">
-                @if ($userBs->theme === 'vegetables' || $userBs->theme === 'electronics' || $userBs->theme === 'manti' || $userBs->theme == 'skinflow' || $userBs->theme === 'clothing' || $userBs->theme === 'grocery2')
+                @if ($userBs->theme === 'vegetables' || $userBs->theme === 'electronics' || $userBs->theme === 'manti' || $userBs->theme == 'skinflow' || $userBs->theme === 'clothing' || $userBs->theme === 'grocery2' || $userBs->theme === 'jewellery')
                   <div class="form-group">
                     <div class="col-12 mb-2 pl-0">
                       <label for="image"><strong>{{ __('Background Image') }} <span
@@ -207,7 +207,7 @@
 
                 </div>
 
-                @if ($userBs->theme === 'vegetables' || $userBs->theme === 'electronics' || $userBs->theme === 'manti' || $userBs->theme === 'clothing' || $userBs->theme === 'grocery2')
+                @if ($userBs->theme === 'vegetables' || $userBs->theme === 'electronics' || $userBs->theme === 'manti' || $userBs->theme === 'clothing' || $userBs->theme === 'grocery2' || $userBs->theme === 'jewellery')
                   <div class="row">
                     <div class="col-lg-12">
                       <div class="form-group">

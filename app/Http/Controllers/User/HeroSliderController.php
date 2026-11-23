@@ -22,14 +22,92 @@ class HeroSliderController extends Controller
     {
         // first, get the language info from db
         $language = \App\Models\User\Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
+        if (!$language) {
+            $language = \App\Models\User\Language::where('user_id', Auth::guard('web')->user()->id)->where('is_default', 1)->first();
+        }
+        $userId = Auth::guard('web')->user()->id;
+        $userBs = BasicSetting::where('user_id', $userId)->first();
+
+        // Auto-seed default jewellery sliders for dashboard management if merchant has 0 sliders
+        if ($userBs && $userBs->theme == 'jewellery' && $language) {
+            $sliderCount = HeroSlider::where('language_id', $language->id)
+                ->where('user_id', $userId)
+                ->where('is_static', 0)
+                ->count();
+
+            if ($sliderCount == 0) {
+                $staticHero = \App\Models\User\StaticHeroSection::where('language_id', $language->id)
+                    ->where('user_id', $userId)
+                    ->first();
+
+                $firstImg = 'jewellery_banner1.png';
+                $firstTitle = 'Discover Your Perfect Jewellery';
+                $firstSub = 'TIMELESS ELEGANCE';
+                $firstText = 'Exquisite designs. Unmatched quality. A touch of luxury for every occasion.';
+                $firstBtn = 'Shop the Collection';
+                $firstUrl = 'shop';
+
+                if (!empty($staticHero) && !empty($staticHero->background_image) && file_exists(public_path('assets/front/img/hero-section/' . $staticHero->background_image))) {
+                    $sourcePath = public_path('assets/front/img/hero-section/' . $staticHero->background_image);
+                    $destPath = public_path('assets/front/img/hero_slider/' . $staticHero->background_image);
+                    if (!file_exists($destPath)) {
+                        @copy($sourcePath, $destPath);
+                    }
+                    $firstImg = $staticHero->background_image;
+                    if (!empty($staticHero->title)) $firstTitle = $staticHero->title;
+                    if (!empty($staticHero->subtitle)) $firstText = $staticHero->subtitle;
+                    if (!empty($staticHero->button_text)) $firstBtn = $staticHero->button_text;
+                    if (!empty($staticHero->button_url)) $firstUrl = $staticHero->button_url;
+                }
+
+                $defaultSeed = [
+                    [
+                        'img' => $firstImg,
+                        'title' => $firstTitle,
+                        'subtitle' => $firstSub,
+                        'text' => $firstText,
+                        'btn_name' => $firstBtn,
+                        'btn_url' => $firstUrl,
+                        'serial_number' => 1,
+                    ],
+                    [
+                        'img' => 'jewellery_banner2.png',
+                        'title' => 'Shine Bright With Pure Elegance',
+                        'subtitle' => 'HANDCRAFTED PERFECTION',
+                        'text' => 'Discover authentic craftsmanship crafted with passion and precision.',
+                        'btn_name' => 'Explore Collection',
+                        'btn_url' => 'shop',
+                        'serial_number' => 2,
+                    ],
+                    [
+                        'img' => 'jewellery_banner3.png',
+                        'title' => 'Heritage Of Royal Gold & Diamonds',
+                        'subtitle' => 'LUXURY REDEFINED',
+                        'text' => 'Graceful designs created to celebrate your most precious memories.',
+                        'btn_name' => 'View New Arrivals',
+                        'btn_url' => 'shop',
+                        'serial_number' => 3,
+                    ],
+                ];
+
+                foreach ($defaultSeed as $seed) {
+                    HeroSlider::create($seed + [
+                        'user_id' => $userId,
+                        'language_id' => $language->id,
+                        'is_static' => 0,
+                    ]);
+                }
+            }
+        }
+
         // then, get the slider version info of that language from db
         $information['sliders'] = HeroSlider::where('language_id', $language->id)
-            ->orderBy('id', 'desc')
-            ->where('user_id', Auth::guard('web')->user()->id)
+            ->orderBy('serial_number', 'asc')
+            ->where('user_id', $userId)
             ->where('is_static', 0)
             ->get();
 
-        $data['ubs'] = BasicSetting::where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
+        $data['ubs'] = $userBs;
         return view('user.home.hero_section.slider_version', $information);
     }
     public function createSlider(Request $request)
@@ -51,7 +129,7 @@ class HeroSliderController extends Controller
                 'btn_name' => 'nullable|max:255',
                 'btn_url' => 'nullable|max:255',
                 'serial_number' => 'required',
-                'slider_img' => in_array($userBs->theme, ['vegetables', 'electronics', 'clothing', 'grocery2']) ? 'required_without:ai_generated_slider_img|mimes:jpeg,jpg,png,webp,gif|max:10240' : 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
+                'slider_img' => in_array($userBs->theme, ['vegetables', 'electronics', 'clothing', 'grocery2', 'jewellery']) ? 'required_without:ai_generated_slider_img|mimes:jpeg,jpg,png,webp,gif|max:10240' : 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
                 'ai_generated_slider_img' => 'nullable|string',
                 'user_language_id' => 'required',
             ]

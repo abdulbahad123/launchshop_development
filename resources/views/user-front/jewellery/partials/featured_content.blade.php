@@ -6,7 +6,7 @@
         <div class="col-12">
           <div class="section-title title-inline flex-column justify-content-center flex-wrap mb-20">
             <h2 class="title fw-bold mb-20">
-              {{ $userSec->featured_section_title ?? ($keywords['Featured Products'] ?? __('Featured Products')) }}</h2>
+              {!! !empty($userSec->featured_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->featured_section_title)))) : ($keywords['Featured Products'] ?? __('Featured Products')) !!}</h2>
             <!-- tabs-navigation -->
             <div class="tabs-navigation tabs-navigation-4 text-center">
               <ul class="nav nav-tabs gap-10" data-hover="fancyHover">
@@ -65,7 +65,7 @@
         <div class="col-12">
           <div class="section-title title-inline flex-column justify-content-center flex-wrap mb-20">
             <h2 class="title fw-bold mb-20">
-              {{ $userSec->featured_section_title ?? ($keywords['Featured Products'] ?? __('Featured Products')) }}
+              {!! !empty($userSec->featured_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->featured_section_title)))) : ($keywords['Featured Products'] ?? __('Featured Products')) !!}
             </h2>
             <!-- tabs-navigation -->
             <div class="tabs-navigation tabs-navigation-4 text-center">

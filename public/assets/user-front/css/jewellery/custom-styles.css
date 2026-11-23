@@ -385,42 +385,65 @@ section.jewellery-hero-section,
   color: #ffffff !important;
 }
 
-/* Hero Slider Dots (Image 1 Style) */
+/* Hero Slider Dots (Image 1 Style - isolated from global style.css) */
 .jewellery-hero-slider .slick-dots {
-  position: absolute;
-  bottom: 30px;
-  left: 0;
-  right: 0;
-  z-index: 5;
+  position: absolute !important;
+  bottom: 28px !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 10 !important;
   display: flex !important;
-  justify-content: center;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  gap: 8px;
+  justify-content: center !important;
+  align-items: center !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 12px !important;
 }
 
-.jewellery-hero-slider .slick-dots li {
-  margin: 0;
-  padding: 0;
+.jewellery-hero-slider .slick-dots li,
+.jewellery-hero-slider .slick-dots li.slick-active {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .jewellery-hero-slider .slick-dots li button {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #d1d5db;
-  border: none;
-  font-size: 0;
-  padding: 0;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #d1d5db !important;
+  border: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  outline: none !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15) !important;
+  display: block !important;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.jewellery-hero-slider .slick-dots li button::before {
+  display: none !important;
+  content: "" !important;
 }
 
 .jewellery-hero-slider .slick-dots li.slick-active button {
-  background: var(--jewellery-gold);
-  width: 28px;
-  border-radius: 12px;
+  background: var(--jewellery-gold, #c5a880) !important;
+  width: 28px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(197, 168, 128, 0.4) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -1200,26 +1223,46 @@ section.jewellery-hero-section,
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 10px !important;
     padding: 0 !important;
     list-style: none !important;
   }
 
-  .jewellery-hero-slider .slick-dots li {
+  .jewellery-hero-slider .slick-dots li,
+  .jewellery-hero-slider .slick-dots li.slick-active {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  .jewellery-hero-slider .slick-dots li button {
+    display: block !important;
     width: 8px !important;
     height: 8px !important;
     margin: 0 !important;
+    padding: 0 !important;
     background: #d1d5db !important;
     border-radius: 50% !important;
+    border: none !important;
+    font-size: 0 !important;
     cursor: pointer !important;
     transition: all 0.3s ease !important;
   }
 
-  .jewellery-hero-slider .slick-dots li button {
+  .jewellery-hero-slider .slick-dots li button::before {
     display: none !important;
+    content: "" !important;
   }
 
-  .jewellery-hero-slider .slick-dots li.slick-active {
+  .jewellery-hero-slider .slick-dots li.slick-active button {
     width: 26px !important;
     border-radius: 12px !important;
     background: #1e1b4b !important; /* Elegant dark navy pill matching Reference Image 4 */

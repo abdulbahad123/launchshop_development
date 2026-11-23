@@ -117,7 +117,7 @@
           <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
             <span class="gold-accent-line"></span>
             <h2 class="section-main-title mb-0">
-              {!! !empty($userSec->category_section_title) ? str_replace(['<br>', '<br/>', '<br />', '&lt;br&gt;', '&lt;br/&gt;'], ' ', $userSec->category_section_title) : ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) !!}
+              {!! !empty($userSec->category_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->category_section_title)))) : ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) !!}
             </h2>
             <span class="gold-accent-line"></span>
           </div>

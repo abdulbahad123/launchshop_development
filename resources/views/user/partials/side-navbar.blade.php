@@ -726,7 +726,7 @@
                         </li>
 
                         @php
-                          $__allow_hero_section = ['pet', 'jewellery'];
+                          $__allow_hero_section = ['pet'];
                         @endphp
                         @if (in_array($userBs->theme, $__allow_hero_section))
                           <li class="
@@ -742,6 +742,7 @@
                               request()->routeIs('user.home_page.heroSec.product_slider') ||
                               request()->routeIs('user.home_page.hero.slider_version') ||
                               request()->routeIs('user.home_page.herosec.bacground_img') ||
+                              request()->routeIs('user.home_page.static_hero_section') ||
                               request()->routeIs('user.home_page.hero.edit_slider')
                                   ? 'true'
                                   : 'false' }}">
@@ -754,6 +755,7 @@
                                     request()->routeIs('user.home_page.heroSec.product_slider') ||
                                     request()->routeIs('user.home_page.herosec.bacground_img') ||
                                     request()->routeIs('user.home_page.hero.create_slider') ||
+                                    request()->routeIs('user.home_page.static_hero_section') ||
                                     request()->routeIs('user.home_page.hero.edit_slider')) show @endif pl-3">
                               <ul class="nav nav-collapse subnav">
                                 @if ($userBs->theme == 'fashion' || $userBs->theme == 'clothing')
@@ -764,14 +766,14 @@
                               @elseif (request()->routeIs('user.home_page.hero.edit_slider')) active @endif">
                                     <a
                                       href="{{ route('user.home_page.hero.slider_version', ['language' => $defaultLang]) }}">
-                                      <span class="sub-item">{{ __('Sliders') }}</span>
+                                      <span class="sub-item">{{ $userBs->theme == 'jewellery' ? __('Hero Banners / Sliders') : __('Sliders') }}</span>
                                     </a>
                                   </li>
                                 @elseif ($userBs->theme == 'fashion')
                                   <li
                                     class="{{ request()->routeIs('user.home_page.heroSec.product_slider') ? 'active' : '' }}">
                                     <a href="{{ route('user.home_page.heroSec.product_slider') }}">
-                                      <span class="sub-item">{{ __('Sliders') }}</span>
+                                      <span class="sub-item">{{ $userBs->theme == 'jewellery' ? __('Hero Banners / Sliders') : __('Sliders') }}</span>
                                     </a>
                                   </li>
                                 @else
@@ -782,7 +784,15 @@
                               @elseif (request()->routeIs('user.home_page.hero.edit_slider')) active @endif">
                                     <a
                                       href="{{ route('user.home_page.hero.slider_version', ['language' => $defaultLang]) }}">
-                                      <span class="sub-item">{{ __('Sliders') }}</span>
+                                      <span class="sub-item">{{ $userBs->theme == 'jewellery' ? __('Hero Banners / Sliders') : __('Sliders') }}</span>
+                                    </a>
+                                  </li>
+                                @endif
+
+                                @if ($userBs->theme == 'jewellery')
+                                  <li class="@if (request()->routeIs('user.home_page.static_hero_section')) active @endif">
+                                    <a href="{{ route('user.home_page.static_hero_section', ['language' => $defaultLang]) }}">
+                                      <span class="sub-item">{{ __('Static Banner') }}</span>
                                     </a>
                                   </li>
                                 @endif

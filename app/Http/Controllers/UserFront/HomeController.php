@@ -161,8 +161,75 @@ class HomeController extends Controller
                 ->first();
             $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
+                ->where('is_static', 0)
                 ->orderBy('serial_number', 'asc')
                 ->get();
+
+            if ($data['hero_sliders']->isEmpty()) {
+                $firstImg = 'jewellery_banner1.png';
+                $firstTitle = 'Discover Your Perfect Jewellery';
+                $firstSub = 'TIMELESS ELEGANCE';
+                $firstText = 'Exquisite designs. Unmatched quality. A touch of luxury for every occasion.';
+                $firstBtn = 'Shop the Collection';
+                $firstUrl = 'shop';
+
+                if (!empty($data['static_hero_section']) && !empty($data['static_hero_section']->background_image) && file_exists(public_path('assets/front/img/hero-section/' . $data['static_hero_section']->background_image))) {
+                    $sourcePath = public_path('assets/front/img/hero-section/' . $data['static_hero_section']->background_image);
+                    $destPath = public_path('assets/front/img/hero_slider/' . $data['static_hero_section']->background_image);
+                    if (!file_exists($destPath)) {
+                        @copy($sourcePath, $destPath);
+                    }
+                    $firstImg = $data['static_hero_section']->background_image;
+                    if (!empty($data['static_hero_section']->title)) $firstTitle = $data['static_hero_section']->title;
+                    if (!empty($data['static_hero_section']->subtitle)) $firstText = $data['static_hero_section']->subtitle;
+                    if (!empty($data['static_hero_section']->button_text)) $firstBtn = $data['static_hero_section']->button_text;
+                    if (!empty($data['static_hero_section']->button_url)) $firstUrl = $data['static_hero_section']->button_url;
+                }
+
+                $defaultSeed = [
+                    [
+                        'img' => $firstImg,
+                        'title' => $firstTitle,
+                        'subtitle' => $firstSub,
+                        'text' => $firstText,
+                        'btn_name' => $firstBtn,
+                        'btn_url' => $firstUrl,
+                        'serial_number' => 1,
+                    ],
+                    [
+                        'img' => 'jewellery_banner2.png',
+                        'title' => 'Shine Bright With Pure Elegance',
+                        'subtitle' => 'HANDCRAFTED PERFECTION',
+                        'text' => 'Discover authentic craftsmanship crafted with passion and precision.',
+                        'btn_name' => 'Explore Collection',
+                        'btn_url' => 'shop',
+                        'serial_number' => 2,
+                    ],
+                    [
+                        'img' => 'jewellery_banner3.png',
+                        'title' => 'Heritage Of Royal Gold & Diamonds',
+                        'subtitle' => 'LUXURY REDEFINED',
+                        'text' => 'Graceful designs created to celebrate your most precious memories.',
+                        'btn_name' => 'View New Arrivals',
+                        'btn_url' => 'shop',
+                        'serial_number' => 3,
+                    ],
+                ];
+
+                foreach ($defaultSeed as $seed) {
+                    HeroSlider::create($seed + [
+                        'user_id' => $user->id,
+                        'language_id' => $userCurrentLang->id,
+                        'is_static' => 0,
+                    ]);
+                }
+
+                $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
+                    ->where('user_id', $user->id)
+                    ->where('is_static', 0)
+                    ->orderBy('serial_number', 'asc')
+                    ->get();
+            }
         } else {
             $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)

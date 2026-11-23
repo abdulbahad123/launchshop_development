@@ -5,45 +5,19 @@
     @php
       $slides = [];
 
-      // Primary Slide: Directly synchronized with Merchant Dashboard (Pages > Home Page > Hero Section)
-      $dashBg = !empty($static_hero_section->background_image) && file_exists(public_path('assets/front/img/hero-section/' . $static_hero_section->background_image))
-          ? asset('assets/front/img/hero-section/' . $static_hero_section->background_image)
-          : asset('assets/user-front/images/jewellery/jewellery_banner1.png');
-
-      $dashTitle = !empty($static_hero_section->title)
-          ? $static_hero_section->title
-          : ($keywords['Discover Your Perfect Jewellery'] ?? __('Discover Your Perfect Jewellery'));
-
-      $dashSubtitle = !empty($static_hero_section->subtitle)
-          ? $static_hero_section->subtitle
-          : ($keywords['Exquisite designs. Unmatched quality. A touch of luxury for every occasion.'] ?? __('Exquisite designs. Unmatched quality. A touch of luxury for every occasion.'));
-
-      $dashBtnText = !empty($static_hero_section->button_text)
-          ? $static_hero_section->button_text
-          : ($keywords['Shop the Collection'] ?? __('Shop the Collection'));
-
-      $dashBtnUrl = !empty($static_hero_section->button_url)
-          ? (str_starts_with($static_hero_section->button_url, 'http') || str_starts_with($static_hero_section->button_url, '/')
-              ? $static_hero_section->button_url
-              : route('front.user.shop', getParam()))
-          : route('front.user.shop', getParam());
-
-      $slides[] = [
-          'image' => $dashBg,
-          'eyebrow' => $keywords['TIMELESS ELEGANCE'] ?? __('TIMELESS ELEGANCE'),
-          'title' => $dashTitle,
-          'subtitle' => $dashSubtitle,
-          'btn_text' => $dashBtnText,
-          'btn_url' => $dashBtnUrl,
-      ];
-
-      // Additional Slides from Sliders Table (if created by merchant)
+      // 1. If merchant has sliders in the Sliders table (HeroSlider), use them directly
       if (!empty($hero_sliders) && count($hero_sliders) > 0) {
           foreach ($hero_sliders as $slider) {
               $sImg = !empty($slider->img) ? $slider->img : (!empty($slider->image) ? $slider->image : '');
-              $sUrl = !empty($sImg) && file_exists(public_path('assets/front/img/hero_slider/' . $sImg))
-                  ? asset('assets/front/img/hero_slider/' . $sImg)
-                  : asset('assets/user-front/images/jewellery/jewellery_banner2.png');
+              if (!empty($sImg) && file_exists(public_path('assets/front/img/hero_slider/' . $sImg))) {
+                  $sUrl = asset('assets/front/img/hero_slider/' . $sImg);
+              } elseif (!empty($sImg) && file_exists(public_path('assets/user-front/images/jewellery/' . $sImg))) {
+                  $sUrl = asset('assets/user-front/images/jewellery/' . $sImg);
+              } elseif (!empty($sImg) && file_exists(public_path('assets/front/img/hero-section/' . $sImg))) {
+                  $sUrl = asset('assets/front/img/hero-section/' . $sImg);
+              } else {
+                  $sUrl = asset('assets/front/img/hero_slider/jewellery_banner1.png');
+              }
 
               $slides[] = [
                   'image' => $sUrl,
@@ -51,13 +25,29 @@
                   'title' => $slider->title ?? '',
                   'subtitle' => !empty($slider->text) ? $slider->text : '',
                   'btn_text' => !empty($slider->btn_name) ? $slider->btn_name : ($keywords['Shop the Collection'] ?? __('Shop the Collection')),
-                  'btn_url' => !empty($slider->btn_url) ? $slider->btn_url : route('front.user.shop', getParam()),
+                  'btn_url' => !empty($slider->btn_url)
+                      ? (str_starts_with($slider->btn_url, 'http') || str_starts_with($slider->btn_url, '/')
+                          ? $slider->btn_url
+                          : route('front.user.shop', getParam()))
+                      : route('front.user.shop', getParam()),
               ];
           }
-      } else {
-          // Default slides 2 & 3
+      } elseif (!empty($static_hero_section) && !empty($static_hero_section->background_image) && file_exists(public_path('assets/front/img/hero-section/' . $static_hero_section->background_image))) {
+          // Fallback: Merchant configured a single static hero banner
           $slides[] = [
-              'image' => asset('assets/user-front/images/jewellery/jewellery_banner2.png'),
+              'image' => asset('assets/front/img/hero-section/' . $static_hero_section->background_image),
+              'eyebrow' => $keywords['TIMELESS ELEGANCE'] ?? __('TIMELESS ELEGANCE'),
+              'title' => !empty($static_hero_section->title) ? $static_hero_section->title : ($keywords['Discover Your Perfect Jewellery'] ?? __('Discover Your Perfect Jewellery')),
+              'subtitle' => !empty($static_hero_section->subtitle) ? $static_hero_section->subtitle : '',
+              'btn_text' => !empty($static_hero_section->button_text) ? $static_hero_section->button_text : ($keywords['Shop the Collection'] ?? __('Shop the Collection')),
+              'btn_url' => !empty($static_hero_section->button_url)
+                  ? (str_starts_with($static_hero_section->button_url, 'http') || str_starts_with($static_hero_section->button_url, '/')
+                      ? $static_hero_section->button_url
+                      : route('front.user.shop', getParam()))
+                  : route('front.user.shop', getParam()),
+          ];
+          $slides[] = [
+              'image' => asset('assets/front/img/hero_slider/jewellery_banner2.png'),
               'eyebrow' => $keywords['HANDCRAFTED PERFECTION'] ?? __('HANDCRAFTED PERFECTION'),
               'title' => $keywords['Shine Bright With Pure Elegance'] ?? __('Shine Bright With Pure Elegance'),
               'subtitle' => $keywords['Discover authentic craftsmanship crafted with passion and precision.'] ?? __('Discover authentic craftsmanship crafted with passion and precision.'),
@@ -65,7 +55,33 @@
               'btn_url' => route('front.user.shop', getParam()),
           ];
           $slides[] = [
-              'image' => asset('assets/user-front/images/jewellery/jewellery_banner3.png'),
+              'image' => asset('assets/front/img/hero_slider/jewellery_banner3.png'),
+              'eyebrow' => $keywords['LUXURY REDEFINED'] ?? __('LUXURY REDEFINED'),
+              'title' => $keywords['Heritage Of Royal Gold & Diamonds'] ?? __('Heritage Of Royal Gold & Diamonds'),
+              'subtitle' => $keywords['Graceful designs created to celebrate your most precious memories.'] ?? __('Graceful designs created to celebrate your most precious memories.'),
+              'btn_text' => $keywords['View New Arrivals'] ?? __('View New Arrivals'),
+              'btn_url' => route('front.user.shop', getParam()),
+          ];
+      } else {
+          // Default initial 3 jewellery slides
+          $slides[] = [
+              'image' => asset('assets/front/img/hero_slider/jewellery_banner1.png'),
+              'eyebrow' => $keywords['TIMELESS ELEGANCE'] ?? __('TIMELESS ELEGANCE'),
+              'title' => $keywords['Discover Your Perfect Jewellery'] ?? __('Discover Your Perfect Jewellery'),
+              'subtitle' => $keywords['Exquisite designs. Unmatched quality. A touch of luxury for every occasion.'] ?? __('Exquisite designs. Unmatched quality. A touch of luxury for every occasion.'),
+              'btn_text' => $keywords['Shop the Collection'] ?? __('Shop the Collection'),
+              'btn_url' => route('front.user.shop', getParam()),
+          ];
+          $slides[] = [
+              'image' => asset('assets/front/img/hero_slider/jewellery_banner2.png'),
+              'eyebrow' => $keywords['HANDCRAFTED PERFECTION'] ?? __('HANDCRAFTED PERFECTION'),
+              'title' => $keywords['Shine Bright With Pure Elegance'] ?? __('Shine Bright With Pure Elegance'),
+              'subtitle' => $keywords['Discover authentic craftsmanship crafted with passion and precision.'] ?? __('Discover authentic craftsmanship crafted with passion and precision.'),
+              'btn_text' => $keywords['Explore Collection'] ?? __('Explore Collection'),
+              'btn_url' => route('front.user.shop', getParam()),
+          ];
+          $slides[] = [
+              'image' => asset('assets/front/img/hero_slider/jewellery_banner3.png'),
               'eyebrow' => $keywords['LUXURY REDEFINED'] ?? __('LUXURY REDEFINED'),
               'title' => $keywords['Heritage Of Royal Gold & Diamonds'] ?? __('Heritage Of Royal Gold & Diamonds'),
               'subtitle' => $keywords['Graceful designs created to celebrate your most precious memories.'] ?? __('Graceful designs created to celebrate your most precious memories.'),
