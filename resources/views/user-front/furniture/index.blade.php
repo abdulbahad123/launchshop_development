@@ -119,8 +119,8 @@
                           data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                         <div class="banner-content mw-80">
                           <div class="content-inner">
-                            <span class="sub-title color-medium">{{ $banner->title }}</span>
-                            <h3 class="title lc-2">{{ $banner->subtitle }}</h3>
+                            <span class="sub-title color-medium" style="{{ !empty($banner->subtitle_color) ? 'color: ' . $banner->subtitle_color . ' !important;' : '' }}">{{ $banner->title }}</span>
+                            <h3 class="title lc-2" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->subtitle }}</h3>
                             <span class="line left_right_slide_anim"></span>
                           </div>
                         </div>
@@ -334,9 +334,9 @@
                           alt="Banner">
                         <div class="banner-content mx-auto">
                           <div class="content-inner p-20">
-                            <h3 class="title text-white">{{ $banners[$i]->title }}</h3>
+                            <h3 class="title text-white" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . $banners[$i]->title_color . ' !important;' : '' }}">{{ $banners[$i]->title }}</h3>
                             @if ($banners[$i]->button_text)
-                              <span class="btn-text icon-end text-white">{{ $banners[$i]->button_text }}<i
+                              <span class="btn-text icon-end text-white" style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . $banners[$i]->btn_bg_color . ' !important; padding: 4px 10px; border-radius: 4px;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . $banners[$i]->btn_font_color . ' !important;' : '') }}">{{ $banners[$i]->button_text }}<i
                                   class="fal fa-long-arrow-right"></i></span>
                             @endif
                           </div>

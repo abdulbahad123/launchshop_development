@@ -10,6 +10,12 @@ $(document).ready(function () {
                 $("#in" + x).attr('src', datas[x]);
             } else {
                 $("#in" + x).val(datas[x]);
+                if ($("#in" + x).hasClass('jscolor')) {
+                    let colorElem = document.getElementById("in" + x);
+                    if (colorElem && colorElem.jscolor && datas[x]) {
+                        colorElem.jscolor.fromString(datas[x]);
+                    }
+                }
             }
             if (x == 'subtitle') {
                 if (isEmpty($('#insubtitle').val())) {

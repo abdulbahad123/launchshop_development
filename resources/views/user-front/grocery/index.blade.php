@@ -127,11 +127,12 @@
                             alt="Banner">
                           <div class="banner-content">
                             <div class="content-inner">
-                              <span class="sub-title lc-1">{{ $banner->title }}</span>
-                              <h3 class="title-sm lc-2">{{ $banner->subtitle }}</h3>
+                              <span class="sub-title lc-1" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</span>
+                              <h3 class="title-sm lc-2" style="{{ !empty($banner->subtitle_color) ? 'color: ' . $banner->subtitle_color . ' !important;' : '' }}">{{ $banner->subtitle }}</h3>
                               @if ($banner->banner_url && $banner->button_text)
                                 <a href="{{ $banner->banner_url }}"
-                                  class="btn btn-md btn-primary radius-sm">{{ $banner->button_text }}</a>
+                                  class="btn btn-md btn-primary radius-sm"
+                                  style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">{{ $banner->button_text }}</a>
                               @endif
                             </div>
                           </div>
@@ -522,10 +523,11 @@
                       data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                     <div class="banner-content">
                       <div class="content-inner">
-                        <h2 class="title-md">{{ $banner->title }}</h2>
+                        <h2 class="title-md" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</h2>
                         @if ($banner->banner_url && $banner->button_text)
                           <a href="{{ $banner->banner_url }}"
-                            class="btn btn-md btn-primary radius-sm">{{ $banner->button_text }}</a>
+                            class="btn btn-md btn-primary radius-sm"
+                            style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">{{ $banner->button_text }}</a>
                         @endif
                       </div>
                     </div>

@@ -8,11 +8,12 @@
             @foreach ($hero_sliders as $hero_slider)
               <div class="slide-item">
                 <div class="hero-content">
-                  <h2 class=" title mb-10">{{ $hero_slider->title }}</h2>
-                  <p class="description lc-2 mb-20">{{ $hero_slider->subtitle }}</p>
+                  <h2 class=" title mb-10" style="{{ !empty($hero_slider->title_color) ? 'color: ' . $hero_slider->title_color . ' !important;' : '' }}">{{ $hero_slider->title }}</h2>
+                  <p class="description lc-2 mb-20" style="{{ !empty($hero_slider->subtitle_color) ? 'color: ' . $hero_slider->subtitle_color . ' !important;' : '' }}">{{ $hero_slider->subtitle }}</p>
                   @if (!is_null($hero_slider->btn_name))
                     <a href="{{ (!empty($hero_slider->btn_url) && $hero_slider->btn_url !== '#') ? $hero_slider->btn_url : route('front.user.shop', getParam()) }}"
-                      class="btn btn-primary btn-md radius-30">{{ $hero_slider->btn_name }}</a>
+                      class="btn btn-primary btn-md radius-30"
+                      style="{{ (!empty($hero_slider->btn_bg_color) ? 'background-color: ' . $hero_slider->btn_bg_color . ' !important; border-color: ' . $hero_slider->btn_bg_color . ' !important;' : '') . (!empty($hero_slider->btn_font_color) ? 'color: ' . $hero_slider->btn_font_color . ' !important;' : '') }}">{{ $hero_slider->btn_name }}</a>
                   @endif
                 </div>
                 <div class="hero-image ">

@@ -50,3 +50,4 @@ class AddBadgeAndDescriptionToUserCouponsTable extends Migration
         }
     }
 }
+

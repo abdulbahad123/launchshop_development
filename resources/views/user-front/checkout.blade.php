@@ -517,21 +517,32 @@
               </div>
             </div>
 
-            @if (!session()->has('coupon'))
-              <div class="form-inline mb-30">
-                <div class="input-group radius-sm border">
-                  <input class="form-control"
-                    placeholder="{{ $keywords['Enter Coupon Code'] ?? __('Enter Coupon Code') }}" type="text"
-                    name="coupon" autocomplete="off">
-                  <button
-                    class="btn btn-lg btn-primary radius-sm couponBtn">{{ $keywords['Apply'] ?? __('Apply') }}</button>
+            <div id="couponSection" class="mb-30">
+              @if (!session()->has('user_coupon_' . $user->username))
+                <div class="form-inline">
+                  <div class="input-group radius-sm border">
+                    <input class="form-control"
+                      placeholder="{{ $keywords['Enter Coupon Code'] ?? __('Enter Coupon Code') }}" type="text"
+                      name="coupon" autocomplete="off">
+                    <button
+                      class="btn btn-lg btn-primary radius-sm couponBtn">{{ $keywords['Apply'] ?? __('Apply') }}</button>
+                  </div>
                 </div>
-              </div>
-            @else
-              <div class="alert alert-success">
-                {{ $keywords['Coupon_already_applied'] ?? __('Coupon already applied') }}
-              </div>
-            @endif
+              @else
+                <div class="alert alert-success d-flex align-items-center justify-content-between p-3 m-0" style="border-radius: 8px; border: 1px solid #c3e6cb;">
+                  <div class="d-flex align-items-center gap-2">
+                    <i class="fas fa-check-circle text-success fs-5"></i>
+                    <div>
+                      <strong>{{ session()->get('user_coupon_code_' . $user->username) ?? __('COUPON APPLIED') }}</strong>
+                      <span class="text-success ms-2 font-weight-bold">({{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, session()->get('user_coupon_' . $user->username)) }} {{ __('Off') }})</span>
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger removeCouponBtn" style="border-radius: 20px; font-weight: 600; padding: 4px 14px;">
+                    <i class="fas fa-times me-1"></i> {{ $keywords['Remove'] ?? __('Remove') }}
+                  </button>
+                </div>
+              @endif
+            </div>
 
 
             <div class="order-payment form-block border radius-md mb-30">
@@ -566,6 +577,7 @@
     var instruction_url = "{{ route('product.payment.paymentInstruction', getParam()) }}";
     var offline_gateways = @php echo json_encode($offlines) @endphp;
     var coupon_url = "{{ route('front.coupon', getParam()) }}";
+    var remove_coupon_url = "{{ route('front.coupon.remove', getParam()) }}";
     var anet_public_key = "{{ @$anerInfo['public_key'] }}";
     var anet_login_id = "{{ @$anerInfo['login_id'] }}";
     var stripe_key = "{{ @$stripeInfo['key'] }}";

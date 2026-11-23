@@ -73,8 +73,8 @@
               @foreach($topBanners->take(2) as $b)
                 <div class="g2-side-promo" style="background-image: url('{{ asset('assets/front/img/user/banners/' . $b->banner_img) }}');">
                   <div class="g2-side-promo-content">
-                    @if(!empty($b->title)) <h3>{{ $b->title }}</h3> @endif
-                    <a href="{{ $b->banner_url ?? $b->url ?? route('front.user.shop', getParam()) }}" class="g2-link-btn">{{ !empty($b->button_text) ? $b->button_text : __('Shop Now') }} <i class="far fa-long-arrow-right"></i></a>
+                    @if(!empty($b->title)) <h3 style="{{ !empty($b->title_color) ? 'color: ' . $b->title_color . ' !important;' : '' }}">{{ $b->title }}</h3> @endif
+                    <a href="{{ $b->banner_url ?? $b->url ?? route('front.user.shop', getParam()) }}" class="g2-link-btn" style="{{ (!empty($b->btn_bg_color) ? 'background-color: ' . $b->btn_bg_color . ' !important; padding: 4px 10px; border-radius: 4px;' : '') . (!empty($b->btn_font_color) ? 'color: ' . $b->btn_font_color . ' !important;' : '') }}">{{ !empty($b->button_text) ? $b->button_text : __('Shop Now') }} <i class="far fa-long-arrow-right"></i></a>
                   </div>
                 </div>
               @endforeach
@@ -219,8 +219,8 @@
           <div class="col-xl-3 col-lg-4 mb-4">
             <div class="g2-vertical-juice-card">
               <div class="g2-vert-content">
-                <h3>{{ $vertBanner->title }}</h3>
-                <a href="{{ $vertBanner->banner_url ?? $vertBanner->url ?? route('front.user.shop', getParam()) }}" class="btn g2-btn-orange">{{ !empty($vertBanner->button_text) ? $vertBanner->button_text : __('Shop Now') }} <i class="fas fa-caret-right"></i></a>
+                <h3 style="{{ !empty($vertBanner->title_color) ? 'color: ' . $vertBanner->title_color . ' !important;' : '' }}">{{ $vertBanner->title }}</h3>
+                <a href="{{ $vertBanner->banner_url ?? $vertBanner->url ?? route('front.user.shop', getParam()) }}" class="btn g2-btn-orange" style="{{ (!empty($vertBanner->btn_bg_color) ? 'background-color: ' . $vertBanner->btn_bg_color . ' !important; border-color: ' . $vertBanner->btn_bg_color . ' !important;' : '') . (!empty($vertBanner->btn_font_color) ? 'color: ' . $vertBanner->btn_font_color . ' !important;' : '') }}">{{ !empty($vertBanner->button_text) ? $vertBanner->button_text : __('Shop Now') }} <i class="fas fa-caret-right"></i></a>
               </div>
               <div class="g2-vert-img">
                 <img src="{{ asset('assets/front/img/user/banners/' . $vertBanner->banner_img) }}" alt="Vertical Promo">

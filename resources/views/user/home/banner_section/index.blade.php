@@ -99,6 +99,10 @@
                             data-subtitle="{{ $banner->subtitle }}"
                             @if ($userBs->theme == 'manti') data-text="{{ $banner->text }}" @endif
                             data-button_text="{{ $banner->button_text }}" data-position="{{ $banner->position }}"
+                            data-title_color="{{ $banner->title_color }}"
+                            data-subtitle_color="{{ $banner->subtitle_color }}"
+                            data-btn_bg_color="{{ $banner->btn_bg_color }}"
+                            data-btn_font_color="{{ $banner->btn_font_color }}"
                             data-serial_number="{{ $banner->serial_number }}"
                             data-language="{{ $banner->serial_number }}">
                             <span class="btn-label">

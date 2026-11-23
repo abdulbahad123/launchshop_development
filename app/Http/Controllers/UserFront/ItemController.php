@@ -530,12 +530,26 @@ class ItemController extends Controller
                 }
 
                 session()->put('user_coupon_' . $user->username, round($couponAmount, 2));
+                session()->put('user_coupon_code_' . $user->username, $coupon->code);
 
                 return response()->json(['status' => 'success', 'message' => $keywords['Coupon applied successfully'] ?? __('Coupon applied successfully')]);
             } else {
                 return response()->json(['status' => 'error', 'message' => $keywords['The coupon code you entered is not valid'] ?? __('The coupon code you entered is not valid')]);
             }
         }
+    }
+
+    public function removeCoupon(Request $request)
+    {
+        $user = getUser();
+        $keywords = Common::get_keywords();
+        session()->forget('user_coupon_' . $user->username);
+        session()->forget('user_coupon_code_' . $user->username);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => $keywords['Coupon removed successfully'] ?? __('Coupon removed successfully')
+        ]);
     }
 
     public function compare($domain = null)

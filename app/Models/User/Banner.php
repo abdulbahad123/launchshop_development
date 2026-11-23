@@ -17,9 +17,13 @@ class Banner extends Model
         'banner_img',
         'banner_url',
         'title',
+        'title_color',
         'subtitle',
+        'subtitle_color',
         'text',
         'button_text',
+        'btn_bg_color',
+        'btn_font_color',
         'position',
         'serial_number'
     ];

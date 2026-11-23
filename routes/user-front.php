@@ -82,6 +82,7 @@ $tenantRoutes = function () {
     Route::post('/cart/update', 'UserFront\ItemController@updatecart')->name('front.user.cart.update');
     Route::post('product/review/submit', 'UserFront\ReviewController@reviewsubmit')->name('item.review.submit');
     Route::post('/coupon', 'UserFront\ItemController@coupon')->name('front.coupon');
+    Route::post('/coupon/remove', 'UserFront\ItemController@removeCoupon')->name('front.coupon.remove');
 
     Route::get('/contact', 'UserFront\HomeController@contactView')->name('front.user.contact');
     Route::get('/contact-us', 'UserFront\HomeController@contactView');

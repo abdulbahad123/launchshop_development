@@ -17,10 +17,11 @@
                         data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                       <div class="banner-content">
                         <div class="content-inner">
-                          <h2 class="title-md">{{ $banner->title }}</h2>
+                          <h2 class="title-md" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</h2>
                           @if (!is_null($banner->banner_url))
                             <a href="{{ $banner->banner_url }}"
-                              class="btn btn-sm btn-outline rounded-pill icon-end">{{ $banner->button_text }}
+                              class="btn btn-sm btn-outline rounded-pill icon-end"
+                              style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">{{ $banner->button_text }}
                               <span class="icon"><i class="fal fa-arrow-right"></i></span>
                             </a>
                           @endif
@@ -85,10 +86,11 @@
                         data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                       <div class="banner-content">
                         <div class="content-inner">
-                          <h2 class="title-md">{{ $banner->title }}</h2>
+                          <h2 class="title-md" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</h2>
                           @if (!is_null($banner->banner_url))
                             <a href="{{ $banner->banner_url }}"
-                              class="btn btn-sm btn-outline rounded-pill icon-end">{{ $banner->button_text }}
+                              class="btn btn-sm btn-outline rounded-pill icon-end"
+                              style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">{{ $banner->button_text }}
                               <span class="icon"><i class="fal fa-arrow-right"></i></span>
                             </a>
                           @endif

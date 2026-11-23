@@ -238,10 +238,10 @@
               style="background-image: url('{{ $b1_img }}');">
 
               <div class="promo-content-wrap position-relative z-2">
-                <h3 class="promo-heading text-dark">{{ $b1_title }}</h3>
-                <div class="promo-highlight-gold">{{ $b1_sub }}</div>
+                <h3 class="promo-heading text-dark" @if(!empty($b1->title_color)) style="color: {{ $b1->title_color }} !important;" @endif>{{ $b1_title }}</h3>
+                <div class="promo-highlight-gold" @if(!empty($b1->subtitle_color)) style="color: {{ $b1->subtitle_color }} !important;" @endif>{{ $b1_sub }}</div>
                 <p class="promo-subtext text-muted mb-3">{{ $keywords['On Selected Jewellery'] ?? __('On Selected Jewellery') }}</p>
-                <a href="{{ $b1_url }}" class="promo-btn-dark">
+                <a href="{{ $b1_url }}" class="promo-btn-dark" style="@if(!empty($b1->btn_bg_color)) background: {{ $b1->btn_bg_color }} !important; background-color: {{ $b1->btn_bg_color }} !important; border-color: {{ $b1->btn_bg_color }} !important; @endif @if(!empty($b1->btn_font_color)) color: {{ $b1->btn_font_color }} !important; @endif">
                   {{ $b1_btn }} <i class="fal fa-arrow-right ms-2"></i>
                 </a>
               </div>
@@ -267,9 +267,9 @@
               style="background-image: url('{{ $b2_img }}');">
 
               <div class="promo-content-wrap position-relative z-2">
-                <h3 class="promo-heading text-gold">{{ $b2_title }}</h3>
-                <p class="promo-subtext text-light-muted mb-4">{{ $b2_sub }}</p>
-                <a href="{{ $b2_url }}" class="promo-btn-outline-gold">
+                <h3 class="promo-heading text-gold" @if(!empty($b2->title_color)) style="color: {{ $b2->title_color }} !important;" @endif>{{ $b2_title }}</h3>
+                <p class="promo-subtext text-light-muted mb-4" @if(!empty($b2->subtitle_color)) style="color: {{ $b2->subtitle_color }} !important;" @endif>{{ $b2_sub }}</p>
+                <a href="{{ $b2_url }}" class="promo-btn-outline-gold" style="@if(!empty($b2->btn_bg_color)) background: {{ $b2->btn_bg_color }} !important; background-color: {{ $b2->btn_bg_color }} !important; border-color: {{ $b2->btn_bg_color }} !important; @endif @if(!empty($b2->btn_font_color)) color: {{ $b2->btn_font_color }} !important; @endif">
                   {{ $b2_btn }} <i class="fal fa-arrow-right ms-2"></i>
                 </a>
               </div>

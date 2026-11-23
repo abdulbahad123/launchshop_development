@@ -24,6 +24,10 @@
                   'eyebrow' => !empty($slider->subtitle) ? $slider->subtitle : ($keywords['HANDCRAFTED PERFECTION'] ?? __('HANDCRAFTED PERFECTION')),
                   'title' => $slider->title ?? '',
                   'subtitle' => !empty($slider->text) ? $slider->text : '',
+                  'title_color' => !empty($slider->title_color) ? $slider->title_color : '',
+                  'subtitle_color' => !empty($slider->subtitle_color) ? $slider->subtitle_color : (!empty($slider->text_color) ? $slider->text_color : ''),
+                  'btn_bg_color' => !empty($slider->btn_bg_color) ? $slider->btn_bg_color : '',
+                  'btn_font_color' => !empty($slider->btn_font_color) ? $slider->btn_font_color : '',
                   'btn_text' => !empty($slider->btn_name) ? $slider->btn_name : ($keywords['Shop the Collection'] ?? __('Shop the Collection')),
                   'btn_url' => !empty($slider->btn_url)
                       ? (str_starts_with($slider->btn_url, 'http') || str_starts_with($slider->btn_url, '/')
@@ -104,13 +108,13 @@
           <div class="row align-items-center">
             <div class="col-xl-6 col-lg-7 col-md-8 col-12">
               <div class="jewellery-hero-content text-start" data-aos="fade-right" data-aos-delay="150">
-                <span class="hero-eyebrow">{{ $slide['eyebrow'] }}</span>
-                <h1 class="hero-heading">{{ $slide['title'] }}</h1>
+                <span class="hero-eyebrow" @if(!empty($slide['subtitle_color'])) style="color: {{ $slide['subtitle_color'] }} !important;" @endif>{{ $slide['eyebrow'] }}</span>
+                <h1 class="hero-heading" @if(!empty($slide['title_color'])) style="color: {{ $slide['title_color'] }} !important;" @endif>{{ $slide['title'] }}</h1>
                 @if (!empty($slide['subtitle']))
-                  <p class="hero-description">{{ $slide['subtitle'] }}</p>
+                  <p class="hero-description" @if(!empty($slide['subtitle_color'])) style="color: {{ $slide['subtitle_color'] }} !important;" @endif>{{ $slide['subtitle'] }}</p>
                 @endif
                 <div class="hero-btn-wrap">
-                  <a href="{{ $slide['btn_url'] }}" class="jewellery-btn-gold">
+                  <a href="{{ $slide['btn_url'] }}" class="jewellery-btn-gold" style="@if(!empty($slide['btn_bg_color'])) background: {{ $slide['btn_bg_color'] }} !important; background-color: {{ $slide['btn_bg_color'] }} !important; border-color: {{ $slide['btn_bg_color'] }} !important; @endif @if(!empty($slide['btn_font_color'])) color: {{ $slide['btn_font_color'] }} !important; @endif">
                     {{ $slide['btn_text'] }} <i class="fal fa-arrow-right ms-2"></i>
                   </a>
                 </div>

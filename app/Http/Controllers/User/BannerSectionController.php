@@ -94,7 +94,7 @@ class BannerSectionController extends Controller
                 $destDir
             );
         }
-        banner::create($request->except('banner_img', 'user_id', 'ai_generated_banner_img') + [
+        $bannerData = $request->except('banner_img', 'user_id', 'ai_generated_banner_img') + [
             'user_id' => Auth::guard('web')->user()->id,
             'language_id' => $request->user_language_id,
             'banner_img' => $request->image_name,
@@ -105,7 +105,14 @@ class BannerSectionController extends Controller
             'button_text' => $request->button_text ?? $request->btn_text,
             'position' => $request->position,
             'serial_number' => $request->serial_number,
-        ]);
+        ];
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'title_color')) unset($bannerData['title_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'subtitle_color')) unset($bannerData['subtitle_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'btn_bg_color')) unset($bannerData['btn_bg_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'btn_font_color')) unset($bannerData['btn_font_color']);
+        } catch (\Exception $e) {}
+        banner::create($bannerData);
         Session::flash('success', __('Created successfully'));
         return 'success';
     }
@@ -132,9 +139,16 @@ class BannerSectionController extends Controller
         if ($request->hasFile('banner_img')) {
             $request['image_name'] = Uploader::update_picture(public_path('assets/front/img/user/banners'), $request->file('banner_img'), $banner->banner_img);
         }
-        $banner->update($request->except('banner_img') + [
-            'banner_img' => $request->image_name
-        ]);
+        $updateData = $request->except('banner_img') + [
+            'banner_img' => $request['image_name']
+        ];
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'title_color')) unset($updateData['title_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'subtitle_color')) unset($updateData['subtitle_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'btn_bg_color')) unset($updateData['btn_bg_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'btn_font_color')) unset($updateData['btn_font_color']);
+        } catch (\Exception $e) {}
+        $banner->update($updateData);
         Session::flash('success', __('Updated Successfully'));
         return 'success';
     }

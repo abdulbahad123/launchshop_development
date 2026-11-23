@@ -122,6 +122,38 @@
                 <p id="eerrbutton_text" class="mt-2 mb-0 text-danger em"></p>
               </div>
             </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Title Font Color") }}</label>
+                <input type="text" id="intitle_color" class="form-control jscolor" name="title_color"
+                  placeholder="{{ __('e.g. #1a1a1a') }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Subtitle Font Color") }}</label>
+                <input type="text" id="insubtitle_color" class="form-control jscolor" name="subtitle_color"
+                  placeholder="{{ __('e.g. #6b7280') }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Button Background Color") }}</label>
+                <input type="text" id="inbtn_bg_color" class="form-control jscolor" name="btn_bg_color"
+                  placeholder="{{ __('e.g. #c5a880') }}">
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label for="">{{ __("Button Font Color") }}</label>
+                <input type="text" id="inbtn_font_color" class="form-control jscolor" name="btn_font_color"
+                  placeholder="{{ __('e.g. #ffffff') }}">
+              </div>
+            </div>
             <div class="col-md-6">
               <div class="form-group">
                 <label for="">{{ __("Banner's URL") }} <span class="text-danger">**</span></label>

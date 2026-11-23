@@ -143,12 +143,21 @@ class HeroSliderController extends Controller
             );
         }
 
-        HeroSlider::create($request->except('language_id', 'img', 'user_id', 'title') + [
+        $sliderData = $request->except('language_id', 'img', 'user_id', 'title') + [
             'language_id' => $request->user_language_id,
             'img' => $request->image_name,
             'user_id' => Auth::guard('web')->user()->id,
             'title' => Purifier::clean($request->title, 'youtube')
-        ]);
+        ];
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) unset($sliderData['title_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'subtitle_color')) unset($sliderData['subtitle_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'text_color')) unset($sliderData['text_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_bg_color')) unset($sliderData['btn_bg_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_font_color')) unset($sliderData['btn_font_color']);
+        } catch (\Exception $e) {}
+
+        HeroSlider::create($sliderData);
         Session::flash('success', __('Created successfully'));
         return redirect()->back();
     }
@@ -185,10 +194,19 @@ class HeroSliderController extends Controller
         if ($request->hasFile('slider_img')) {
             $request['image_name'] = Uploader::update_picture(public_path('assets/front/img/hero_slider'), $request->file('slider_img'), $slider->img);
         }
-        $slider->update($request->except('img', 'title') + [
-            'img' => $request->image_name,
+        $updateSliderData = $request->except('img', 'title') + [
+            'img' => $request['image_name'],
             'title' => Purifier::clean($request->title, 'youtube')
-        ]);
+        ];
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) unset($updateSliderData['title_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'subtitle_color')) unset($updateSliderData['subtitle_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'text_color')) unset($updateSliderData['text_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_bg_color')) unset($updateSliderData['btn_bg_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_font_color')) unset($updateSliderData['btn_font_color']);
+        } catch (\Exception $e) {}
+
+        $slider->update($updateSliderData);
         Session::flash('success', __('Updated Successfully'));
         return redirect()->back();
     }

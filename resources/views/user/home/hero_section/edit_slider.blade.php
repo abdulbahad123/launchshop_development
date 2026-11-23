@@ -185,6 +185,33 @@
                 @endif
 
                 <div class="row">
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Title Font Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="title_color" value="{{ $slider->title_color ?? '' }}" placeholder="{{ __('e.g. #111827') }}">
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Subtitle / Text Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="subtitle_color" value="{{ $slider->subtitle_color ?? '' }}" placeholder="{{ __('e.g. #6b7280') }}">
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Button Background Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="btn_bg_color" value="{{ $slider->btn_bg_color ?? '' }}" placeholder="{{ __('e.g. #c5a880') }}">
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="form-group">
+                      <label>{{ __('Button Font Color') }}</label>
+                      <input type="text" class="form-control jscolor" name="btn_font_color" value="{{ $slider->btn_font_color ?? '' }}" placeholder="{{ __('e.g. #ffffff') }}">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
 
                   <div class="col-lg-12">
                     <div class="form-group">

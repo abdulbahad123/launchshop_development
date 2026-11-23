@@ -99,12 +99,40 @@ function applyCoupon() {
                     );
                     updateUPIQRCode();
                 });
+                $("#couponSection").load(location.href + " #couponSection");
             } else {
                 toastr["error"](data.message);
             }
         }
     );
 }
+
+function removeCoupon() {
+    $.post(
+        remove_coupon_url, {
+            _token: document.querySelector('meta[name=csrf-token]').getAttribute('content')
+        },
+        function (data) {
+            if (data.status == 'success') {
+                toastr["success"](data.message);
+                $("#cartTotal").load(location.href + " #cartTotal", function () {
+                    let total = parseFloat($(".grandTotal").attr('data'));
+                    $(".grandTotal").attr('data', total);
+                    $(".grandTotal").text(
+                        (ucurrency_position == 'left' ? ucurrency_symbol : '') +
+                        total +
+                        (ucurrency_position == 'right' ? ucurrency_symbol : '')
+                    );
+                    updateUPIQRCode();
+                });
+                $("#couponSection").load(location.href + " #couponSection");
+            } else {
+                toastr["error"](data.message);
+            }
+        }
+    );
+}
+
 $("input[name='coupon']").on('keypress', function (e) {
     let code = e.which;
     if (code == 13) {
@@ -115,7 +143,11 @@ $("input[name='coupon']").on('keypress', function (e) {
 $('body').on('click', '.couponBtn', function (e) {
     e.preventDefault();
     applyCoupon();
-})
+});
+$('body').on('click', '.removeCouponBtn', function (e) {
+    e.preventDefault();
+    removeCoupon();
+});
 // apply coupon functionality ends
 $(document).on('click', '.shipping-charge', function () {
     let total = 0;

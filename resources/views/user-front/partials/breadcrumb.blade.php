@@ -107,9 +107,9 @@
   <img class="bg-img" src="{{ $breadcrumbBgImg }}" data-src="{{ $breadcrumbBgImg }}" alt="Banner" style="display:none;">
   <div class="container position-relative" style="z-index: 2;">
     <div class="row align-items-center justify-content-between">
-      <div class="col-xl-3 col-lg-3 col-md-4 col-sm-12">
+      <div class="col-xl-7 col-lg-7 col-md-8 col-12">
         <div class="content text-start">
-          <h2 style="{{ $isUrbanTheme || $isFashionTheme ? 'font-weight: 600; color: #1a1a1a; letter-spacing: -0.3px;' : '' }}">@yield('breadcrumb_title')</h2>
+          <h2 style="{{ $isUrbanTheme || $isFashionTheme ? 'font-weight: 600; color: #1a1a1a; letter-spacing: -0.3px;' : '' }} word-break: break-word;">@yield('breadcrumb_title')</h2>
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb justify-content-start mb-0" style="background: transparent; padding: 0;">
               <li class="breadcrumb-item"><a
@@ -129,7 +129,7 @@
           </nav>
         </div>
       </div>
-      <div class="col-xl-9 col-lg-9 col-md-8 col-sm-12">
+      <div class="col-xl-5 col-lg-5 col-md-4 col-12">
         @yield('breadcrumb_right')
       </div>
     </div>
