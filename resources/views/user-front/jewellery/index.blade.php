@@ -46,32 +46,44 @@
   @endif
 
   @if ($ubs->featuers_section == 1)
-    <!-- Featured Start -->
-    <section class="featured-8 pb-100" data-aos="fade-up" data-aos-delay="100">
+    <!-- Trust Features Bar Start (Task 1) -->
+    <section class="jewellery-trust-bar py-4 bg-white border-bottom" data-aos="fade-up" data-aos-delay="100">
       <div class="container">
-        @if (count($how_work_steps) > 0)
-          <div class="featured-item-wrap row align-items-center gx-xl-5">
-            @foreach ($how_work_steps as $how_work_step)
-              <div class="col-lg-3 col-sm-6 mb-30 border-end ">
-                <div class="featured-item">
-                  <div class="icon">
-                    <i class="{{ $how_work_step->icon }}"></i>
-                  </div>
-                  <div class="content">
-                    <p class="mb-0 fw-normal">{{ $how_work_step->title }}</p>
-                  </div>
+        @php
+          $defaultTrustItems = [
+              ['icon' => 'fal fa-gem', 'title' => $keywords['Premium Quality'] ?? __('Premium Quality')],
+              ['icon' => 'fal fa-shield-check', 'title' => $keywords['Secure Shopping'] ?? __('Secure Shopping')],
+              ['icon' => 'fal fa-shipping-fast', 'title' => $keywords['Fast & Free Shipping'] ?? __('Fast & Free Shipping')],
+              ['icon' => 'fal fa-gift', 'title' => $keywords['Elegant Gift Packing'] ?? __('Elegant Gift Packing')],
+              ['icon' => 'fal fa-headset', 'title' => $keywords['Dedicated Support'] ?? __('Dedicated Support')],
+          ];
+          $hasCustomSteps = !empty($how_work_steps) && count($how_work_steps) > 0;
+        @endphp
+
+        <div class="jewellery-trust-grid">
+          @if ($hasCustomSteps)
+            @foreach ($how_work_steps as $step)
+              <div class="trust-item {{ !$loop->last ? 'has-divider' : '' }}">
+                <div class="trust-icon">
+                  <i class="{{ $step->icon }}"></i>
                 </div>
+                <div class="trust-title">{{ $step->title }}</div>
               </div>
             @endforeach
-          </div>
-        @else
-          <h5 class="title  mt-5 mb-20 text-center">
-            {{ $keywords['NO DATA FOUND'] ?? __('NO DATA FOUND') }}
-          </h5>
-        @endif
+          @else
+            @foreach ($defaultTrustItems as $item)
+              <div class="trust-item {{ !$loop->last ? 'has-divider' : '' }}">
+                <div class="trust-icon">
+                  <i class="{{ $item['icon'] }}"></i>
+                </div>
+                <div class="trust-title">{{ $item['title'] }}</div>
+              </div>
+            @endforeach
+          @endif
+        </div>
       </div>
     </section>
-    <!-- Featured End -->
+    <!-- Trust Features Bar End -->
   @endif
 
 
@@ -97,58 +109,59 @@
   @endif
 
   @if ($ubs->category_section == 1)
-    <!-- Category Area Start -->
-    <section class="category category-8 pb-100 overfollow-hidden" data-aos="fade-up" data-aos-delay="100">
-      <div class="container-fluid">
-        <!-- fluid-left -->
-        <div class="fluid-left">
-          <div class="row align-items-center justify-content-between flex-nowrap">
-            <div class="col-2 col-md-1 ps-0">
-              <div class="section-title vertical-title">
-                <h2 class="title">
-                  {!! $userSec->category_section_title ?? ($keywords['Show Our Popular'] ?? __('Show Our Popular')) !!} <br>
-                  {{ is_null(@$userSec->category_section_title) ? $keywords['Categories'] ?? __('Categories') : '' }}
-                  <span class="left_right_slide_anim line"></span>
-                </h2>
-              </div>
-            </div>
-
-            @if (count($item_categories) == 0)
-              <h5 class="title text-center mb-20">
-                {{ $keywords['NO CATEGORIES FOUND'] ?? __('NO CATEGORIES FOUND') }}
-              </h5>
-            @else
-              <div class="col-auto">
-                <div class="category-slider" id="cat-slider-gold"
-                  data-slick='{"dots": true, "loop": true, "autoplay": true, "autoplaySpeed": 3000, "slidesToShow": {{ count($item_categories) >= 6 ? 6 : count($item_categories) }}, "slidesToScroll": 1, "responsive": [{"breakpoint": 992, "settings": {"slidesToShow": 4}}, {"breakpoint": 768, "settings": {"slidesToShow": 3}}, {"breakpoint": 576, "settings": {"slidesToShow": 2}}]}'>
-                  @foreach ($item_categories as $category)
-                    <!-- category-item -->
-                    <div class="category-item">
-                      <a href="{{ route('front.user.shop', [getParam(), 'category' => $category->slug]) }}"
-                        class="lazy-container ratio ratio-1-4">
-                        <img class="lazyload"
-                          data-src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}"
-                          alt="Category">
-                        <img class="lazyload"
-                          data-src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}"
-                          alt="Category">
-                      </a>
-                      <div class="content">
-                        <h5 class="title fw-medium">{{ $category->name }}</h5>
-                        @php
-                          $category_items_count = ProductCountByCategory($uLang, $category->id);
-                        @endphp
-                        <span class="count small fw-medium">{{ $category_items_count }}
-                          {{ $category_items_count > 1 ? $keywords['Items'] ?? __('Items') : $keywords['Item'] ?? __('Item') }}
-                          {{ $keywords['available'] ?? __('available') }}</span>
-                      </div>
-                    </div>
-                  @endforeach
-                </div>
-              </div>
-            @endif
+    <!-- Category Area Start (Task 2) -->
+    <section class="jewellery-category-section py-80 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+      <div class="container">
+        {{-- Centered Section Header --}}
+        <div class="jewellery-section-header text-center mb-40">
+          <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
+            <span class="gold-accent-line"></span>
+            <h2 class="section-main-title mb-0">
+              {{ $userSec->category_section_title ?? ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) }}
+            </h2>
+            <span class="gold-accent-line"></span>
           </div>
+          <p class="section-subtitle mt-2 mb-0">
+            {{ $userSec->category_section_subtitle ?? ($keywords['Find your favourite style'] ?? __('Find your favourite style')) }}
+          </p>
         </div>
+
+        @if (count($item_categories) == 0)
+          <h5 class="title text-center mb-20 text-muted">
+            {{ $keywords['NO CATEGORIES FOUND'] ?? __('NO CATEGORIES FOUND') }}
+          </h5>
+        @else
+          <div class="jewellery-category-slider-wrapper position-relative">
+            <div class="category-slider jewellery-cat-slider" id="cat-slider-gold"
+              data-slick='{"dots": false, "arrows": true, "loop": true, "autoplay": true, "autoplaySpeed": 3500, "slidesToShow": {{ count($item_categories) >= 6 ? 6 : count($item_categories) }}, "slidesToScroll": 1, "responsive": [{"breakpoint": 1200, "settings": {"slidesToShow": 5}}, {"breakpoint": 992, "settings": {"slidesToShow": 4}}, {"breakpoint": 768, "settings": {"slidesToShow": 3}}, {"breakpoint": 480, "settings": {"slidesToShow": 2}}]}'>
+              @foreach ($item_categories as $category)
+                <div class="jewellery-cat-slide-item">
+                  <a href="{{ route('front.user.shop', [getParam(), 'category' => $category->slug]) }}"
+                    class="jewellery-cat-card d-block text-decoration-none">
+                    <div class="cat-card-img-wrap">
+                      <img class="lazyload cat-card-img"
+                        data-src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}"
+                        alt="{{ $category->name }}">
+                    </div>
+                    <div class="cat-card-info text-center">
+                      <div class="cat-card-title-row d-flex align-items-center justify-content-center gap-1">
+                        <span class="cat-card-name">{{ $category->name }}</span>
+                        <i class="fal fa-chevron-right cat-chevron"></i>
+                      </div>
+                      @php
+                        $category_items_count = ProductCountByCategory($uLang, $category->id);
+                        if ($category_items_count == 0) {
+                            $category_items_count = \App\Models\User\UserItemContent::where('category_id', $category->id)->count();
+                        }
+                      @endphp
+                      <span class="cat-card-count">{{ $category_items_count }} {{ $category_items_count == 1 ? ($keywords['Available Item'] ?? __('Available Item')) : ($keywords['Available Items'] ?? __('Available Items')) }}</span>
+                    </div>
+                  </a>
+                </div>
+              @endforeach
+            </div>
+          </div>
+        @endif
       </div>
     </section>
     <!-- Category Area End -->
@@ -197,37 +210,118 @@
   @endif
 
   @if ($ubs->middle_banner_section == 1)
-    <!-- Banner Section Start -->
-    <section class="banner-section overfollow-hidden">
+    <!-- Promotional Dual Banners Section Start (Task 4) -->
+    <section class="jewellery-promo-section py-40 overflow-hidden">
       <div class="container">
-        <div class="row">
-          @if ($banners)
-            @for ($i = 0; $i < count($banners); $i++)
-              @if ($banners[$i]->position == 'middle')
-                <div class="col-md-6" data-aos="fade-left" data-aos-delay="100">
-                  <!-- banner-md -->
-                  <div class="banner-md mb-30 ratio ratio-21-9">
-                    <img class="lazyload bg-img blur-up"
-                      data-src="{{ asset('assets/front/img/user/banners/' . $banners[$i]->banner_img) }}" alt="Banner">
-                    <div class="banner-content">
-                      <div class="content-inner">
-                        <h4 class="title fw-bold">{{ $banners[$i]->title }}</h4>
-                        <span class="count fw-medium">{{ $banners[$i]->subtitle }}</span>
+        @php
+          $middleBanners = !empty($banners) ? $banners->where('position', 'middle')->values() : collect();
+          $bCount = count($middleBanners);
+        @endphp
+
+        <div class="row gx-xl-4 gx-3">
+          {{-- Banner 1: Champagne / Peach Luxury Card --}}
+          @php
+            $b1 = $bCount > 0 ? $middleBanners[0] : null;
+            $b1_title = !empty($b1->title) ? $b1->title : ($keywords['Sparkle More Save More'] ?? __('Sparkle More Save More'));
+            $b1_sub = !empty($b1->subtitle) ? $b1->subtitle : ($keywords['Flat 20% OFF'] ?? __('Flat 20% OFF'));
+            $b1_btn = !empty($b1->button_text) ? $b1->button_text : ($keywords['Shop Discount'] ?? __('Shop Discount'));
+            $b1_url = !empty($b1->banner_url) ? $b1->banner_url : route('front.user.shop', getParam());
+            $b1_img = !empty($b1->banner_img) 
+                ? asset('assets/front/img/user/banners/' . $b1->banner_img)
+                : asset('assets/user-front/images/jewellery/promo_banner_cream.png');
+          @endphp
+
+          <div class="col-lg-6 col-12 mb-30" data-aos="fade-right" data-aos-delay="100">
+            <div class="jewellery-promo-card promo-cream position-relative overflow-hidden">
+              <div class="row align-items-center h-100 gx-0">
+                <div class="col-sm-7 col-12 promo-content-col">
+                  <div class="promo-text-wrap">
+                    <h3 class="promo-heading text-dark">{{ $b1_title }}</h3>
+                    <div class="promo-highlight-gold">{{ $b1_sub }}</div>
+                    <p class="promo-subtext text-muted mb-3">{{ $keywords['On Selected Jewellery'] ?? __('On Selected Jewellery') }}</p>
+                    <a href="{{ $b1_url }}" class="promo-btn-dark">
+                      {{ $b1_btn }} <i class="fal fa-arrow-right ms-2"></i>
+                    </a>
+                  </div>
+                </div>
+                <div class="col-sm-5 col-12 promo-img-col text-end">
+                  <img class="lazyload promo-art-img"
+                    data-src="{{ $b1_img }}"
+                    alt="{{ $b1_title }}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{-- Banner 2: Emerald Green Luxury Card --}}
+          @php
+            $b2 = $bCount > 1 ? $middleBanners[1] : null;
+            $b2_title = !empty($b2->title) ? $b2->title : ($keywords['Traditional Elegance Timeless Beauty'] ?? __('Traditional Elegance Timeless Beauty'));
+            $b2_sub = !empty($b2->subtitle) ? $b2->subtitle : ($keywords['Classic Designs for Every Celebration'] ?? __('Classic Designs for Every Celebration'));
+            $b2_btn = !empty($b2->button_text) ? $b2->button_text : ($keywords['Explore Now'] ?? __('Explore Now'));
+            $b2_url = !empty($b2->banner_url) ? $b2->banner_url : route('front.user.shop', getParam());
+            $b2_img = !empty($b2->banner_img) 
+                ? asset('assets/front/img/user/banners/' . $b2->banner_img)
+                : asset('assets/user-front/images/jewellery/promo_banner_emerald.png');
+          @endphp
+
+          <div class="col-lg-6 col-12 mb-30" data-aos="fade-left" data-aos-delay="150">
+            <div class="jewellery-promo-card promo-emerald position-relative overflow-hidden">
+              <div class="row align-items-center h-100 gx-0">
+                <div class="col-sm-7 col-12 promo-content-col">
+                  <div class="promo-text-wrap">
+                    <h3 class="promo-heading text-gold">{{ $b2_title }}</h3>
+                    <p class="promo-subtext text-light-muted mb-4">{{ $b2_sub }}</p>
+                    <a href="{{ $b2_url }}" class="promo-btn-outline-gold">
+                      {{ $b2_btn }} <i class="fal fa-arrow-right ms-2"></i>
+                    </a>
+                  </div>
+                </div>
+                <div class="col-sm-5 col-12 promo-img-col text-end">
+                  <img class="lazyload promo-art-img"
+                    data-src="{{ $b2_img }}"
+                    alt="{{ $b2_title }}">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {{-- Any remaining middle banners (if merchant configured 3+) --}}
+          @if ($bCount > 2)
+            @for ($k = 2; $k < $bCount; $k++)
+              @php
+                $bk = $middleBanners[$k];
+                $isEven = $k % 2 == 0;
+              @endphp
+              <div class="col-lg-6 col-12 mb-30" data-aos="fade-up" data-aos-delay="200">
+                <div class="jewellery-promo-card {{ $isEven ? 'promo-cream' : 'promo-emerald' }} position-relative overflow-hidden">
+                  <div class="row align-items-center h-100 gx-0">
+                    <div class="col-sm-7 col-12 promo-content-col">
+                      <div class="promo-text-wrap">
+                        <h3 class="promo-heading {{ $isEven ? 'text-dark' : 'text-gold' }}">{{ $bk->title }}</h3>
+                        <div class="{{ $isEven ? 'promo-highlight-gold' : 'promo-subtext text-light-muted' }} mb-3">{{ $bk->subtitle }}</div>
+                        @if (!empty($bk->button_text) && !empty($bk->banner_url))
+                          <a href="{{ $bk->banner_url }}" class="{{ $isEven ? 'promo-btn-dark' : 'promo-btn-outline-gold' }}">
+                            {{ $bk->button_text }} <i class="fal fa-arrow-right ms-2"></i>
+                          </a>
+                        @endif
                       </div>
-                      @if ($banners[$i]->banner_url && $banners[$i]->button_text)
-                        <a href="{{ $banners[$i]->banner_url }}"
-                          class="btn btn-md btn-primary fw-medium ">{{ $banners[$i]->button_text }}</a>
-                      @endif
+                    </div>
+                    <div class="col-sm-5 col-12 promo-img-col text-end">
+                      <img class="lazyload promo-art-img"
+                        data-src="{{ asset('assets/front/img/user/banners/' . $bk->banner_img) }}"
+                        alt="{{ $bk->title }}">
                     </div>
                   </div>
                 </div>
-              @endif
+              </div>
             @endfor
           @endif
+
         </div>
       </div>
     </section>
-    <!-- Banner Section End -->
+    <!-- Promotional Dual Banners Section End -->
   @endif
 
   @if (count($after_middle_banner) > 0)
@@ -340,4 +434,67 @@
     </div>
   </div>
   <!-- Quick View Modal End -->
+@endsection
+
+@section('scripts')
+  <script>
+    $(document).ready(function() {
+      // Initialize Jewellery Hero Slider
+      if ($('.jewellery-hero-slider').length > 0 && !$('.jewellery-hero-slider').hasClass('slick-initialized')) {
+        $('.jewellery-hero-slider').slick({
+          arrows: false,
+          dots: true,
+          fade: true,
+          autoplay: true,
+          autoplaySpeed: 5000,
+          speed: 1000,
+          pauseOnHover: false,
+          cssEase: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          rtl: $('html').attr('dir') === 'rtl'
+        });
+      }
+
+      // Initialize Jewellery Category Slider
+      if ($('.jewellery-cat-slider').length > 0 && !$('.jewellery-cat-slider').hasClass('slick-initialized')) {
+        $('.jewellery-cat-slider').slick({
+          dots: false,
+          arrows: true,
+          prevArrow: '<button type="button" class="slick-prev"><i class="fal fa-chevron-left"></i></button>',
+          nextArrow: '<button type="button" class="slick-next"><i class="fal fa-chevron-right"></i></button>',
+          infinite: true,
+          autoplay: true,
+          autoplaySpeed: 3500,
+          slidesToShow: 6,
+          slidesToScroll: 1,
+          rtl: $('html').attr('dir') === 'rtl',
+          responsive: [
+            {
+              breakpoint: 1200,
+              settings: {
+                slidesToShow: 5
+              }
+            },
+            {
+              breakpoint: 992,
+              settings: {
+                slidesToShow: 4
+              }
+            },
+            {
+              breakpoint: 768,
+              settings: {
+                slidesToShow: 3
+              }
+            },
+            {
+              breakpoint: 480,
+              settings: {
+                slidesToShow: 2
+              }
+            }
+          ]
+        });
+      }
+    });
+  </script>
 @endsection

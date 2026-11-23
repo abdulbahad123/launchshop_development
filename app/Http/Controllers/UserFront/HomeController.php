@@ -151,10 +151,18 @@ class HomeController extends Controller
                 ->orderBy('serial_number', 'asc')
                 ->limit(3)
                 ->get();
-        } elseif ($data['ubs']->theme == 'pet' || $data['ubs']->theme == 'jewellery' || $data['ubs']->theme == 'clothing') {
+        } elseif ($data['ubs']->theme == 'pet' || $data['ubs']->theme == 'clothing') {
             $data['static_hero_section'] = StaticHeroSection::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)
                 ->first();
+        } elseif ($data['ubs']->theme == 'jewellery') {
+            $data['static_hero_section'] = StaticHeroSection::where('language_id', $userCurrentLang->id)
+                ->where('user_id', $user->id)
+                ->first();
+            $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
+                ->where('user_id', $user->id)
+                ->orderBy('serial_number', 'asc')
+                ->get();
         } else {
             $data['hero_sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)

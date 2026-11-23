@@ -1,38 +1,34 @@
 <!-- Product Area Start -->
-<section class="products-section-v8 pb-100 overfollow-hidden lazy">
+<section class="products-section-v8 pb-80 overflow-hidden lazy">
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-lg-8">
-        <div class="section-title text-center" data-aos="fade-up" data-aos-delay="100">
-          <h2 class="title h2 fw-bold mb-40">
-            {{ $userSec->flash_section_title ?? ($keywords['Super Flash Sale'] ?? __('Super Flash Sale')) }}</h2>
+        <div class="jewellery-section-header text-center mb-40" data-aos="fade-up" data-aos-delay="100">
+          <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
+            <span class="gold-accent-line"></span>
+            <h2 class="section-main-title mb-0">
+              {{ $userSec->flash_section_title ?? ($keywords['New Arrivals'] ?? __('New Arrivals')) }}
+            </h2>
+            <span class="gold-accent-line"></span>
+          </div>
+          <p class="section-subtitle mt-2 mb-0">
+            {{ $keywords['Be the first to own these stunning pieces'] ?? __('Be the first to own these stunning pieces') }}
+          </p>
         </div>
       </div>
     </div>
-    <div class="row gx-xl-5 justify-content-center">
-      @for ($skeleton = 1; $skeleton <= 3; $skeleton++)
-        <div class="col-lg-4 col-md-6 col-6" data-aos="fade-up" data-aos-delay="100">
-          <!-- product-default -->
-          <div class="mb-30 product-default-8">
-            <figure class="product-img skeleton skeleton-big-img"></figure>
-            <div class="product-details">
-              <!-- btn-icon-group -->
-              <div class="btn-icon-group justify-content-center btn-inline text-center mb-3">
-                <a href="javascript:void(0)" class="btn btn-icon skeleton skeleton-btn-icon"></a>
-                <button type="button" class="btn btn-icon skeleton skeleton-btn-icon"></button>
-
-                <a href="javascript:void(0)" class="btn btn-icon skeleton skeleton-btn-icon"></a>
-
-                <a href="javascript:void(0)" class="btn btn-icon skeleton skeleton-btn-icon"></a>
+    <div class="row gx-xl-4 gx-3 justify-content-center">
+      @for ($skeleton = 1; $skeleton <= 4; $skeleton++)
+        <div class="col-xl-3 col-lg-4 col-md-6 col-6 mb-30" data-aos="fade-up" data-aos-delay="100">
+          <div class="jewellery-product-card skeleton-card">
+            <div class="product-img-box skeleton skeleton-big-img"></div>
+            <div class="product-card-body mt-3">
+              <div class="skeleton skeleton-title mb-2" style="height: 18px; width: 75%;"></div>
+              <div class="d-flex gap-2 align-items-center mb-2">
+                <div class="skeleton skeleton-price" style="height: 16px; width: 40%;"></div>
+                <div class="skeleton skeleton-price" style="height: 14px; width: 30%;"></div>
               </div>
-              <span class="product-category text-sm skeleton skeleton-title"></span>
-              <h3 class="product-title lc-2 mt-1 mb-2 skeleton skeleton-title"></h3>
-              <div class="d-flex align-items-center mb-10 skeleton skeleton-ratings"></div>
-
-              <div class="product-price">
-                <span class="new-price fw-bold skeleton skeleton-price"></span>
-                <span class="old-price fw-medium text-decoration-line-through skeleton skeleton-price"></span>
-              </div>
+              <div class="skeleton skeleton-ratings" style="height: 14px; width: 50%;"></div>
             </div>
           </div>
         </div>
@@ -41,255 +37,168 @@
   </div>
 </section>
 
-
-<section class="products-section-v8 flash-sale-section pb-100 overfollow-hidden actual-content">
+<section class="products-section-v8 flash-sale-section pb-80 overflow-hidden actual-content">
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-lg-8">
-        <div class="section-title text-center" data-aos="fade-up" data-aos-delay="100">
-          <h2 class="title h2 fw-bold mb-40">
-            {{ $userSec->flash_section_title ?? ($keywords['Super Flash Sale'] ?? __('Super Flash Sale')) }}</h2>
+        <div class="jewellery-section-header text-center mb-40" data-aos="fade-up" data-aos-delay="100">
+          <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
+            <span class="gold-accent-line"></span>
+            <h2 class="section-main-title mb-0">
+              {{ $userSec->flash_section_title ?? ($keywords['New Arrivals'] ?? __('New Arrivals')) }}
+            </h2>
+            <span class="gold-accent-line"></span>
+          </div>
+          <p class="section-subtitle mt-2 mb-0">
+            {{ $keywords['Be the first to own these stunning pieces'] ?? __('Be the first to own these stunning pieces') }}
+          </p>
         </div>
       </div>
     </div>
+
     @if (count($flash_items) == 0)
-      <h5 class="title text-center mb-20">
+      <h5 class="title text-center mb-20 text-muted">
         {{ $keywords['NO PRODUCTS FOUND'] ?? __('NO PRODUCTS FOUND') }}
       </h5>
     @else
-      <div class="row gx-xl-5 justify-content-center">
+      <div class="row gx-xl-4 gx-3 justify-content-center">
         @foreach ($flash_items as $item)
           @php
-            $i = $loop->iteration;
+            $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
+            $checkWishList = $customer_id ? checkWishList($item->item_id, $customer_id) : false;
+
+            $currentPrice = $item->flash == 1
+                ? ($item->current_price - $item->current_price * ($item->flash_amount / 100))
+                : $item->current_price;
+            $oldPrice = $item->flash == 1
+                ? $item->current_price
+                : $item->previous_price;
+
+            $discountPercent = 0;
+            if ($item->flash == 1 && $item->flash_amount > 0) {
+                $discountPercent = round($item->flash_amount);
+            } elseif (!empty($oldPrice) && $oldPrice > $currentPrice) {
+                $discountPercent = round((($oldPrice - $currentPrice) / $oldPrice) * 100);
+            }
+
+            $ratingVal = !empty($item->rating) && $item->rating > 0 ? (float)$item->rating : 4.8;
+            $reviewsCount = reviewCount($item->item_id);
           @endphp
-          <div class="col-lg-4 col-md-6 col-sm-6 col-6" data-aos="fade-up" data-aos-delay="100">
-            <!-- product-default -->
 
-            @if ($i == 2 || ($i >= 5 && $i % 2 != 0))
-              <div class="highlight-card  mb-30">
-                <div class="img-outside">
-                  <img src="{{ asset('assets/front/img/user/items/thumbnail/' . $item->thumbnail) }}" alt="">
-                </div>
+          <div class="col-xl-3 col-lg-4 col-md-6 col-6 mb-30" data-aos="fade-up" data-aos-delay="{{ ($loop->index % 4) * 100 + 100 }}">
+            <div class="jewellery-product-card position-relative">
+              
+              {{-- Image Container --}}
+              <div class="product-img-box position-relative">
+                <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}" class="d-block w-100 h-100">
+                  <img class="lazyload product-main-image"
+                    data-src="{{ asset('assets/front/img/user/items/thumbnail/' . $item->thumbnail) }}"
+                    alt="{{ $item->title }}">
+                </a>
 
-                <div class="highlight-card-area">
-                  <div class="highlight-card-details">
-                    <div class="btn-icon-group-area mb-10 text-center">
-                      <!-- product-countdown -->
-                      <div class="product-countdown justify-content-center text-center hover-hide"
-                        data-start_date="{{ $item->start_date }}" data-end_time="{{ $item->end_time }}"
-                        data-end_date="{{ $item->end_date }}"
-                        data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
-                        data-item_id="{{ $item->item_id }}">
-                        <div id="" class="count rounded-pill days">
-                          <span class="count-value_{{ $item->item_id }}"></span>
-                          <span class="count-period">{{ $keywords['Days'] ?? __('Days') }}</span>
-                        </div>
-                        <div id="" class="count rounded-pill hours">
-                          <span class="count-value_{{ $item->item_id }}"></span>
-                          <span class="count-period">{{ $keywords['Hours'] ?? __('Hours') }}</span>
-                        </div>
-                        <div id="" class="count rounded-pill minutes">
-                          <span class="count-value_{{ $item->item_id }}"></span>
-                          <span class="count-period">{{ $keywords['Mins'] ?? __('Mins') }}</span>
-                        </div>
-                        <div id="" class="count rounded-pill seconds">
-                          <span class="count-value_{{ $item->item_id }}"></span>
-                          <span class="count-period">{{ $keywords['Sec'] ?? __('Sec') }}</span>
-                        </div>
-                      </div>
-                      <!-- btn-icon-group -->
-                      <div class="hover-show">
-                        <div class="btn-icon-group justify-content-center text-center">
-                          <a href="javascript:void(0)"
-                            onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                            class="btn btn-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                            title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
-                          </a>
-    
-                          <button type="button" class="btn btn-icon quick-view-link" data-bs-toggle="tooltip"
-                            data-bs-placement="top" data-item_id="{{ $item->item_id }}"
-                            data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->slug, getParam()]) }}"
-                            title="{{ $keywords['Quick View'] ?? __('Quick View') }}">
-                            <i class="fal fa-eye"></i>
-                          </button>
-    
-                          @php
-                            $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
-                            $checkWishList = $customer_id ? checkWishList($item->item_id, $customer_id) : false;
-                          @endphp
-    
-                          <a href="javascript:void(0)"
-                            class="btn btn-icon {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
-                            data-bs-toggle="tooltip" data-bs-placement="top"
-                            data-url="{{ route('front.user.add.wishlist', ['id' => $item->item_id, getParam()]) }}"
-                            data-removeurl="{{ route('front.user.remove.wishlist', ['id' => $item->item_id, getParam()]) }}"
-                            title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
-                              class="fal fa-heart"></i>
-                          </a>
-    
-                          <a href="javascript:void(0)"
-                            onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                            class="btn btn-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                            title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-shopping-bag"></i>
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <span class="product-category text-sm">
-                      <a
-                        href="{{ route('front.user.shop', ['category' => $item->category_slug, getParam()]) }}">{{ $item->category }}</a>
-                    </span>
-                    <h3 class="product-title lc-1 mt-1 mb-2">
-                      <a
-                        href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}">{{ $item->title }}</a>
-                    </h3>
-                    <!-- Rateing -->
-                    @if ($shop_settings->item_rating_system == 1)
-                      <!-- Rateing -->
-                      <div class="d-flex align-items-center mb-10">
-                        <div class="product-ratings rate text-xsm">
-                          <div class="rating" style="width:{{ $item->rating * 20 }}"></div>
-                        </div>
-                        <span class="ratings-total">({{ reviewCount($item->item_id) }})</span>
-                      </div>
-                    @endif
-                    <div class="product-price">
-                      @if ($item->flash == 1)
-                        <span class="new-price fw-bold">
-                          {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price - $item->current_price * ($item->flash_amount / 100))) }}
-                        </span>
-                        <span class="old-price fw-medium text-decoration-line-through">
-                          {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price)) }}
-                        </span>
-                      @else
-                        <span class="new-price fw-bold">
-                          {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price)) }}
-                        </span>
-                        <span class="old-price fw-medium text-decoration-line-through">
-                          {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->previous_price)) }}
-                        </span>
-                      @endif
-                    </div>
+                {{-- Floating Wishlist Heart --}}
+                <a href="javascript:void(0)"
+                  class="jewellery-wishlist-btn {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
+                  data-bs-toggle="tooltip" data-bs-placement="top"
+                  data-url="{{ route('front.user.add.wishlist', ['id' => $item->item_id, getParam()]) }}"
+                  data-removeurl="{{ route('front.user.remove.wishlist', ['id' => $item->item_id, getParam()]) }}"
+                  title="{{ $checkWishList ? ($keywords['Remove from Wishlist'] ?? __('Remove from Wishlist')) : ($keywords['Add to wishlist'] ?? __('Add to wishlist')) }}">
+                  <i class="{{ $checkWishList ? 'fas fa-heart text-danger' : 'fal fa-heart' }}"></i>
+                </a>
+
+                {{-- Flash Countdown Badge (If Flash Active) --}}
+                @if ($item->flash == 1 && !empty($item->end_date))
+                  <div class="jewellery-flash-badge product-countdown"
+                    data-start_date="{{ $item->start_date }}"
+                    data-end_time="{{ $item->end_time }}"
+                    data-end_date="{{ $item->end_date }}"
+                    data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
+                    data-item_id="{{ $item->item_id }}">
+                    <i class="fal fa-clock me-1"></i>
+                    <span class="count-value_{{ $item->item_id }} fw-bold"></span>
                   </div>
+                @endif
 
-                </div>
-              </div>
-            @else
-              <div class="mb-30 product-default-8">
-                <figure class="product-img">
-                  <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
-                    class="ratio ratio-1-1">
-                    <img class="lazyload blur-up default-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-                      data-src="{{ asset('assets/front/img/user/items/thumbnail/' . $item->thumbnail) }}"
-                      alt="Product">
-                    <img class="lazyload blur-up hover-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-                      data-src="{{ asset('assets/front/img/user/items/thumbnail/' . $item->thumbnail) }}"
-                      alt="Product">
+                {{-- Quick Actions Hover Bar --}}
+                <div class="jewellery-hover-actions">
+                  <button type="button" class="btn btn-action-circle quick-view-link"
+                    data-item_id="{{ $item->item_id }}"
+                    data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->slug, getParam()]) }}"
+                    data-bs-toggle="tooltip" title="{{ $keywords['Quick View'] ?? __('Quick View') }}">
+                    <i class="fal fa-eye"></i>
+                  </button>
+
+                  <a href="javascript:void(0)"
+                    onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
+                    class="btn btn-action-circle" data-bs-toggle="tooltip"
+                    title="{{ $keywords['Compare'] ?? __('Compare') }}">
+                    <i class="fal fa-random"></i>
                   </a>
-                </figure>
-                <div class="product-details">
-                  <div class="btn-icon-group-area mb-10 text-center">
-                    <!-- product-countdown -->
-                    <div class="product-countdown justify-content-center text-center hover-hide"
-                      data-start_date="{{ $item->start_date }}" data-end_time="{{ $item->end_time }}"
-                      data-end_date="{{ $item->end_date }}"
-                      data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
-                      data-item_id="{{ $item->item_id }}">
-                      <div id="" class="count rounded-pill days">
-                        <span class="count-value_{{ $item->item_id }}"></span>
-                        <span class="count-period">{{ $keywords['Days'] ?? __('Days') }}</span>
-                      </div>
-                      <div id="" class="count rounded-pill hours">
-                        <span class="count-value_{{ $item->item_id }}"></span>
-                        <span class="count-period">{{ $keywords['Hours'] ?? __('Hours') }}</span>
-                      </div>
-                      <div id="" class="count rounded-pill minutes">
-                        <span class="count-value_{{ $item->item_id }}"></span>
-                        <span class="count-period">{{ $keywords['Mins'] ?? __('Mins') }}</span>
-                      </div>
-                      <div id="" class="count rounded-pill seconds">
-                        <span class="count-value_{{ $item->item_id }}"></span>
-                        <span class="count-period">{{ $keywords['Sec'] ?? __('Sec') }}</span>
-                      </div>
-                    </div>
 
-                    <!-- btn-icon-group -->
-                    <div class="hover-show">
-                      <div class="btn-icon-group justify-content-center btn-inline text-center">
-                        <a href="javascript:void(0)"
-                          onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                          class="btn btn-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                          title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
-                        </a>
-    
-                        <button type="button" class="btn btn-icon quick-view-link" data-bs-toggle="tooltip"
-                          data-bs-placement="top" data-item_id="{{ $item->item_id }}"
-                          data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->slug, getParam()]) }}"
-                          title="{{ $keywords['Quick View'] ?? __('Quick View') }}">
-                          <i class="fal fa-eye"></i>
-                        </button>
-    
-                        @php
-                          $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
-                          $checkWishList = $customer_id ? checkWishList($item->item_id, $customer_id) : false;
-                        @endphp
-    
-                        <a href="javascript:void(0)"
-                          class="btn btn-icon {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
-                          data-bs-toggle="tooltip" data-bs-placement="top"
-                          data-url="{{ route('front.user.add.wishlist', ['id' => $item->item_id, getParam()]) }}"
-                          data-removeurl="{{ route('front.user.remove.wishlist', ['id' => $item->item_id, getParam()]) }}"
-                          title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
-                            class="fal fa-heart"></i>
-                        </a>
-    
-                        <a href="javascript:void(0)"
-                          onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                          class="btn btn-icon" data-bs-toggle="tooltip" data-bs-placement="top"
-                          title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-shopping-bag"></i>
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-
-                  <span class="product-category text-sm">
-                    <a
-                      href="{{ route('front.user.shop', ['category' => $item->category_slug, getParam()]) }}">{{ $item->category }}</a>
-                  </span>
-                  <h3 class="product-title lc-1 mt-1 mb-2">
-                    <a
-                      href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}">{{ $item->title }}</a>
-                  </h3>
-                  @if ($shop_settings->item_rating_system == 1)
-                    <!-- Rateing -->
-                    <div class="d-flex align-items-center mb-10">
-                      <div class="product-ratings rate text-xsm">
-                        <div class="rating" style="width:{{ $item->rating * 20 }}"></div>
-                      </div>
-                      <span class="ratings-total">({{ reviewCount($item->item_id) }})</span>
-                    </div>
+                  @if ($item->item_type == 'digital')
+                    <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
+                      class="btn btn-action-circle" data-bs-toggle="tooltip" title="{{ $keywords['View'] ?? __('View') }}">
+                      <i class="fal fa-shopping-bag"></i>
+                    </a>
+                  @else
+                    <a href="javascript:void(0)"
+                      data-url="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
+                      class="btn btn-action-circle add-to-cart-btn" data-bs-toggle="tooltip" title="{{ $keywords['Add to Cart'] ?? __('Add to Cart') }}">
+                      <i class="fal fa-shopping-bag"></i>
+                    </a>
                   @endif
-                  <div class="product-price">
-                    @if ($item->flash == 1)
-                      <span class="new-price fw-bold">
-                        {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price - $item->current_price * ($item->flash_amount / 100))) }}
-                      </span>
-                      <span class="old-price fw-medium text-decoration-line-through">
-                        {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price)) }}
-                      </span>
-                    @else
-                      <span class="new-price fw-bold">
-                        {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price)) }}
-                      </span>
-                      <span class="old-price fw-medium text-decoration-line-through">
-                        {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->previous_price)) }}
-                      </span>
-                    @endif
-                  </div>
                 </div>
               </div>
-            @endif
+
+              {{-- Card Details --}}
+              <div class="product-card-body text-start mt-3">
+                {{-- Product Title --}}
+                <h3 class="product-title lc-1 mb-2">
+                  <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
+                    title="{{ $item->title }}" class="jewellery-title-link">
+                    {{ $item->title }}
+                  </a>
+                </h3>
+
+                {{-- Price Row --}}
+                <div class="product-pricing-row d-flex align-items-center flex-wrap gap-2 mb-2">
+                  <span class="jewellery-new-price">
+                    {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($currentPrice)) }}
+                  </span>
+
+                  @if (!empty($oldPrice) && $oldPrice > $currentPrice)
+                    <span class="jewellery-old-price">
+                      {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($oldPrice)) }}
+                    </span>
+                  @endif
+
+                  @if ($discountPercent > 0)
+                    <span class="jewellery-discount-badge">{{ $discountPercent }}% OFF</span>
+                  @endif
+                </div>
+
+                {{-- Rating Row --}}
+                <div class="product-rating-row d-flex align-items-center">
+                  <div class="jewellery-stars me-1">
+                    @php
+                      $fullStars = floor($ratingVal);
+                      $hasHalf = ($ratingVal - $fullStars) >= 0.5;
+                    @endphp
+                    @for ($s = 1; $s <= 5; $s++)
+                      @if ($s <= $fullStars)
+                        <i class="fas fa-star star-filled"></i>
+                      @elseif ($s == $fullStars + 1 && $hasHalf)
+                        <i class="fas fa-star-half-alt star-filled"></i>
+                      @else
+                        <i class="fas fa-star star-empty"></i>
+                      @endif
+                    @endfor
+                  </div>
+                  <span class="jewellery-rating-score">({{ number_format($ratingVal, 1) }})</span>
+                </div>
+              </div>
+
+            </div>
           </div>
         @endforeach
       </div>

@@ -227,3 +227,876 @@ body {
     padding-bottom: 50px !important;
   }
 }
+
+
+/* ==========================================================================
+   JEWELLERY THEME OVERHAUL: LUXURY PIXEL-BY-PIXEL REDESIGN (TASKS 1 - 4)
+   Strictly isolated to Jewellery theme. Fully responsive on all devices.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  --jewellery-gold: #b78a48;
+  --jewellery-gold-dark: #9a7134;
+  --jewellery-gold-light: #dfb97d;
+  --jewellery-emerald: #0d2822;
+  --jewellery-cream-bg: #fdfaf6;
+  --jewellery-border: #f0ebe4;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 1: HERO BANNER (Left-aligned & Smooth Slide)
+   -------------------------------------------------------------------------- */
+.jewellery-hero-section {
+  position: relative;
+  background-color: #faf7f2;
+}
+
+.jewellery-hero-slider {
+  margin: 0;
+  padding: 0;
+}
+
+.jewellery-hero-slider .hero-slide-item {
+  position: relative;
+  width: 100%;
+  min-height: 560px;
+  overflow: hidden;
+  display: flex !important;
+  align-items: center;
+}
+
+.jewellery-hero-slider .hero-bg-wrap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.jewellery-hero-slider .hero-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center right;
+}
+
+/* Subtle gradient to ensure left text readability against image */
+.jewellery-hero-slider .hero-bg-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0) 80%);
+  pointer-events: none;
+}
+
+.jewellery-hero-slider .hero-content-container {
+  position: relative;
+  z-index: 2;
+  padding-top: 80px;
+  padding-bottom: 80px;
+}
+
+.jewellery-hero-content {
+  max-width: 540px;
+}
+
+.jewellery-hero-content .hero-eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  color: var(--jewellery-gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.jewellery-hero-content .hero-heading {
+  font-family: 'Playfair Display', 'Merriweather', Georgia, serif;
+  font-size: 50px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #1a1a1a;
+  margin-bottom: 16px;
+  letter-spacing: -0.5px;
+}
+
+.jewellery-hero-content .hero-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #4b5563;
+  margin-bottom: 28px;
+  font-weight: 400;
+}
+
+.jewellery-btn-gold {
+  background: var(--jewellery-gold);
+  color: #ffffff !important;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 13px 32px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  box-shadow: 0 4px 15px rgba(183, 138, 72, 0.35);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+}
+
+.jewellery-btn-gold:hover {
+  background: var(--jewellery-gold-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(183, 138, 72, 0.45);
+  color: #ffffff !important;
+}
+
+/* Hero Slider Dots (Image 1 Style) */
+.jewellery-hero-slider .slick-dots {
+  position: absolute;
+  bottom: 30px;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  display: flex !important;
+  justify-content: center;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 8px;
+}
+
+.jewellery-hero-slider .slick-dots li {
+  margin: 0;
+  padding: 0;
+}
+
+.jewellery-hero-slider .slick-dots li button {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d1d5db;
+  border: none;
+  font-size: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.jewellery-hero-slider .slick-dots li.slick-active button {
+  background: var(--jewellery-gold);
+  width: 28px;
+  border-radius: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 1: TRUST FEATURE BAR (Below Hero - Image 1)
+   -------------------------------------------------------------------------- */
+.jewellery-trust-bar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--jewellery-border);
+  padding: 24px 0;
+}
+
+.jewellery-trust-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.jewellery-trust-grid .trust-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px 12px;
+  position: relative;
+  transition: transform 0.3s ease;
+}
+
+.jewellery-trust-grid .trust-item.has-divider::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background: #ede8e1;
+}
+
+.jewellery-trust-grid .trust-icon {
+  font-size: 26px;
+  color: #1f2937;
+  margin-bottom: 8px;
+  line-height: 1;
+  transition: all 0.3s ease;
+}
+
+.jewellery-trust-grid .trust-item:hover .trust-icon {
+  transform: translateY(-2px);
+  color: var(--jewellery-gold);
+}
+
+.jewellery-trust-grid .trust-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   SHARED SECTION HEADERS (Image 2 & Image 4)
+   -------------------------------------------------------------------------- */
+.jewellery-section-header {
+  margin-bottom: 45px;
+}
+
+.jewellery-section-header .section-title-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.jewellery-section-header .gold-accent-line {
+  display: inline-block;
+  width: 50px;
+  height: 1.5px;
+  background: var(--jewellery-gold);
+  opacity: 0.7;
+}
+
+.jewellery-section-header .section-main-title {
+  font-family: 'Playfair Display', 'Merriweather', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a1a1a;
+  letter-spacing: -0.3px;
+}
+
+.jewellery-section-header .section-subtitle {
+  font-size: 15px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 2: TOP CATEGORIES SECTION (Image 2)
+   -------------------------------------------------------------------------- */
+.jewellery-category-section {
+  padding: 70px 0 60px;
+  background: #ffffff;
+}
+
+.jewellery-cat-slide-item {
+  padding: 0 10px;
+}
+
+.jewellery-cat-card {
+  background: var(--jewellery-cream-bg);
+  border: 1px solid var(--jewellery-border);
+  border-radius: 16px;
+  padding: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  display: block;
+}
+
+.jewellery-cat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(183, 138, 72, 0.12);
+  border-color: #e5dacd;
+}
+
+.jewellery-cat-card .cat-card-img-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf4ec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.jewellery-cat-card .cat-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.jewellery-cat-card:hover .cat-card-img {
+  transform: scale(1.06);
+}
+
+.jewellery-cat-card .cat-card-info {
+  padding-top: 12px;
+  padding-bottom: 4px;
+}
+
+.jewellery-cat-card .cat-card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.jewellery-cat-card .cat-card-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+  transition: color 0.2s ease;
+}
+
+.jewellery-cat-card .cat-chevron {
+  font-size: 11px;
+  color: #1f2937;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.jewellery-cat-card:hover .cat-card-name,
+.jewellery-cat-card:hover .cat-chevron {
+  color: var(--jewellery-gold);
+}
+
+.jewellery-cat-card:hover .cat-chevron {
+  transform: translateX(3px);
+}
+
+.jewellery-cat-card .cat-card-count {
+  display: block;
+  font-size: 12px;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+/* Category Slider Slick Arrows */
+.jewellery-cat-slider .slick-prev,
+.jewellery-cat-slider .slick-next {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  z-index: 10;
+  transition: all 0.3s ease;
+}
+
+.jewellery-cat-slider .slick-prev {
+  left: -15px;
+}
+
+.jewellery-cat-slider .slick-next {
+  right: -15px;
+}
+
+.jewellery-cat-slider .slick-prev:hover,
+.jewellery-cat-slider .slick-next:hover {
+  background: var(--jewellery-gold);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 3: FLASH SALE / NEW ARRIVALS CARD (Image 4)
+   -------------------------------------------------------------------------- */
+.jewellery-product-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--jewellery-border);
+  padding: 14px;
+  position: relative;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.jewellery-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(183, 138, 72, 0.14);
+  border-color: #e5dacd;
+}
+
+.jewellery-product-card .product-img-box {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf8f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.jewellery-product-card .product-main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.jewellery-product-card:hover .product-main-image {
+  transform: scale(1.05);
+}
+
+/* Floating Wishlist Heart (Image 4) */
+.jewellery-wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  color: #4b5563;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.jewellery-wishlist-btn:hover {
+  transform: scale(1.1);
+  color: #dc2626;
+}
+
+.jewellery-wishlist-btn.active {
+  color: #dc2626;
+}
+
+/* Flash Countdown Badge */
+.jewellery-flash-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: rgba(17, 24, 39, 0.85);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Hover Action Buttons */
+.jewellery-hover-actions {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%) translateY(15px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  display: flex;
+  gap: 8px;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.jewellery-product-card:hover .jewellery-hover-actions {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.jewellery-hover-actions .btn-action-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1f2937;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border: none;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  padding: 0;
+}
+
+.jewellery-hover-actions .btn-action-circle:hover {
+  background: var(--jewellery-gold);
+  color: #ffffff;
+}
+
+/* Card Body */
+.jewellery-product-card .product-card-body {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.jewellery-title-link {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2937;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jewellery-title-link:hover {
+  color: var(--jewellery-gold);
+}
+
+.product-pricing-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.jewellery-new-price {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--jewellery-gold);
+}
+
+.jewellery-old-price {
+  font-size: 13px;
+  color: #9ca3af;
+  text-decoration: line-through;
+}
+
+.jewellery-discount-badge {
+  background: var(--jewellery-gold);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  letter-spacing: 0.3px;
+}
+
+.product-rating-row {
+  display: flex;
+  align-items: center;
+}
+
+.jewellery-stars {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.jewellery-stars .star-filled {
+  color: #f59e0b;
+}
+
+.jewellery-stars .star-empty {
+  color: #e5e7eb;
+}
+
+.jewellery-rating-score {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   TASK 4: PROMOTIONAL DUAL BANNERS (Image 5)
+   -------------------------------------------------------------------------- */
+.jewellery-promo-section {
+  padding: 40px 0 60px;
+}
+
+.jewellery-promo-card {
+  border-radius: 20px;
+  min-height: 250px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.jewellery-promo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Banner 1: Champagne Cream */
+.jewellery-promo-card.promo-cream {
+  background: linear-gradient(135deg, #fdf8f1 0%, #f6e6d5 100%);
+  border: 1px solid #efe0d0;
+}
+
+/* Banner 2: Emerald Green */
+.jewellery-promo-card.promo-emerald {
+  background: var(--jewellery-emerald);
+  border: 1px solid #143830;
+}
+
+.jewellery-promo-card .promo-content-col {
+  padding: 32px 20px 32px 36px;
+  z-index: 2;
+}
+
+.jewellery-promo-card .promo-heading {
+  font-family: 'Playfair Display', 'Merriweather', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-bottom: 10px;
+  letter-spacing: -0.3px;
+}
+
+.jewellery-promo-card .promo-heading.text-dark {
+  color: #1a1a1a;
+}
+
+.jewellery-promo-card .promo-heading.text-gold {
+  color: #f5ede1;
+}
+
+.jewellery-promo-card .promo-highlight-gold {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--jewellery-gold);
+  margin-bottom: 4px;
+}
+
+.jewellery-promo-card .promo-subtext.text-muted {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 18px;
+}
+
+.jewellery-promo-card .promo-subtext.text-light-muted {
+  font-size: 14px;
+  color: #9bbbb2;
+  margin-bottom: 22px;
+}
+
+.jewellery-promo-card .promo-btn-dark {
+  background: #1c1c1c;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 24px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.jewellery-promo-card .promo-btn-dark:hover {
+  background: var(--jewellery-gold);
+  transform: translateY(-2px);
+  color: #ffffff !important;
+}
+
+.jewellery-promo-card .promo-btn-outline-gold {
+  border: 1.5px solid var(--jewellery-gold);
+  color: #ecd4b4 !important;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 24px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.jewellery-promo-card .promo-btn-outline-gold:hover {
+  background: var(--jewellery-gold);
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+
+.jewellery-promo-card .promo-img-col {
+  padding-right: 15px;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.jewellery-promo-card .promo-art-img {
+  max-height: 220px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+}
+
+.jewellery-promo-card:hover .promo-art-img {
+  transform: scale(1.04);
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVENESS (MOBILE, TABLET, DESKTOP)
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1199.98px) {
+  .jewellery-hero-content .hero-heading {
+    font-size: 42px;
+  }
+  .jewellery-hero-slider .hero-slide-item {
+    min-height: 480px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .jewellery-hero-slider .hero-slide-item {
+    min-height: 440px;
+  }
+  .jewellery-hero-content .hero-heading {
+    font-size: 34px;
+  }
+  .jewellery-hero-content .hero-description {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .jewellery-trust-grid {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px 0;
+  }
+  .jewellery-trust-grid .trust-item {
+    flex: 0 0 33.333%;
+  }
+  .jewellery-trust-grid .trust-item:nth-child(3)::after {
+    display: none;
+  }
+  .jewellery-section-header .section-main-title {
+    font-size: 26px;
+  }
+  .jewellery-promo-card .promo-heading {
+    font-size: 22px;
+  }
+  .jewellery-promo-card .promo-highlight-gold {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .jewellery-hero-slider .hero-slide-item {
+    min-height: 380px;
+  }
+  .jewellery-hero-content {
+    max-width: 100%;
+    padding: 0 10px;
+  }
+  .jewellery-hero-content .hero-heading {
+    font-size: 28px;
+  }
+  .jewellery-btn-gold {
+    padding: 11px 24px;
+    font-size: 14px;
+  }
+  .jewellery-trust-bar {
+    padding: 16px 0;
+    overflow-x: auto;
+  }
+  .jewellery-trust-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 10px;
+  }
+  .jewellery-trust-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .jewellery-trust-grid .trust-item {
+    flex: 0 0 auto;
+    min-width: 140px;
+  }
+  .jewellery-trust-grid .trust-item.has-divider::after {
+    display: block;
+  }
+  .jewellery-trust-grid .trust-icon {
+    font-size: 22px;
+  }
+  .jewellery-trust-grid .trust-title {
+    font-size: 12px;
+  }
+  .jewellery-section-header .section-main-title {
+    font-size: 22px;
+  }
+  .jewellery-section-header .gold-accent-line {
+    width: 30px;
+  }
+  .jewellery-promo-card {
+    min-height: auto;
+  }
+  .jewellery-promo-card .promo-content-col {
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .jewellery-promo-card .promo-img-col {
+    justify-content: center;
+    padding: 0 20px 20px;
+  }
+  .jewellery-promo-card .promo-art-img {
+    max-height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .jewellery-hero-content .hero-heading {
+    font-size: 24px;
+  }
+  .jewellery-hero-content .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+  }
+  .jewellery-product-card {
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .jewellery-title-link {
+    font-size: 13px;
+  }
+  .jewellery-new-price {
+    font-size: 14px;
+  }
+  .jewellery-old-price {
+    font-size: 11px;
+  }
+  .jewellery-discount-badge {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+  .jewellery-stars {
+    font-size: 10px;
+  }
+  .jewellery-rating-score {
+    font-size: 10px;
+  }
+}
