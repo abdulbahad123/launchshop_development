@@ -12,9 +12,12 @@ class UserCoupon extends Model
     protected $fillable = [
         'user_id',
         'name',
+        'badge',
         'code',
         'type',
         'value',
+        'description',
+        'first_order_only',
         'currency_id',
         'minimum_spend',
         'start_date',

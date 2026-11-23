@@ -399,11 +399,206 @@
 
                   <input type="hidden" name="final-price" id="details_final-price" class="form-control final-price">
 
-                  <button class="btn btn-sm btn-primary radius-md" type="button" aria-label="Add to cart"
-                    data-bs-toggle="tooltip" data-placement="top"
-                    title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails2()">
-                    <i class="fas fa-cart-plus"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }} </span>
-                  </button>
+                  <div class="product-actions-btn-wrap d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <button class="btn btn-sm btn-primary radius-md px-4 py-2" type="button" aria-label="Add to cart"
+                      data-bs-toggle="tooltip" data-placement="top"
+                      title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails2()">
+                      <i class="fas fa-cart-plus me-1"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }} </span>
+                    </button>
+                  </div>
+
+                  {{-- HIGH-CONVERSION BUY NOW BANNER (Reference Image 3) --}}
+                  <div class="product-buy-now-card mt-3 mb-4">
+                    {{-- Extra Fast Shipping Pill --}}
+                    <div class="buy-now-shipping-tag">
+                      <span class="pulse-dot"></span>
+                      <i class="fas fa-bolt text-warning me-1"></i>
+                      <span>EXTRA FAST SHIPPING ON PREPAID ORDERS</span>
+                    </div>
+
+                    {{-- Main Action Box --}}
+                    <div class="buy-now-main-row d-flex align-items-center justify-content-between flex-wrap">
+                      <div class="buy-now-left-col d-flex align-items-center gap-2">
+                        <button type="button" class="btn-buy-now-action" onclick="buyNowProductDetails()">
+                          <span>BUY NOW</span>
+                          <span class="btn-arrow-circle"><i class="fal fa-arrow-right"></i></span>
+                        </button>
+                        
+                        {{-- Payment Provider Badges --}}
+                        <div class="buy-now-pay-badges d-inline-flex align-items-center">
+                          <span class="pay-logo-pill gpay" title="Google Pay">GPay</span>
+                          <span class="pay-logo-pill phonepe" title="PhonePe">पे</span>
+                          <span class="pay-logo-pill paytm" title="Paytm">Paytm</span>
+                          <span class="pay-logo-pill upi" title="UPI">UPI</span>
+                        </div>
+                      </div>
+
+                      {{-- Price & Savings --}}
+                      <div class="buy-now-price-col text-end">
+                        <div class="d-flex align-items-baseline justify-content-end gap-2">
+                          @if (!empty($product->previous_price) && $product->previous_price > $product->current_price)
+                            <span class="buy-now-old-price text-decoration-line-through">
+                              {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($product->previous_price)) }}
+                            </span>
+                          @endif
+                          <span class="buy-now-current-price">
+                            {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($product->current_price)) }}
+                          </span>
+                        </div>
+                        @if (!empty($product->previous_price) && $product->previous_price > $product->current_price)
+                          <div class="buy-now-save-tag">
+                            Save {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($product->previous_price - $product->current_price)) }}
+                          </div>
+                        @endif
+                      </div>
+                    </div>
+
+                    {{-- Trust Guarantee Line --}}
+                    <div class="buy-now-trust-footer d-flex align-items-center">
+                      <i class="fas fa-shield-check text-success me-2"></i>
+                      <span>86% of customers choose Pay Online for faster, hassle-free delivery</span>
+                    </div>
+                  </div>
+
+                  {{-- TICKET COUPON HORIZONTAL SCROLL (Reference Image 2 & 3) --}}
+                  @php
+                    $activeCoupons = collect();
+                    try {
+                        $activeCoupons = \App\Models\User\UserCoupon::where('user_id', $user->id)
+                            ->where(function ($q) {
+                                $today = date('Y-m-d');
+                                $q->whereNull('end_date')->orWhere('end_date', '>=', $today);
+                            })
+                            ->where(function ($q) {
+                                $today = date('Y-m-d');
+                                $q->whereNull('start_date')->orWhere('start_date', '<=', $today);
+                            })
+                            ->orderBy('id', 'DESC')
+                            ->get();
+                    } catch (\Exception $e) {}
+
+                    if ($activeCoupons->isEmpty()) {
+                        $activeCoupons = collect([
+                            (object)[
+                                'code' => 'NEW100',
+                                'name' => 'Flat ₹100 OFF',
+                                'badge' => 'WELCOME Offer 🎁',
+                                'description' => 'For New Customers Only',
+                                'type' => 'fixed',
+                                'value' => 100,
+                                'first_order_only' => 1
+                            ],
+                            (object)[
+                                'code' => 'DIWALI200',
+                                'name' => 'Flat 200Rs OFF',
+                                'badge' => 'DIWALI Offer 💥',
+                                'description' => 'For All Prepaid Orders',
+                                'type' => 'fixed',
+                                'value' => 200,
+                                'first_order_only' => 0
+                            ]
+                        ]);
+                    }
+                  @endphp
+
+                  @if ($activeCoupons->isNotEmpty())
+                    <div class="product-coupons-wrapper mb-4">
+                      <div class="coupons-scroll-track">
+                        @foreach ($activeCoupons as $coupon)
+                          @php
+                            $cBadge = !empty($coupon->badge) ? $coupon->badge : (!empty($coupon->first_order_only) ? 'WELCOME Offer 🎁' : 'SPECIAL Offer 🎁');
+                            $cTitle = !empty($coupon->name) ? $coupon->name : ($coupon->type == 'percentage' ? ($coupon->value . '% OFF') : ('Flat ' . $coupon->value . ' OFF'));
+                            $cDesc = !empty($coupon->description) ? $coupon->description : (!empty($coupon->first_order_only) ? 'For New Customers Only' : (!empty($coupon->minimum_spend) ? 'On Orders Above ' . $coupon->minimum_spend : 'For All Prepaid Orders'));
+                          @endphp
+                          <div class="coupon-ticket-item">
+                            {{-- Left side info --}}
+                            <div class="ticket-info-box">
+                              <div class="ticket-badge-pill">
+                                <span>{{ $cBadge }}</span>
+                              </div>
+                              <h4 class="ticket-title-text">{{ $cTitle }}</h4>
+                              <p class="ticket-desc-text">{{ $cDesc }}</p>
+                            </div>
+
+                            {{-- Middle dashed perforation with circular notches --}}
+                            <div class="ticket-perforation">
+                              <span class="notch top-cut"></span>
+                              <span class="dashed-stitch"></span>
+                              <span class="notch bottom-cut"></span>
+                            </div>
+
+                            {{-- Right side tap to copy --}}
+                            <div class="ticket-action-box" onclick="copyCouponCode('{{ $coupon->code }}', this)" title="Click to copy coupon code">
+                              <span class="tap-copy-hint">TAP TO COPY</span>
+                              <div class="coupon-code-pill">
+                                <span class="coupon-code-val">{{ $coupon->code }}</span>
+                                <i class="fal fa-copy copy-ico ms-1"></i>
+                              </div>
+                            </div>
+                          </div>
+                        @endforeach
+                      </div>
+                    </div>
+                  @endif
+
+                  <script>
+                    function copyCouponCode(code, elem) {
+                      if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(code);
+                      } else {
+                        let ta = document.createElement("textarea");
+                        ta.value = code;
+                        ta.style.position = "fixed";
+                        ta.style.left = "-9999px";
+                        document.body.appendChild(ta);
+                        ta.focus();
+                        ta.select();
+                        try { document.execCommand('copy'); } catch(e){}
+                        document.body.removeChild(ta);
+                      }
+                      let codePill = elem.querySelector('.coupon-code-pill');
+                      if (codePill) {
+                        let prev = codePill.innerHTML;
+                        codePill.innerHTML = '<span class="text-success fw-bold">COPIED! ✓</span>';
+                        if (typeof toastr !== 'undefined') {
+                          toastr["success"]("Coupon " + code + " copied to clipboard!");
+                        }
+                        setTimeout(function() {
+                          codePill.innerHTML = prev;
+                        }, 2200);
+                      }
+                    }
+
+                    function buyNowProductDetails() {
+                      if (typeof addToCartDetails2 === 'function') {
+                        $(".request-loader").addClass("show");
+                        let $input = $(".item_quantity_details input");
+                        let qty = parseInt($input.val()) || 1;
+                        let item_id = $('#details_item_id').val();
+                        let url = mainurl + "/add-to-cart/" + item_id;
+                        let final_price = typeof totalPriceDetails2 === 'function' ? totalPriceDetails2(qty) : 0;
+
+                        if (typeof stErr !== 'undefined' && stErr > 0) {
+                          if (typeof stErrMsg !== 'undefined') {
+                            stErrMsg.forEach(function(msg) { toastr["error"](msg); });
+                          }
+                          $(".request-loader").removeClass("show");
+                          return;
+                        }
+
+                        let variantData = typeof variant !== 'undefined' ? JSON.stringify(variant) : '{}';
+                        $.get(url + ',,,' + qty + ',,,' + final_price + ',,,' + variantData, function (res) {
+                          $(".request-loader").removeClass("show");
+                          window.location.href = "{{ route('front.user.checkout', getParam()) }}";
+                        }).fail(function() {
+                          $(".request-loader").removeClass("show");
+                          window.location.href = "{{ route('front.user.checkout', getParam()) }}";
+                        });
+                      } else {
+                        window.location.href = "{{ route('front.user.checkout', getParam()) }}";
+                      }
+                    }
+                  </script>
 
                   <div class="d-flex align-items-center flex-wrap gap-10 mt-20">
                     <span class="text-dark fw-semibold">{{ $keywords['Share Now'] ?? __('Share Now') }} :</span>

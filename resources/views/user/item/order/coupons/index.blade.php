@@ -54,8 +54,16 @@
                       @foreach ($coupons as $coupon)
                         <tr>
                           <td>{{ $loop->iteration }}</td>
-                          <td>{{ $coupon->name }}</td>
-                          <td>{{ $coupon->code }}</td>
+                          <td>
+                            <strong>{{ $coupon->name }}</strong>
+                            @if (!empty($coupon->badge))
+                              <br><span class="badge badge-primary" style="font-size: 10px;">{{ $coupon->badge }}</span>
+                            @endif
+                            @if (!empty($coupon->first_order_only))
+                              <span class="badge badge-info" style="font-size: 10px;">{{ __('1st Order') }}</span>
+                            @endif
+                          </td>
+                          <td><code>{{ $coupon->code }}</code></td>
                           <td>
                             {{ $coupon->type == 'fixed' && $default_currency->symbol_position == 'left' ? $default_currency->symbol : '' }}{{ $coupon->value }}{{ $coupon->type == 'percentage' ? '%' : '' }}
 
@@ -89,8 +97,10 @@
                             {{ $created->subDays($diff)->diffForHumans() }}
                           </td>
                           <td>
-                            <a class="btn btn-secondary btn-sm editbtn  mb-1"href="#editModal" data-toggle="modal"
+                            <a class="btn btn-secondary btn-sm editbtn mb-1" href="#editModal" data-toggle="modal"
                               data-name="{{ $coupon->name }}" data-code="{{ $coupon->code }}"
+                              data-badge="{{ $coupon->badge ?? '' }}" data-description="{{ $coupon->description ?? '' }}"
+                              data-first_order_only="{{ $coupon->first_order_only ?? 0 }}"
                               data-type="{{ $coupon->type }}" data-id="{{ $coupon->id }}"
                               data-start_date="{{ $coupon->start_date }}" data-end_date="{{ $coupon->end_date }}"
                               data-minimum_spend="{{ $coupon->minimum_spend }}" data-value="{{ $coupon->value }}">
@@ -157,6 +167,44 @@
                   <input type="text" class="form-control" name="code" value=""
                     placeholder="{{ __('Enter code') }}">
                   <p id="errcode" class="mb-0 text-danger em"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="row no-gutters">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="">{{ __('Badge / Tag') }}</label>
+                  <input type="text" class="form-control" name="badge" value=""
+                    placeholder="{{ __('e.g. WELCOME Offer 🎁 or DIWALI Offer') }}">
+                  <p class="mb-0 text-muted" style="font-size: 11px;">
+                    {{ __('Highlight badge shown on coupon card') }}
+                  </p>
+                  <p id="errbadge" class="mb-0 text-danger em"></p>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="">{{ __('Customer Eligibility') }}</label>
+                  <select name="first_order_only" class="form-control">
+                    <option value="0">{{ __('All Customers (Standard)') }}</option>
+                    <option value="1">{{ __('New / 1st Order Customers Only') }}</option>
+                  </select>
+                  <p class="mb-0 text-muted" style="font-size: 11px;">
+                    {{ __('Option to restrict to first-time customers') }}
+                  </p>
+                  <p id="errfirst_order_only" class="mb-0 text-danger em"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="row no-gutters">
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="">{{ __('Coupon Description / Subtitle') }}</label>
+                  <input type="text" class="form-control" name="description" value=""
+                    placeholder="{{ __('e.g. For New Customers Only or On Orders Above ₹1499') }}">
+                  <p id="errdescription" class="mb-0 text-danger em"></p>
                 </div>
               </div>
             </div>

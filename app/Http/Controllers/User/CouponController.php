@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\User\UserCoupon;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class CouponController extends Controller
 {
@@ -67,6 +68,20 @@ class CouponController extends Controller
         $user_currency = UserCurrency::where('is_default', 1)->where('user_id', Auth::guard('web')->user()->id)->first();
         $input['currency_id'] = $user_currency->id;
         $input['user_id'] = $userId;
+        $input['first_order_only'] = ($request->has('first_order_only') && in_array($request->first_order_only, [1, '1', 'on', 'yes'])) ? 1 : 0;
+        
+        try {
+            if (!Schema::hasColumn('user_coupons', 'badge')) {
+                unset($input['badge']);
+            }
+            if (!Schema::hasColumn('user_coupons', 'description')) {
+                unset($input['description']);
+            }
+            if (!Schema::hasColumn('user_coupons', 'first_order_only')) {
+                unset($input['first_order_only']);
+            }
+        } catch (\Exception $e) {}
+
         $data = new UserCoupon();
         $data->create($input);
         Session::flash('success', __('Created successfully'));
@@ -103,6 +118,20 @@ class CouponController extends Controller
             return response()->json($validator->errors());
         }
         $input = $request->except('_token', 'coupon_id');
+        $input['first_order_only'] = ($request->has('first_order_only') && in_array($request->first_order_only, [1, '1', 'on', 'yes'])) ? 1 : 0;
+        
+        try {
+            if (!Schema::hasColumn('user_coupons', 'badge')) {
+                unset($input['badge']);
+            }
+            if (!Schema::hasColumn('user_coupons', 'description')) {
+                unset($input['description']);
+            }
+            if (!Schema::hasColumn('user_coupons', 'first_order_only')) {
+                unset($input['first_order_only']);
+            }
+        } catch (\Exception $e) {}
+
         $data = UserCoupon::find($request->coupon_id);
         $data->fill($input)->save();
         Session::flash('success', __('Updated Successfully'));

@@ -32,6 +32,44 @@
                 </div>
               </div>
             </div>
+
+            <div class="row no-gutters">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="">{{ __('Badge / Tag') }}</label>
+                  <input type="text" class="form-control" name="badge" id="inbadge"
+                    placeholder="{{ __('e.g. WELCOME Offer 🎁 or DIWALI Offer') }}">
+                  <p class="mb-0 text-muted" style="font-size: 11px;">
+                    {{ __('Highlight badge shown on coupon card') }}
+                  </p>
+                  <p id="eerrbadge" class="mb-0 text-danger em"></p>
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="">{{ __('Customer Eligibility') }}</label>
+                  <select name="first_order_only" id="infirst_order_only" class="form-control">
+                    <option value="0">{{ __('All Customers (Standard)') }}</option>
+                    <option value="1">{{ __('New / 1st Order Customers Only') }}</option>
+                  </select>
+                  <p class="mb-0 text-muted" style="font-size: 11px;">
+                    {{ __('Option to restrict to first-time customers') }}
+                  </p>
+                  <p id="eerrfirst_order_only" class="mb-0 text-danger em"></p>
+                </div>
+              </div>
+            </div>
+
+            <div class="row no-gutters">
+              <div class="col-lg-12">
+                <div class="form-group">
+                  <label for="">{{ __('Coupon Description / Subtitle') }}</label>
+                  <input type="text" class="form-control" name="description" id="indescription"
+                    placeholder="{{ __('e.g. For New Customers Only or On Orders Above ₹1499') }}">
+                  <p id="eerrdescription" class="mb-0 text-danger em"></p>
+                </div>
+              </div>
+            </div>
             <div class="row no-gutters">
               <div class="col-lg-6">
                 <div class="form-group">
