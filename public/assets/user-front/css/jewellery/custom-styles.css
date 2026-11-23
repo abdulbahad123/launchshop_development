@@ -312,16 +312,9 @@ section.jewellery-hero-section,
   object-position: center right;
 }
 
-/* Subtle gradient to ensure left text readability against image */
+/* Hero banner overlay removed - no overlay on background image */
 .jewellery-hero-slider .hero-bg-wrap::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0) 80%);
-  pointer-events: none;
+  display: none;
 }
 
 .jewellery-hero-slider .hero-content-container {
@@ -954,18 +947,11 @@ section.jewellery-hero-section,
 }
 
 .jewellery-promo-card .promo-bg-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, rgba(253, 248, 241, 0.94) 0%, rgba(253, 248, 241, 0.82) 48%, rgba(253, 248, 241, 0) 82%);
-  pointer-events: none;
-  z-index: 1;
+  display: none; /* Promo overlay removed per design */
 }
 
 .jewellery-promo-card .promo-bg-overlay.emerald-overlay {
-  background: linear-gradient(90deg, rgba(12, 38, 32, 0.94) 0%, rgba(12, 38, 32, 0.82) 48%, rgba(12, 38, 32, 0) 82%);
+  display: none;
 }
 
 .jewellery-promo-card .promo-content-wrap {
@@ -1370,5 +1356,37 @@ section.jewellery-hero-section,
   }
   .jewellery-rating-score {
     font-size: 10px;
+  }
+}
+
+/* ============================================================
+   MOBILE SECTION GAP & ALIGNMENT FIXES
+   ============================================================ */
+@media (max-width: 767.98px) {
+  /* Reduce Bootstrap pt-100 / pb-100 on product sections for mobile */
+  .products-section-v8.pt-100,
+  section.products-section-v8.pt-100 {
+    padding-top: 40px !important;
+  }
+  .products-section-v8.pb-100,
+  section.products-section-v8.pb-100 {
+    padding-bottom: 40px !important;
+  }
+  .products-section-v8.pb-80,
+  section.products-section-v8.pb-80 {
+    padding-bottom: 30px !important;
+  }
+
+  /* Promo overlay mobile - also hidden */
+  .jewellery-promo-card .promo-bg-overlay {
+    display: none !important;
+  }
+
+  /* 4th product card equal alignment in 2-col mobile grid */
+  .product-default-8.mb-30 {
+    margin-bottom: 16px !important;
+  }
+  .col-6:last-child .product-default-8 {
+    margin-bottom: 0 !important;
   }
 }

@@ -117,7 +117,7 @@
           <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
             <span class="gold-accent-line"></span>
             <h2 class="section-main-title mb-0">
-              {!! !empty($userSec->category_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->category_section_title)))) : ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) !!}
+              {!! !empty($userSec->category_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode(html_entity_decode($userSec->category_section_title))))) : ($keywords['Explore Top Categories'] ?? __('Explore Top Categories')) !!}
             </h2>
             <span class="gold-accent-line"></span>
           </div>
@@ -236,7 +236,7 @@
           <div class="col-lg-6 col-12 mb-30" data-aos="fade-right" data-aos-delay="100">
             <div class="jewellery-promo-card promo-card-full-bg position-relative overflow-hidden"
               style="background-image: url('{{ $b1_img }}');">
-              <div class="promo-bg-overlay gold-overlay"></div>
+
               <div class="promo-content-wrap position-relative z-2">
                 <h3 class="promo-heading text-dark">{{ $b1_title }}</h3>
                 <div class="promo-highlight-gold">{{ $b1_sub }}</div>
@@ -265,7 +265,7 @@
           <div class="col-lg-6 col-12 mb-30" data-aos="fade-left" data-aos-delay="150">
             <div class="jewellery-promo-card promo-card-full-bg position-relative overflow-hidden"
               style="background-image: url('{{ $b2_img }}');">
-              <div class="promo-bg-overlay emerald-overlay"></div>
+
               <div class="promo-content-wrap position-relative z-2">
                 <h3 class="promo-heading text-gold">{{ $b2_title }}</h3>
                 <p class="promo-subtext text-light-muted mb-4">{{ $b2_sub }}</p>

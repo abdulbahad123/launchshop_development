@@ -7,7 +7,7 @@
           <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
             <span class="gold-accent-line"></span>
             <h2 class="section-main-title mb-0">
-              {!! !empty($userSec->flash_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->flash_section_title)))) : ($keywords['New Arrivals'] ?? __('New Arrivals')) !!}
+              {!! !empty($userSec->flash_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode(html_entity_decode($userSec->flash_section_title))))) : ($keywords['New Arrivals'] ?? __('New Arrivals')) !!}
             </h2>
             <span class="gold-accent-line"></span>
           </div>
@@ -45,7 +45,7 @@
           <div class="section-title-wrapper d-inline-flex align-items-center justify-content-center gap-3">
             <span class="gold-accent-line"></span>
             <h2 class="section-main-title mb-0">
-              {!! !empty($userSec->flash_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode($userSec->flash_section_title)))) : ($keywords['New Arrivals'] ?? __('New Arrivals')) !!}
+              {!! !empty($userSec->flash_section_title) ? trim(preg_replace('/\s+/', ' ', strip_tags(html_entity_decode(html_entity_decode($userSec->flash_section_title))))) : ($keywords['New Arrivals'] ?? __('New Arrivals')) !!}
             </h2>
             <span class="gold-accent-line"></span>
           </div>
