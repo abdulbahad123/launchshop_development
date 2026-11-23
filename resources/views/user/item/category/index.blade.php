@@ -306,20 +306,17 @@
                                         </button>
                                     </div>
 
-                                    @if ($userBs->theme == 'pet')
-                                        <p class="text-warning p-0 mb-1">
-                                            {{ __('Recommended Image size') . ' : ' . __('210x210') }}
-                                        </p>
-                                    @elseif ($userBs->theme == 'jewellery')
-                                        <p class="text-warning p-0 mb-1">
-                                            {{ __('Recommended Image size') . ' : ' . __('220x340') }}
-                                        </p>
-                                    @else
-                                        <p class="text-warning p-0 mb-1">
-                                            {{ __('Recommended Image size') . ' : ' . __('100X100') }}
-                                        </p>
-                                    @endif
-                                    <p id="errimage" class="mb-0 text-danger em"></p>
+                                    @php
+                                        $catRecW = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 220 : 100);
+                                        $catRecH = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 340 : 100);
+                                    @endphp
+                                    <p class="text-warning p-0 mb-1" style="font-size: 13px; font-weight: 600;">
+                                        <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image size : :w x :h', ['w' => $catRecW, 'h' => $catRecH]) }}
+                                    </p>
+                                    <p class="text-info p-0 mb-1" style="font-size: 12.5px; font-weight: 500;">
+                                        <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
+                                    </p>
+                                    <p id="errimage" class="mb-0 text-danger em" style="font-weight: 600;"></p>
                                 </div>
                             </div>
                         </div>
@@ -436,12 +433,46 @@
         });
 
         function previewAddCatImg(input) {
+            var recW = {{ $catRecW ?? 100 }};
+            var recH = {{ $catRecH ?? 100 }};
+            var errEl = document.getElementById('errimage');
+            if (errEl) errEl.innerHTML = '';
+
             if (input.files && input.files[0]) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
-                    $('.showImage2 img').attr('src', e.target.result);
+                var file = input.files[0];
+                if (file.type === 'image/svg+xml') {
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('.showImage2 img').attr('src', e.target.result);
+                    };
+                    reader.readAsDataURL(file);
+                    return;
+                }
+
+                var img = new Image();
+                var objectUrl = URL.createObjectURL(file);
+                img.onload = function() {
+                    var actualW = this.naturalWidth;
+                    var actualH = this.naturalHeight;
+                    URL.revokeObjectURL(objectUrl);
+
+                    if (actualW !== recW || actualH !== recH) {
+                        var relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
+                        var msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
+                        if (errEl) {
+                            errEl.innerHTML = msg;
+                        }
+                        input.value = '';
+                        $('.showImage2 img').attr('src', '{{ asset("assets/admin/img/noimage.jpg") }}');
+                        return;
+                    }
+
+                    $('.showImage2 img').attr('src', this.src);
                 };
-                reader.readAsDataURL(input.files[0]);
+                img.onerror = function() {
+                    URL.revokeObjectURL(objectUrl);
+                };
+                img.src = objectUrl;
             }
         }
 

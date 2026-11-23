@@ -4,6 +4,37 @@ $(document).ready(function () {
 
   $('.thumbnail-input').change(function (event) {
     let file = event.target.files[0];
+    if (!file) return;
+
+    let errEl = document.getElementById('errthumbnail');
+    if (errEl) errEl.innerHTML = '';
+
+    let testImg = new Image();
+    let objUrl = URL.createObjectURL(file);
+    testImg.onload = function () {
+      let actualW = this.naturalWidth;
+      let actualH = this.naturalHeight;
+      URL.revokeObjectURL(objUrl);
+      let recW = 500;
+      let recH = 500;
+      if (actualW !== recW || actualH !== recH) {
+        let relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
+        let msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
+        if (errEl) {
+          errEl.innerHTML = msg;
+        }
+        event.target.value = '';
+        return;
+      }
+      runCropper(file);
+    };
+    testImg.onerror = function () {
+      URL.revokeObjectURL(objUrl);
+    };
+    testImg.src = objUrl;
+  });
+
+  function runCropper(file) {
     let reader = new FileReader();
 
     reader.onload = function (e) {
@@ -51,7 +82,7 @@ $(document).ready(function () {
     };
 
     reader.readAsDataURL(file);
-  });
+  }
 
   $('#thumbnail-image-modal').on('hidden.bs.modal', function () {
     // Check if cropper instance exists

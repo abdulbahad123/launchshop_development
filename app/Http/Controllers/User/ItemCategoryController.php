@@ -6,6 +6,7 @@ use App\Http\Helpers\UserPermissionHelper;
 use Illuminate\Http\Request;
 use App\Models\User\Language;
 use App\Models\User\UserItemCategory;
+use App\Models\User\BasicSetting;
 use App\Http\Controllers\Controller;
 use App\Http\Helpers\Uploader;
 use Illuminate\Support\Facades\Auth;
@@ -100,6 +101,31 @@ class ItemCategoryController extends Controller
 
             if (!$hasUpload && !$hasAi) {
                 $v->errors()->add('image', __('The image field is required.'));
+            }
+
+            if ($hasUpload) {
+                $file = $request->file('image');
+                if ($file && $file->isValid() && $file->getClientOriginalExtension() !== 'svg') {
+                    $userBs = BasicSetting::where('user_id', Auth::guard('web')->user()->id)->first();
+                    $recW = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 220 : 100);
+                    $recH = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 340 : 100);
+
+                    $size = @getimagesize($file->getRealPath());
+                    if ($size) {
+                        $w = $size[0];
+                        $h = $size[1];
+                        if ($w != $recW || $h != $recH) {
+                            $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
+                            $v->errors()->add('image', __("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
+                                'relation' => $relation,
+                                'recW' => $recW,
+                                'recH' => $recH,
+                                'w' => $w,
+                                'h' => $h
+                            ]));
+                        }
+                    }
+                }
             }
         });
 
@@ -219,6 +245,34 @@ class ItemCategoryController extends Controller
             $messages['background_image.max'] = __('Image size cannot exceed 5MB');
         }
         $validator = Validator::make($request->all(), $rules, $messages);
+
+        $validator->after(function ($v) use ($request, $user_id) {
+            if ($request->hasFile('image')) {
+                $file = $request->file('image');
+                if ($file && $file->isValid() && $file->getClientOriginalExtension() !== 'svg') {
+                    $userBs = BasicSetting::where('user_id', $user_id)->first();
+                    $recW = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 220 : 100);
+                    $recH = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 340 : 100);
+
+                    $size = @getimagesize($file->getRealPath());
+                    if ($size) {
+                        $w = $size[0];
+                        $h = $size[1];
+                        if ($w != $recW || $h != $recH) {
+                            $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
+                            $v->errors()->add('image', __("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
+                                'relation' => $relation,
+                                'recW' => $recW,
+                                'recH' => $recH,
+                                'w' => $w,
+                                'h' => $h
+                            ]));
+                        }
+                    }
+                }
+            }
+        });
+
         if ($validator->fails()) {
             $validator->getMessageBag()->add('error', 'true');
             return response()->json($validator->errors());

@@ -267,6 +267,31 @@ class ItemController extends Controller
 
         $validator = Validator::make($request->all(), $rules, $messages);
 
+        $validator->after(function ($v) use ($request) {
+            if ($request->hasFile('thumbnail')) {
+                $file = $request->file('thumbnail');
+                if ($file && $file->isValid() && $file->getClientOriginalExtension() !== 'svg') {
+                    $size = @getimagesize($file->getRealPath());
+                    if ($size) {
+                        $w = $size[0];
+                        $h = $size[1];
+                        $recW = 500;
+                        $recH = 500;
+                        if ($w != $recW || $h != $recH) {
+                            $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
+                            $v->errors()->add('thumbnail', __("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
+                                'relation' => $relation,
+                                'recW' => $recW,
+                                'recH' => $recH,
+                                'w' => $w,
+                                'h' => $h
+                            ]));
+                        }
+                    }
+                }
+            }
+        });
+
         if ($validator->fails()) {
             return Response::json([
                 'errors' => $validator->getMessageBag()->toArray()
@@ -553,6 +578,32 @@ class ItemController extends Controller
             }
         }
         $validator = Validator::make($request->all(), $rules, $messages);
+
+        $validator->after(function ($v) use ($request) {
+            if ($request->hasFile('thumbnail')) {
+                $file = $request->file('thumbnail');
+                if ($file && $file->isValid() && $file->getClientOriginalExtension() !== 'svg') {
+                    $size = @getimagesize($file->getRealPath());
+                    if ($size) {
+                        $w = $size[0];
+                        $h = $size[1];
+                        $recW = 500;
+                        $recH = 500;
+                        if ($w != $recW || $h != $recH) {
+                            $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
+                            $v->errors()->add('thumbnail', __("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
+                                'relation' => $relation,
+                                'recW' => $recW,
+                                'recH' => $recH,
+                                'w' => $w,
+                                'h' => $h
+                            ]));
+                        }
+                    }
+                }
+            }
+        });
+
         if ($validator->fails()) {
             return Response::json([
                 'errors' => $validator->getMessageBag()->toArray()
@@ -1186,6 +1237,26 @@ class ItemController extends Controller
                         $ext = strtolower($file->getClientOriginalExtension());
                         if (!in_array($ext, $allowedExts)) {
                             return $fail(__('Only jpeg, png, jpg, webp, gif, svg files are allowed.'));
+                        }
+
+                        if ($ext !== 'svg') {
+                            $size = @getimagesize($file->getRealPath());
+                            if ($size) {
+                                $w = $size[0];
+                                $h = $size[1];
+                                $recW = 500;
+                                $recH = 500;
+                                if ($w != $recW || $h != $recH) {
+                                    $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
+                                    return $fail(__("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
+                                        'relation' => $relation,
+                                        'recW' => $recW,
+                                        'recH' => $recH,
+                                        'w' => $w,
+                                        'h' => $h
+                                    ]));
+                                }
+                            }
                         }
                     }
                 }
