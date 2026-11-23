@@ -150,11 +150,15 @@ class HeroSliderController extends Controller
             'title' => Purifier::clean($request->title, 'youtube')
         ];
         try {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) unset($sliderData['title_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'subtitle_color')) unset($sliderData['subtitle_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'text_color')) unset($sliderData['text_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_bg_color')) unset($sliderData['btn_bg_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_font_color')) unset($sliderData['btn_font_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) {
+                \Illuminate\Support\Facades\Schema::table('user_hero_sliders', function ($table) {
+                    $table->string('title_color', 50)->nullable();
+                    $table->string('subtitle_color', 50)->nullable();
+                    $table->string('text_color', 50)->nullable();
+                    $table->string('btn_bg_color', 50)->nullable();
+                    $table->string('btn_font_color', 50)->nullable();
+                });
+            }
         } catch (\Exception $e) {}
 
         HeroSlider::create($sliderData);
@@ -199,11 +203,15 @@ class HeroSliderController extends Controller
             'title' => Purifier::clean($request->title, 'youtube')
         ];
         try {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) unset($updateSliderData['title_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'subtitle_color')) unset($updateSliderData['subtitle_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'text_color')) unset($updateSliderData['text_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_bg_color')) unset($updateSliderData['btn_bg_color']);
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'btn_font_color')) unset($updateSliderData['btn_font_color']);
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) {
+                \Illuminate\Support\Facades\Schema::table('user_hero_sliders', function ($table) {
+                    $table->string('title_color', 50)->nullable();
+                    $table->string('subtitle_color', 50)->nullable();
+                    $table->string('text_color', 50)->nullable();
+                    $table->string('btn_bg_color', 50)->nullable();
+                    $table->string('btn_font_color', 50)->nullable();
+                });
+            }
         } catch (\Exception $e) {}
 
         $slider->update($updateSliderData);

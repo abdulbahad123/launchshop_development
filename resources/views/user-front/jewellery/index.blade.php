@@ -215,6 +215,9 @@
       <div class="container">
         @php
           $middleBanners = !empty($banners) ? $banners->where('position', 'middle')->values() : collect();
+          if ($middleBanners->isEmpty() && !empty($banners) && $banners->isNotEmpty()) {
+              $middleBanners = $banners->values();
+          }
           $bCount = count($middleBanners);
         @endphp
 
@@ -228,7 +231,7 @@
             $b1_url = !empty($b1->banner_url) ? $b1->banner_url : route('front.user.shop', getParam());
             
             $b1_img = asset('assets/user-front/images/jewellery/Golden Diamond Ring on Silky Fabric.png');
-            if (!empty($b1->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b1->banner_img)) && !str_contains($b1->banner_img, 'cream')) {
+            if (!empty($b1->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b1->banner_img))) {
                 $b1_img = asset('assets/front/img/user/banners/' . $b1->banner_img);
             }
           @endphp
@@ -238,7 +241,7 @@
               style="background-image: url('{{ $b1_img }}');">
 
               <div class="promo-content-wrap position-relative z-2">
-                <h3 class="promo-heading text-dark" @if(!empty($b1->title_color)) style="color: {{ $b1->title_color }} !important;" @endif>{{ $b1_title }}</h3>
+                <h3 class="promo-heading {{ empty($b1->title_color) ? 'text-dark' : '' }}" @if(!empty($b1->title_color)) style="color: {{ $b1->title_color }} !important;" @endif>{{ $b1_title }}</h3>
                 <div class="promo-highlight-gold" @if(!empty($b1->subtitle_color)) style="color: {{ $b1->subtitle_color }} !important;" @endif>{{ $b1_sub }}</div>
                 <p class="promo-subtext text-muted mb-3">{{ $keywords['On Selected Jewellery'] ?? __('On Selected Jewellery') }}</p>
                 <a href="{{ $b1_url }}" class="promo-btn-dark" style="@if(!empty($b1->btn_bg_color)) background: {{ $b1->btn_bg_color }} !important; background-color: {{ $b1->btn_bg_color }} !important; border-color: {{ $b1->btn_bg_color }} !important; @endif @if(!empty($b1->btn_font_color)) color: {{ $b1->btn_font_color }} !important; @endif">
@@ -257,7 +260,7 @@
             $b2_url = !empty($b2->banner_url) ? $b2->banner_url : route('front.user.shop', getParam());
             
             $b2_img = asset('assets/user-front/images/jewellery/Emerald Satin Temple Gold Necklace.png');
-            if (!empty($b2->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b2->banner_img)) && !str_contains($b2->banner_img, 'emerald')) {
+            if (!empty($b2->banner_img) && file_exists(public_path('assets/front/img/user/banners/' . $b2->banner_img))) {
                 $b2_img = asset('assets/front/img/user/banners/' . $b2->banner_img);
             }
           @endphp
@@ -267,7 +270,7 @@
               style="background-image: url('{{ $b2_img }}');">
 
               <div class="promo-content-wrap position-relative z-2">
-                <h3 class="promo-heading text-gold" @if(!empty($b2->title_color)) style="color: {{ $b2->title_color }} !important;" @endif>{{ $b2_title }}</h3>
+                <h3 class="promo-heading {{ empty($b2->title_color) ? 'text-gold' : '' }}" @if(!empty($b2->title_color)) style="color: {{ $b2->title_color }} !important;" @endif>{{ $b2_title }}</h3>
                 <p class="promo-subtext text-light-muted mb-4" @if(!empty($b2->subtitle_color)) style="color: {{ $b2->subtitle_color }} !important;" @endif>{{ $b2_sub }}</p>
                 <a href="{{ $b2_url }}" class="promo-btn-outline-gold" style="@if(!empty($b2->btn_bg_color)) background: {{ $b2->btn_bg_color }} !important; background-color: {{ $b2->btn_bg_color }} !important; border-color: {{ $b2->btn_bg_color }} !important; @endif @if(!empty($b2->btn_font_color)) color: {{ $b2->btn_font_color }} !important; @endif">
                   {{ $b2_btn }} <i class="fal fa-arrow-right ms-2"></i>

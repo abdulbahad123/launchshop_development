@@ -1879,6 +1879,36 @@ Lazyload CSS
     margin-inline: 30px;
 }
 
+@media (max-width: 767.98px) {
+    .section-title.title-floating {
+        position: static !important;
+        top: auto !important;
+        margin-inline: 0 !important;
+        padding: 16px 14px 10px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 8px !important;
+        background: transparent !important;
+    }
+    .product-with-border .product-inner {
+        padding-top: 15px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+    .section-title.title-floating .title {
+        font-size: 18px !important;
+        line-height: 1.25 !important;
+    }
+    .section-title.title-floating .btn {
+        padding: 6px 14px !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+    }
+}
+
 .section-title .line::before,
 .content .line::before {
     position: absolute;
@@ -7667,4 +7697,586 @@ html[dir="rtl"] #product-details-slider .slick-track {
 .slick-slide img {
     -webkit-user-drag: none;
     user-drag: none;
+}
+
+
+/* ============================================================
+   GLOBAL PRODUCT DETAILS: BUY NOW CARD, TICKET COUPONS, STICKY GALLERY & ACTION ROW
+   (Applies to all themes: Jewellery, Electronics, Fashion, Grocery, Furniture, Kids, etc.)
+   ============================================================ */
+
+/* 1. STICKY LEFT GALLERY & ALIGNED TOP BASELINE */
+.product-single,
+.product-single-default {
+  overflow: visible !important;
+}
+
+.product-single-default > .row {
+  align-items: flex-start !important;
+}
+
+.product-gallery-sticky-col {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-gallery {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-details {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-details .product-title {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  line-height: 1.25 !important;
+}
+
+@media (min-width: 992px) {
+  .product-gallery-sticky-col {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 95px !important;
+    align-self: flex-start !important;
+    z-index: 10 !important;
+  }
+}
+
+/* 2. SINGLE-ROW ACTION BUTTONS (Quantity + Add to Cart + Compare + Wishlist) */
+.product-action-single-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.product-action-single-row .quantity-input {
+  flex: 0 0 95px !important;
+  width: 95px !important;
+  min-width: 95px !important;
+  height: 42px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.product-action-single-row .quantity-input .quantity_field {
+  width: 35px !important;
+  text-align: center !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.product-action-single-row .quantity-input .quantity-btn {
+  width: 30px !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+}
+
+.product-action-single-row .btn-add-to-cart-single {
+  flex: 1 1 auto !important;
+  max-width: 160px !important;
+  height: 42px !important;
+  font-weight: 700 !important;
+  font-size: 13px !important;
+  border-radius: 8px !important;
+  padding: 0 10px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.product-action-single-row .action-extra-btns {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+.product-action-single-row .action-extra-btns .btn-icon {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 42px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+@media (min-width: 768px) {
+  .product-action-single-row {
+    gap: 12px !important;
+  }
+  .product-action-single-row .btn-add-to-cart-single {
+    flex: 0 0 auto !important;
+    max-width: 220px !important;
+    padding: 0 20px !important;
+    font-size: 14px !important;
+  }
+  .product-buy-now-wrapper {
+    max-width: 500px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .product-action-single-row {
+    gap: 5px !important;
+  }
+  .product-action-single-row .quantity-input {
+    flex: 0 0 86px !important;
+    width: 86px !important;
+    min-width: 86px !important;
+  }
+  .product-action-single-row .btn-add-to-cart-single {
+    max-width: 135px !important;
+    font-size: 12px !important;
+    padding: 0 6px !important;
+  }
+  .product-action-single-row .action-extra-btns {
+    gap: 4px !important;
+  }
+  .product-action-single-row .action-extra-btns .btn-icon {
+    width: 34px !important;
+    min-width: 34px !important;
+  }
+}
+
+/* 3. BUY NOW BANNER CARD (Reference Image 1) */
+.product-buy-now-wrapper {
+  width: 100%;
+}
+
+.product-buy-now-card {
+  background: #144e2b !important;
+  background-image: linear-gradient(135deg, #15552f 0%, #0e3d21 100%) !important;
+  border-radius: 14px !important;
+  padding: 8px 16px 10px 16px !important;
+  box-shadow: 0 4px 16px rgba(14, 61, 33, 0.25) !important;
+  position: relative;
+  color: #ffffff !important;
+  cursor: pointer !important;
+  user-select: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-buy-now-card:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+  box-shadow: 0 6px 20px rgba(14, 61, 33, 0.35) !important;
+}
+
+.product-buy-now-card:active {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+
+.product-buy-now-card .buy-now-shipping-tag {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.product-buy-now-card .pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+  animation: pulseGreen 1.8s infinite;
+}
+
+@keyframes pulseGreen {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.product-buy-now-card .buy-now-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.product-buy-now-card .buy-now-left-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-heading-text {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-arrow-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.product-buy-now-card:hover .buy-now-arrow-btn {
+  transform: translateX(2px);
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.product-buy-now-card .buy-now-payment-capsule {
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 30px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .pay-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.product-buy-now-card .pay-logo-badge.gpay {
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-buy-now-card .pay-logo-badge.phonepe {
+  background: #5f259f;
+  color: #ffffff;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.product-buy-now-card .pay-logo-badge.paytm {
+  background: #00b9f5;
+  color: #ffffff;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.product-buy-now-card .buy-now-price-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-v-divider {
+  width: 1px;
+  height: 34px;
+  background-color: rgba(255, 255, 255, 0.2);
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .buy-now-old-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: line-through;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-current-price {
+  font-size: 24px;
+  font-weight: 900;
+  color: #26e36d !important;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-save-tag {
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 5px;
+  display: inline-block;
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.buy-now-trust-footer {
+  font-size: 12px;
+  color: #166534;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+@media (max-width: 575px) {
+  .product-buy-now-card {
+    padding: 7px 10px 8px 10px !important;
+    border-radius: 12px !important;
+  }
+  .product-buy-now-card .buy-now-shipping-tag {
+    font-size: 9.5px;
+    letter-spacing: 0.2px;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .product-buy-now-card .buy-now-heading-text {
+    font-size: 14px;
+  }
+  .product-buy-now-card .buy-now-arrow-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+    margin-left: 4px;
+  }
+  .product-buy-now-card .buy-now-payment-capsule {
+    padding: 2px 6px;
+    gap: 3px;
+    margin-left: 4px !important;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay,
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    width: 17px;
+    height: 17px;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay svg {
+    width: 13px;
+    height: 13px;
+  }
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    font-size: 9px;
+  }
+  .product-buy-now-card .pay-logo-badge.paytm {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .product-buy-now-card .buy-now-v-divider {
+    height: 26px;
+    margin-right: 6px;
+  }
+  .product-buy-now-card .buy-now-old-price {
+    font-size: 10.5px;
+  }
+  .product-buy-now-card .buy-now-current-price {
+    font-size: 17px;
+  }
+  .product-buy-now-card .buy-now-save-tag {
+    font-size: 8.5px;
+    padding: 1px 5px;
+    margin-top: 1px;
+  }
+  .buy-now-trust-footer {
+    font-size: 11px;
+  }
+}
+
+/* 4. TICKET COUPONS HORIZONTAL SCROLL TRACK */
+.product-coupons-wrapper {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.coupons-scroll-track {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.coupons-scroll-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.coupons-scroll-track::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 10px;
+}
+
+.coupon-ticket-item {
+  flex: 0 0 auto;
+  min-width: 290px;
+  max-width: 320px;
+  background: #ffffff;
+  border: 1px solid #ede8e1;
+  border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  padding: 12px 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.coupon-ticket-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.09);
+}
+
+.coupon-ticket-item .ticket-info-box {
+  flex: 1 1 auto;
+  padding-right: 6px;
+}
+
+.coupon-ticket-item .ticket-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 20px;
+  padding: 2px 8px 2px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0f172a;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.coupon-ticket-item .ticket-badge-pill span {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  color: #ffffff;
+  padding: 1px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.coupon-ticket-item .ticket-title-text {
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 3px;
+  line-height: 1.25;
+}
+
+.coupon-ticket-item .ticket-desc-text {
+  font-size: 11px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.coupon-ticket-item .ticket-perforation {
+  width: 1px;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 10px;
+  min-height: 70px;
+}
+
+.coupon-ticket-item .ticket-perforation .dashed-stitch {
+  width: 1px;
+  height: 100%;
+  border-left: 1.5px dashed #cbd5e1;
+}
+
+.coupon-ticket-item .ticket-perforation .notch {
+  width: 14px;
+  height: 14px;
+  background-color: #faf7f2;
+  border-radius: 50%;
+  position: absolute;
+  left: -7px;
+  z-index: 2;
+  border: 1px solid #ede8e1;
+}
+
+.coupon-ticket-item .ticket-perforation .top-cut {
+  top: -18px;
+}
+
+.coupon-ticket-item .ticket-perforation .bottom-cut {
+  bottom: -18px;
+}
+
+.coupon-ticket-item .ticket-action-box {
+  flex: 0 0 auto;
+  text-align: center;
+  padding-left: 4px;
+  cursor: pointer;
+}
+
+.coupon-ticket-item .tap-copy-hint {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.coupon-ticket-item .coupon-code-pill {
+  border: 1.5px dashed #f97316;
+  background: #fff7ed;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ea580c;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.2s ease;
+}
+
+.coupon-ticket-item .coupon-code-pill:hover {
+  background: #ffedd5;
+  border-style: solid;
+}
+
+.coupon-ticket-item .copy-ico {
+  font-size: 11px;
 }
