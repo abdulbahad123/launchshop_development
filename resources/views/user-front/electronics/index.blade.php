@@ -40,16 +40,16 @@
                     <div class="d-flex align-items-center">
                       <div class="slider-content">
                         <span class="sub-title" data-animation="animate__fadeInUp"
-                          data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . $slider->title_color . ' !important;' : '' }}">{{ $slider->title }}</span>
-                        <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . $slider->subtitle_color . ' !important;' : '' }}">
+                          data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">{{ $slider->title }}</span>
+                        <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">
                           {{ $slider->subtitle }}
                         </h1>
-                        <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s">{{ $slider->text }}
+                        <p class="text-lg lc-3" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">{{ $slider->text }}
                         </p>
                         @if ($slider->btn_url && $slider->btn_name)
                           <a href="{{ $slider->btn_url }}" class="btn btn-lg btn-primary rounded-pill icon-end"
                             data-animation="animate__fadeInUp" data-delay=".3s"
-                            style="{{ (!empty($slider->btn_bg_color) ? 'background-color: ' . $slider->btn_bg_color . ' !important; border-color: ' . $slider->btn_bg_color . ' !important;' : '') . (!empty($slider->btn_font_color) ? 'color: ' . $slider->btn_font_color . ' !important;' : '') }}">{{ $slider->btn_name }}
+                            style="{{ (!empty($slider->btn_bg_color) ? 'background-color: ' . format_color($slider->btn_bg_color) . ' !important; border-color: ' . format_color($slider->btn_bg_color) . ' !important;' : '') . (!empty($slider->btn_font_color) ? 'color: ' . format_color($slider->btn_font_color) . ' !important;' : '') }}">{{ $slider->btn_name }}
                             <span class="icon"><i class="fal fa-arrow-right"></i></span>
                           </a>
                         @endif
@@ -97,12 +97,12 @@
                             alt="Banner">
                           <div class="banner-content">
                             <div class="content-inner">
-                              <span class="sub-title mb-2 text-xsm" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . $banners[$i]->title_color . ' !important;' : '' }}">{{ $banners[$i]->title }}</span>
-                              <h3 class="mb-10" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . $banners[$i]->subtitle_color . ' !important;' : '' }}">{{ $banners[$i]->subtitle }} </h3>
+                              <span class="sub-title mb-2 text-xsm" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . format_color($banners[$i]->title_color) . ' !important;' : '' }}">{{ $banners[$i]->title }}</span>
+                              <h3 class="mb-10" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . format_color($banners[$i]->subtitle_color) . ' !important;' : '' }}">{{ $banners[$i]->subtitle }} </h3>
                               @if ($banners[$i]->button_text && $banners[$i]->banner_url)
                                 <a href="{{ $banners[$i]->banner_url }}"
                                   class="btn btn-sm btn-primary rounded-pill icon-end shadow"
-                                  style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . $banners[$i]->btn_bg_color . ' !important; border-color: ' . $banners[$i]->btn_bg_color . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . $banners[$i]->btn_font_color . ' !important;' : '') }}">{{ $banners[$i]->button_text }}
+                                  style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important; border-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . format_color($banners[$i]->btn_font_color) . ' !important;' : '') }}">{{ $banners[$i]->button_text }}
                                   <span class="icon"><i class="fal fa-arrow-right"></i></span>
                                 </a>
                               @endif
@@ -328,13 +328,13 @@
                       alt="Banner">
                     <div class="banner-content mw-80">
                       <div class="content-inner">
-                        <span class="sub-title" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . $banners[$i]->title_color . ' !important;' : '' }}">{{ $banners[$i]->title }}</span>
-                        <h3 class="title" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . $banners[$i]->subtitle_color . ' !important;' : '' }}">{{ $banners[$i]->subtitle }}
+                        <span class="sub-title" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . format_color($banners[$i]->title_color) . ' !important;' : '' }}">{{ $banners[$i]->title }}</span>
+                        <h3 class="title" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . format_color($banners[$i]->subtitle_color) . ' !important;' : '' }}">{{ $banners[$i]->subtitle }}
                         </h3>
                         @if ($banners[$i]->banner_url && $banners[$i]->button_text)
                           <a href="{{ $banners[$i]->banner_url }}"
                             class="btn btn-sm btn-outline rounded-pill icon-end"
-                            style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . $banners[$i]->btn_bg_color . ' !important; border-color: ' . $banners[$i]->btn_bg_color . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . $banners[$i]->btn_font_color . ' !important;' : '') }}">{{ $banners[$i]->button_text }}
+                            style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important; border-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . format_color($banners[$i]->btn_font_color) . ' !important;' : '') }}">{{ $banners[$i]->button_text }}
                             <span class="icon"><i class="fal fa-arrow-right"></i></span>
                           </a>
                         @endif

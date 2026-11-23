@@ -149,6 +149,12 @@ class HeroSliderController extends Controller
             'user_id' => Auth::guard('web')->user()->id,
             'title' => Purifier::clean($request->title, 'youtube')
         ];
+        foreach (['title_color', 'subtitle_color', 'text_color', 'btn_bg_color', 'btn_font_color'] as $cf) {
+            if (!empty($sliderData[$cf])) {
+                $sliderData[$cf] = format_color($sliderData[$cf]);
+            }
+        }
+
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) {
                 \Illuminate\Support\Facades\Schema::table('user_hero_sliders', function ($table) {
@@ -202,6 +208,12 @@ class HeroSliderController extends Controller
             'img' => $request['image_name'],
             'title' => Purifier::clean($request->title, 'youtube')
         ];
+        foreach (['title_color', 'subtitle_color', 'text_color', 'btn_bg_color', 'btn_font_color'] as $cf) {
+            if (!empty($updateSliderData[$cf])) {
+                $updateSliderData[$cf] = format_color($updateSliderData[$cf]);
+            }
+        }
+
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('user_hero_sliders', 'title_color')) {
                 \Illuminate\Support\Facades\Schema::table('user_hero_sliders', function ($table) {

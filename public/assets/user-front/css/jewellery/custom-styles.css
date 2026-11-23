@@ -358,7 +358,7 @@ section.jewellery-hero-section,
 
 .jewellery-btn-gold {
   background: var(--jewellery-gold);
-  color: #ffffff !important;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 600;
   padding: 13px 32px;
@@ -375,7 +375,7 @@ section.jewellery-hero-section,
   background: var(--jewellery-gold-dark);
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(183, 138, 72, 0.45);
-  color: #ffffff !important;
+  color: #ffffff;
 }
 
 /* Hero Slider Dots (Image 1 Style - isolated from global style.css) */
@@ -1158,7 +1158,7 @@ section.jewellery-hero-section,
     font-weight: 700 !important;
     letter-spacing: 1.5px !important;
     line-height: 1.4 !important;
-    color: var(--jewellery-gold, #c5a880) !important;
+    color: var(--jewellery-gold, #c5a880);
     margin-bottom: 8px !important;
     display: inline-block !important;
     visibility: visible !important;
@@ -1170,14 +1170,14 @@ section.jewellery-hero-section,
     font-size: 28px !important;
     line-height: 1.25 !important;
     margin-bottom: 12px !important;
-    color: #111827 !important;
+    color: #111827;
     font-family: 'Playfair Display', Georgia, serif !important;
   }
 
   .jewellery-hero-content .hero-description {
     font-size: 14px !important;
     line-height: 1.55 !important;
-    color: #6b7280 !important;
+    color: #6b7280;
     margin-bottom: 20px !important;
   }
 

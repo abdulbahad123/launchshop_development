@@ -106,6 +106,11 @@ class BannerSectionController extends Controller
             'position' => $request->position,
             'serial_number' => $request->serial_number,
         ];
+        foreach (['title_color', 'subtitle_color', 'btn_bg_color', 'btn_font_color'] as $cf) {
+            if (!empty($bannerData[$cf])) {
+                $bannerData[$cf] = format_color($bannerData[$cf]);
+            }
+        }
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'title_color')) {
                 \Illuminate\Support\Facades\Schema::table('user_banners', function ($table) {
@@ -146,6 +151,11 @@ class BannerSectionController extends Controller
         $updateData = $request->except('banner_img') + [
             'banner_img' => $request['image_name']
         ];
+        foreach (['title_color', 'subtitle_color', 'btn_bg_color', 'btn_font_color'] as $cf) {
+            if (!empty($updateData[$cf])) {
+                $updateData[$cf] = format_color($updateData[$cf]);
+            }
+        }
         try {
             if (!\Illuminate\Support\Facades\Schema::hasColumn('user_banners', 'title_color')) {
                 \Illuminate\Support\Facades\Schema::table('user_banners', function ($table) {

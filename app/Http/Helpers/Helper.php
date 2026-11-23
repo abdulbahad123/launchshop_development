@@ -2491,5 +2491,26 @@ if (!function_exists('getColorHex')) {
     }
 }
 
+if (!function_exists('format_color')) {
+    function format_color($color)
+    {
+        if (empty($color)) {
+            return '';
+        }
+        $c = trim((string)$color);
+        if ($c === '' || $c === 'transparent' || $c === 'inherit') {
+            return $c;
+        }
+        if (str_starts_with($c, '#') || str_starts_with($c, 'rgb') || str_starts_with($c, 'hsl') || str_starts_with($c, 'var')) {
+            return $c;
+        }
+        if (preg_match('/^[a-fA-F0-9]{3,8}$/', $c)) {
+            return '#' . $c;
+        }
+        return $c;
+    }
+}
+
+
 
 

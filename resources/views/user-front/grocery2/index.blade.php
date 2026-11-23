@@ -26,12 +26,12 @@
               @foreach ($sliders as $slider)
                 <div class="g2-slider-item" style="background-image: url('{{ asset('assets/front/img/hero_slider/' . $slider->img) }}');">
                   <div class="g2-slider-content">
-                    <span class="g2-badge">{{ !empty($slider->subtitle) ? html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') : __('Organic fruits provider') }}</span>
-                    <h1 class="g2-title">{{ html_entity_decode($slider->title ?? $slider->subtitle ?? '', ENT_QUOTES, 'UTF-8') }}</h1>
-                    <p class="g2-text">{{ html_entity_decode($slider->text ?? '', ENT_QUOTES, 'UTF-8') }}</p>
+                    <span class="g2-badge" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">{{ !empty($slider->subtitle) ? html_entity_decode($slider->subtitle, ENT_QUOTES, 'UTF-8') : __('Organic fruits provider') }}</span>
+                    <h1 class="g2-title" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->title ?? $slider->subtitle ?? '', ENT_QUOTES, 'UTF-8') }}</h1>
+                    <p class="g2-text" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">{{ html_entity_decode($slider->text ?? '', ENT_QUOTES, 'UTF-8') }}</p>
                     <div class="g2-slider-btns">
                       @if ($slider->btn_url && $slider->btn_name)
-                        <a href="{{ $slider->btn_url }}" class="btn g2-btn-primary">{{ $slider->btn_name }}</a>
+                        <a href="{{ $slider->btn_url }}" class="btn g2-btn-primary" style="{{ (!empty($slider->btn_bg_color) ? 'background-color: ' . format_color($slider->btn_bg_color) . ' !important; border-color: ' . format_color($slider->btn_bg_color) . ' !important;' : '') . (!empty($slider->btn_font_color) ? 'color: ' . format_color($slider->btn_font_color) . ' !important;' : '') }}">{{ $slider->btn_name }}</a>
                       @else
                         <a href="{{ route('front.user.shop', getParam()) }}" class="btn g2-btn-primary">{{ __('Order Now') }}</a>
                       @endif
@@ -73,8 +73,8 @@
               @foreach($topBanners->take(2) as $b)
                 <div class="g2-side-promo" style="background-image: url('{{ asset('assets/front/img/user/banners/' . $b->banner_img) }}');">
                   <div class="g2-side-promo-content">
-                    @if(!empty($b->title)) <h3 style="{{ !empty($b->title_color) ? 'color: ' . $b->title_color . ' !important;' : '' }}">{{ $b->title }}</h3> @endif
-                    <a href="{{ $b->banner_url ?? $b->url ?? route('front.user.shop', getParam()) }}" class="g2-link-btn" style="{{ (!empty($b->btn_bg_color) ? 'background-color: ' . $b->btn_bg_color . ' !important; padding: 4px 10px; border-radius: 4px;' : '') . (!empty($b->btn_font_color) ? 'color: ' . $b->btn_font_color . ' !important;' : '') }}">{{ !empty($b->button_text) ? $b->button_text : __('Shop Now') }} <i class="far fa-long-arrow-right"></i></a>
+                    @if(!empty($b->title)) <h3 style="{{ !empty($b->title_color) ? 'color: ' . format_color($b->title_color) . ' !important;' : '' }}">{{ $b->title }}</h3> @endif
+                    <a href="{{ $b->banner_url ?? $b->url ?? route('front.user.shop', getParam()) }}" class="g2-link-btn" style="{{ (!empty($b->btn_bg_color) ? 'background-color: ' . format_color($b->btn_bg_color) . ' !important; padding: 4px 10px; border-radius: 4px;' : '') . (!empty($b->btn_font_color) ? 'color: ' . format_color($b->btn_font_color) . ' !important;' : '') }}">{{ !empty($b->button_text) ? $b->button_text : __('Shop Now') }} <i class="far fa-long-arrow-right"></i></a>
                   </div>
                 </div>
               @endforeach
@@ -219,8 +219,8 @@
           <div class="col-xl-3 col-lg-4 mb-4">
             <div class="g2-vertical-juice-card">
               <div class="g2-vert-content">
-                <h3 style="{{ !empty($vertBanner->title_color) ? 'color: ' . $vertBanner->title_color . ' !important;' : '' }}">{{ $vertBanner->title }}</h3>
-                <a href="{{ $vertBanner->banner_url ?? $vertBanner->url ?? route('front.user.shop', getParam()) }}" class="btn g2-btn-orange" style="{{ (!empty($vertBanner->btn_bg_color) ? 'background-color: ' . $vertBanner->btn_bg_color . ' !important; border-color: ' . $vertBanner->btn_bg_color . ' !important;' : '') . (!empty($vertBanner->btn_font_color) ? 'color: ' . $vertBanner->btn_font_color . ' !important;' : '') }}">{{ !empty($vertBanner->button_text) ? $vertBanner->button_text : __('Shop Now') }} <i class="fas fa-caret-right"></i></a>
+                <h3 style="{{ !empty($vertBanner->title_color) ? 'color: ' . format_color($vertBanner->title_color) . ' !important;' : '' }}">{{ $vertBanner->title }}</h3>
+                <a href="{{ $vertBanner->banner_url ?? $vertBanner->url ?? route('front.user.shop', getParam()) }}" class="btn g2-btn-orange" style="{{ (!empty($vertBanner->btn_bg_color) ? 'background-color: ' . format_color($vertBanner->btn_bg_color) . ' !important; border-color: ' . format_color($vertBanner->btn_bg_color) . ' !important;' : '') . (!empty($vertBanner->btn_font_color) ? 'color: ' . format_color($vertBanner->btn_font_color) . ' !important;' : '') }}">{{ !empty($vertBanner->button_text) ? $vertBanner->button_text : __('Shop Now') }} <i class="fas fa-caret-right"></i></a>
               </div>
               <div class="g2-vert-img">
                 <img src="{{ asset('assets/front/img/user/banners/' . $vertBanner->banner_img) }}" alt="Vertical Promo">

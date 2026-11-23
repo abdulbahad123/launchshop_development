@@ -38,18 +38,19 @@
 
                     <div class="d-flex align-items-center">
                       <div class="slider-content {{ $loop->iteration == 3 ? 'third-slide-content' : '' }}">
-                        <span class="sub-title color-primary" data-animation="animate__fadeInUp" data-delay=".3s">
+                        <span class="sub-title {{ empty($slider->title_color) ? 'color-primary' : '' }}" data-animation="animate__fadeInUp" data-delay=".3s" style="{{ !empty($slider->title_color) ? 'color: ' . format_color($slider->title_color) . ' !important;' : '' }}">
                           {{ $slider->title }}
                         </span>
-                        <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s">
+                        <h1 class="title lc-2" data-animation="animate__fadeInDown" data-delay=".1s" style="{{ !empty($slider->subtitle_color) ? 'color: ' . format_color($slider->subtitle_color) . ' !important;' : '' }}">
                           {{ $slider->subtitle }}
                         </h1>
-                        <p class="text-lg lc-3 text-dark" data-animation="animate__fadeInDown" data-delay=".2s">
+                        <p class="text-lg lc-3 {{ empty($slider->text_color) ? 'text-dark' : '' }}" data-animation="animate__fadeInDown" data-delay=".2s" style="{{ !empty($slider->text_color) ? 'color: ' . format_color($slider->text_color) . ' !important;' : '' }}">
                           {{ $slider->text }}
                         </p>
                         @if ($slider->btn_url && $slider->btn_name)
                           <a href="{{ $slider->btn_url }}" class="btn btn-lg btn-primary radius-sm"
-                            data-animation="animate__fadeInUp" data-delay=".3s">
+                            data-animation="animate__fadeInUp" data-delay=".3s"
+                            style="{{ (!empty($slider->btn_bg_color) ? 'background-color: ' . format_color($slider->btn_bg_color) . ' !important; border-color: ' . format_color($slider->btn_bg_color) . ' !important;' : '') . (!empty($slider->btn_font_color) ? 'color: ' . format_color($slider->btn_font_color) . ' !important;' : '') }}">
                             {{ $slider->btn_name }}
                           </a>
                         @endif
@@ -127,12 +128,12 @@
                             alt="Banner">
                           <div class="banner-content">
                             <div class="content-inner">
-                              <span class="sub-title lc-1" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</span>
-                              <h3 class="title-sm lc-2" style="{{ !empty($banner->subtitle_color) ? 'color: ' . $banner->subtitle_color . ' !important;' : '' }}">{{ $banner->subtitle }}</h3>
+                              <span class="sub-title lc-1" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</span>
+                              <h3 class="title-sm lc-2" style="{{ !empty($banner->subtitle_color) ? 'color: ' . format_color($banner->subtitle_color) . ' !important;' : '' }}">{{ $banner->subtitle }}</h3>
                               @if ($banner->banner_url && $banner->button_text)
                                 <a href="{{ $banner->banner_url }}"
                                   class="btn btn-md btn-primary radius-sm"
-                                  style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">{{ $banner->button_text }}</a>
+                                  style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">{{ $banner->button_text }}</a>
                               @endif
                             </div>
                           </div>
@@ -523,11 +524,11 @@
                       data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}" alt="Banner">
                     <div class="banner-content">
                       <div class="content-inner">
-                        <h2 class="title-md" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</h2>
+                        <h2 class="title-md" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</h2>
                         @if ($banner->banner_url && $banner->button_text)
                           <a href="{{ $banner->banner_url }}"
                             class="btn btn-md btn-primary radius-sm"
-                            style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">{{ $banner->button_text }}</a>
+                            style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">{{ $banner->button_text }}</a>
                         @endif
                       </div>
                     </div>

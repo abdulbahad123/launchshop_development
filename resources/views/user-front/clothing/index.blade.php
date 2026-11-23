@@ -87,6 +87,10 @@
               'title_html' => null,
               'subtitle' => $slide->subtitle,
               'text' => $slide->text,
+              'title_color' => !empty($slide->title_color) ? format_color($slide->title_color) : '',
+              'subtitle_color' => !empty($slide->subtitle_color) ? format_color($slide->subtitle_color) : (!empty($slide->text_color) ? format_color($slide->text_color) : ''),
+              'btn_bg_color' => !empty($slide->btn_bg_color) ? format_color($slide->btn_bg_color) : '',
+              'btn_font_color' => !empty($slide->btn_font_color) ? format_color($slide->btn_font_color) : '',
               'primary_btn_name' => $slide->btn_name,
               'primary_btn_url' => !empty($slide->btn_url) ? $slide->btn_url : route('front.user.shop', getParam()),
               'image_url' => !empty($slide->img) ? asset('assets/front/img/hero_slider/' . $slide->img) : null
@@ -122,14 +126,14 @@
                 <span class="clothing-hero-kicker">{{ $heroSlide['kicker'] }}</span>
 
                 @if(!empty($heroSlide['title_html']))
-                  <h1>{!! $heroSlide['title_html'] !!}</h1>
+                  <h1 @if(!empty($heroSlide['title_color'])) style="color: {{ $heroSlide['title_color'] }} !important;" @endif>{!! $heroSlide['title_html'] !!}</h1>
                 @elseif(!empty($heroSlide['title']))
-                  <h1>{{ $heroSlide['title'] }}</h1>
+                  <h1 @if(!empty($heroSlide['title_color'])) style="color: {{ $heroSlide['title_color'] }} !important;" @endif>{{ $heroSlide['title'] }}</h1>
                 @else
                   <h1>Style <em>Redefined</em> For You</h1>
                 @endif
 
-                <p>
+                <p @if(!empty($heroSlide['subtitle_color'])) style="color: {{ $heroSlide['subtitle_color'] }} !important;" @endif>
                   @if(!empty($heroSlide['subtitle']))
                     {{ $heroSlide['subtitle'] }}
                   @elseif(!empty($heroSlide['text']))
@@ -154,7 +158,7 @@
                 </div>
 
                 <div class="clothing-hero-actions">
-                  <a href="{{ !empty($heroSlide['primary_btn_url']) ? $heroSlide['primary_btn_url'] : route('front.user.shop', getParam()) }}" class="clothing-btn-dark">
+                  <a href="{{ !empty($heroSlide['primary_btn_url']) ? $heroSlide['primary_btn_url'] : route('front.user.shop', getParam()) }}" class="clothing-btn-dark" style="@if(!empty($heroSlide['btn_bg_color'])) background: {{ $heroSlide['btn_bg_color'] }} !important; background-color: {{ $heroSlide['btn_bg_color'] }} !important; border-color: {{ $heroSlide['btn_bg_color'] }} !important; @endif @if(!empty($heroSlide['btn_font_color'])) color: {{ $heroSlide['btn_font_color'] }} !important; @endif">
                     {{ !empty($heroSlide['primary_btn_name']) ? $heroSlide['primary_btn_name'] : __('SHOP NOW') }} <i class="fal fa-arrow-right"></i>
                   </a>
                 </div>

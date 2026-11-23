@@ -172,13 +172,13 @@
                       data-src="{{ asset('assets/front/img/user/banners/' . $banners[$i]->banner_img) }}" alt="Banner">
                     <div class="banner-content">
                       <div class="content-inner">
-                        <p class="mb-1 small text-dark" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . $banners[$i]->title_color . ' !important;' : '' }}">{{ $banners[$i]->title }}</p>
-                        <h3 class="title fw-bold mb-20" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . $banners[$i]->subtitle_color . ' !important;' : '' }}">
+                        <p class="mb-1 small {{ empty($banners[$i]->title_color) ? 'text-dark' : '' }}" style="{{ !empty($banners[$i]->title_color) ? 'color: ' . format_color($banners[$i]->title_color) . ' !important;' : '' }}">{{ $banners[$i]->title }}</p>
+                        <h3 class="title fw-bold mb-20" style="{{ !empty($banners[$i]->subtitle_color) ? 'color: ' . format_color($banners[$i]->subtitle_color) . ' !important;' : '' }}">
                           {{ $banners[$i]->subtitle }}
                         </h3>
                         @if ($banners[$i]->banner_url && $banners[$i]->button_text)
                           <a href="{{ $banners[$i]->banner_url }}" class="btn btn-light text-sm fw-semibold radius-30"
-                            style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . $banners[$i]->btn_bg_color . ' !important; border-color: ' . $banners[$i]->btn_bg_color . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . $banners[$i]->btn_font_color . ' !important;' : '') }}">
+                            style="{{ (!empty($banners[$i]->btn_bg_color) ? 'background-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important; border-color: ' . format_color($banners[$i]->btn_bg_color) . ' !important;' : '') . (!empty($banners[$i]->btn_font_color) ? 'color: ' . format_color($banners[$i]->btn_font_color) . ' !important;' : '') }}">
                             {{ $banners[$i]->button_text }}
                           </a>
                         @endif
@@ -403,13 +403,13 @@
                           alt="Banner">
                         <div class="banner-content">
                           <div class="content-inner">
-                            <p class="mb-1 small text-white" style="{{ !empty($banner->title_color) ? 'color: ' . $banner->title_color . ' !important;' : '' }}">{{ $banner->title }}</p>
-                            <h3 class="title fw-bold mb-20 text-white" style="{{ !empty($banner->subtitle_color) ? 'color: ' . $banner->subtitle_color . ' !important;' : '' }}">
+                            <p class="mb-1 small {{ empty($banner->title_color) ? 'text-white' : '' }}" style="{{ !empty($banner->title_color) ? 'color: ' . format_color($banner->title_color) . ' !important;' : '' }}">{{ $banner->title }}</p>
+                            <h3 class="title fw-bold mb-20 {{ empty($banner->subtitle_color) ? 'text-white' : '' }}" style="{{ !empty($banner->subtitle_color) ? 'color: ' . format_color($banner->subtitle_color) . ' !important;' : '' }}">
                               {{ $banner->subtitle }}
                             </h3>
                             @if ($banner->banner_url && $banner->button_text)
                               <a href="{{ $banner->banner_url }}" class="btn btn-light text-sm fw-semibold radius-30"
-                                style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . $banner->btn_bg_color . ' !important; border-color: ' . $banner->btn_bg_color . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . $banner->btn_font_color . ' !important;' : '') }}">
+                                style="{{ (!empty($banner->btn_bg_color) ? 'background-color: ' . format_color($banner->btn_bg_color) . ' !important; border-color: ' . format_color($banner->btn_bg_color) . ' !important;' : '') . (!empty($banner->btn_font_color) ? 'color: ' . format_color($banner->btn_font_color) . ' !important;' : '') }}">
                                 {{ $banner->button_text }}
                               </a>
                             @endif
