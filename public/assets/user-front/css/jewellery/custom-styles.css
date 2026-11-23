@@ -136,9 +136,9 @@
     flex: 0 0 auto !important;
   }
 
-  /* Prevent horizontal scrollbar */
+  /* Prevent horizontal scrollbar without breaking sticky */
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
   }
 }
 
@@ -182,7 +182,7 @@
   /* Fix zoom issues - prevent horizontal scroll */
   html,
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     width: 100% !important;
   }
 
@@ -212,7 +212,7 @@
    ===================================================== */
 html,
 body {
-  overflow-x: hidden !important;
+  overflow-x: clip !important;
   max-width: 100% !important;
 }
 
@@ -1453,44 +1453,182 @@ section.shop-area.pt-100 {
    ============================================================ */
 
 /* ============================================================
-   TASK 4: STICKY PRODUCT GALLERY ON DESKTOP
+   TASK 2: EQUAL TOP STARTING BASELINE & STICKY PRODUCT GALLERY
    ============================================================ */
+.product-single {
+  overflow: visible !important;
+}
+
+.product-single-default {
+  overflow: visible !important;
+}
+
+.product-single-default > .row {
+  align-items: flex-start !important;
+}
+
+.product-gallery-sticky-col {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-gallery {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-details {
+  padding-top: 15px !important;
+  margin-top: 0 !important;
+}
+
+.product-single-default .product-single-details .product-title {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  line-height: 1.25 !important;
+}
+
 @media (min-width: 992px) {
   .product-gallery-sticky-col {
+    position: -webkit-sticky !important;
     position: sticky !important;
-    top: 120px !important;
+    top: 95px !important;
     align-self: flex-start !important;
     z-index: 10;
   }
 }
 
-/* --- Buy Now Banner (Green Container matching Reference Image 4) --- */
+/* ============================================================
+   TASK 1: BUY NOW BANNER (EXACT UI/UX OF REFERENCE IMAGE 1)
+   ============================================================ */
+.product-buy-now-wrapper {
+  width: 100%;
+}
+
 .product-buy-now-card {
-  background: linear-gradient(135deg, #0a3821 0%, #062314 100%);
-  border-radius: 16px;
-  padding: 16px 20px 14px;
-  box-shadow: 0 8px 24px rgba(10, 56, 33, 0.3);
+  background: #144e2b !important;
+  background-image: linear-gradient(135deg, #15552f 0%, #0e3d21 100%) !important;
+  border-radius: 14px !important;
+  padding: 8px 16px 10px 16px !important;
+  box-shadow: 0 4px 16px rgba(14, 61, 33, 0.25) !important;
   position: relative;
-  overflow: hidden;
   color: #ffffff;
+  cursor: pointer !important;
+  user-select: none;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
 }
 
+.product-buy-now-card:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.05);
+  box-shadow: 0 6px 20px rgba(14, 61, 33, 0.35) !important;
+}
+
+.product-buy-now-card:active {
+  transform: translateY(0);
+  filter: brightness(0.98);
+}
+
+/* Top Shipping Header */
+.product-buy-now-card .buy-now-shipping-tag {
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+  text-transform: uppercase;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.product-buy-now-card .pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #22c55e;
+  border-radius: 50%;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.4);
+  animation: pulseGreen 1.8s infinite;
+}
+
+@keyframes pulseGreen {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* Main Action Row */
+.product-buy-now-card .buy-now-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.product-buy-now-card .buy-now-left-col {
+  display: flex;
+  align-items: center;
+}
+
+.product-buy-now-card .buy-now-heading-text {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.product-buy-now-card .buy-now-arrow-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  margin-left: 8px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.product-buy-now-card:hover .buy-now-arrow-btn {
+  transform: translateX(2px);
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Payment Capsule */
 .product-buy-now-card .buy-now-payment-capsule {
-  background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 50px;
-  padding: 4px 10px;
-  gap: 6px;
-}
-
-.product-buy-now-card .pay-logo-img {
-  height: 18px;
-  width: auto;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 30px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .product-buy-now-card .pay-logo-badge {
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-weight: 700;
+}
+
+.product-buy-now-card .pay-logo-badge.gpay {
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1498,7 +1636,7 @@ section.shop-area.pt-100 {
 
 .product-buy-now-card .pay-logo-badge.phonepe {
   background: #5f259f;
-  color: #fff;
+  color: #ffffff;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -1507,152 +1645,173 @@ section.shop-area.pt-100 {
 
 .product-buy-now-card .pay-logo-badge.paytm {
   background: #00b9f5;
-  color: #fff;
+  color: #ffffff;
   border-radius: 4px;
   padding: 1px 6px;
   font-size: 10px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+/* Divider & Price */
+.product-buy-now-card .buy-now-price-col {
+  display: flex;
+  align-items: center;
 }
 
 .product-buy-now-card .buy-now-v-divider {
   width: 1px;
-  height: 38px;
+  height: 34px;
   background-color: rgba(255, 255, 255, 0.2);
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.product-buy-now-card .buy-now-old-price {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: line-through;
+  margin-right: 6px;
+  white-space: nowrap;
 }
 
 .product-buy-now-card .buy-now-current-price {
   font-size: 24px;
   font-weight: 900;
-  color: #34d399 !important; /* Luminous emerald green matching Reference Image 4 */
-}
-
-.product-buy-now-card .buy-now-shipping-tag {
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 50px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 14px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: #a7f3d0;
-  margin-bottom: 12px;
-}
-
-.product-buy-now-card .pulse-dot {
-  width: 7px;
-  height: 7px;
-  background-color: #10b981;
-  border-radius: 50%;
-  display: inline-block;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4);
-}
-
-.product-buy-now-card .buy-now-main-row {
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.product-buy-now-card .btn-buy-now-action {
-  background: #ffffff;
-  color: #0e3d26;
-  border: none;
-  font-weight: 800;
-  font-size: 15px;
-  letter-spacing: 0.5px;
-  padding: 10px 22px;
-  border-radius: 50px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transition: all 0.25s ease;
-}
-
-.product-buy-now-card .btn-buy-now-action:hover {
-  background: #f0fdf4;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-}
-
-.product-buy-now-card .btn-arrow-circle {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #0e3d26;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-}
-
-.product-buy-now-card .buy-now-pay-badges {
-  gap: 5px;
-}
-
-.product-buy-now-card .pay-logo-pill {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 6px;
-  display: inline-block;
-}
-
-.product-buy-now-card .pay-logo-pill.gpay {
-  background: #ffffff;
-  color: #374151;
-}
-
-.product-buy-now-card .pay-logo-pill.phonepe {
-  background: #5f259f;
-  color: #ffffff;
-  border-radius: 50%;
-  width: 22px;
-  height: 22px;
-  text-align: center;
-  line-height: 20px;
-  font-size: 12px;
-  padding: 0;
-}
-
-.product-buy-now-card .pay-logo-pill.paytm {
-  background: #00b9f5;
-  color: #ffffff;
-}
-
-.product-buy-now-card .pay-logo-pill.upi {
-  background: #ffffff;
-  color: #0d9488;
-}
-
-.product-buy-now-card .buy-now-old-price {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.product-buy-now-card .buy-now-current-price {
-  font-size: 22px;
-  font-weight: 800;
-  color: #ffffff;
+  color: #26e36d !important;
+  line-height: 1;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
 }
 
 .product-buy-now-card .buy-now-save-tag {
-  background: rgba(0, 0, 0, 0.45);
-  color: #4ade80;
+  background: rgba(0, 0, 0, 0.42);
+  color: #ffffff;
   font-size: 10px;
   font-weight: 700;
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: 5px;
   display: inline-block;
-  margin-top: 2px;
+  margin-top: 3px;
+  white-space: nowrap;
 }
 
-.product-buy-now-card .buy-now-trust-footer {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.85);
-  margin-top: 10px;
+/* Trust footer line */
+.buy-now-trust-footer {
+  font-size: 12px;
+  color: #166534;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Single row action buttons */
+.product-action-single-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-action-single-row .btn-add-to-cart-single {
+  font-weight: 700;
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 10px 20px;
+}
+
+/* Mobile responsive adjustments (Task 2 & Reference Image 3) */
+@media (max-width: 575px) {
+  .product-single-default .product-single-gallery,
+  .product-single-default .product-single-details {
+    padding-top: 5px !important;
+  }
+
+  .product-buy-now-card {
+    padding: 7px 10px 8px 10px !important;
+    border-radius: 12px !important;
+  }
+  .product-buy-now-card .buy-now-shipping-tag {
+    font-size: 9.5px;
+    letter-spacing: 0.2px;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .product-buy-now-card .buy-now-heading-text {
+    font-size: 14px;
+  }
+  .product-buy-now-card .buy-now-arrow-btn {
+    width: 20px;
+    height: 20px;
+    font-size: 9px;
+    margin-left: 4px;
+  }
+  .product-buy-now-card .buy-now-payment-capsule {
+    padding: 2px 6px;
+    gap: 3px;
+    margin-left: 4px !important;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay,
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    width: 17px;
+    height: 17px;
+  }
+  .product-buy-now-card .pay-logo-badge.gpay svg {
+    width: 13px;
+    height: 13px;
+  }
+  .product-buy-now-card .pay-logo-badge.phonepe {
+    font-size: 9px;
+  }
+  .product-buy-now-card .pay-logo-badge.paytm {
+    font-size: 8px;
+    padding: 1px 4px;
+  }
+  .product-buy-now-card .buy-now-v-divider {
+    height: 26px;
+    margin-right: 6px;
+  }
+  .product-buy-now-card .buy-now-old-price {
+    font-size: 10.5px;
+  }
+  .product-buy-now-card .buy-now-current-price {
+    font-size: 17px;
+  }
+  .product-buy-now-card .buy-now-save-tag {
+    font-size: 8.5px;
+    padding: 1px 5px;
+    margin-top: 1px;
+  }
+  .buy-now-trust-footer {
+    font-size: 11px;
+  }
+  
+  /* Mobile single row buttons (Matching Image 3) */
+  .product-action-single-row {
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+  }
+  .product-action-single-row .quantity-input {
+    flex: 0 0 110px !important;
+    width: 110px !important;
+    height: 44px !important;
+  }
+  .product-action-single-row .btn-add-to-cart-single {
+    flex: 1 1 auto !important;
+    height: 44px !important;
+    font-size: 13.5px !important;
+    white-space: nowrap !important;
+    padding: 0 10px !important;
+  }
+  .product-action-single-row .action-extra-btns {
+    flex: 0 0 auto !important;
+    display: flex !important;
+    gap: 4px !important;
+  }
+  .product-action-single-row .action-extra-btns .btn-icon {
+    width: 40px !important;
+    height: 44px !important;
+  }
+}
   font-weight: 500;
 }
 

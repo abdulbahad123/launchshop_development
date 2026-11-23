@@ -78,3 +78,4 @@ class AddColorsToUserBannersAndSlidersTable extends Migration
         }
     }
 }
+

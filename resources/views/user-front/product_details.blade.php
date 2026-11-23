@@ -20,10 +20,10 @@
 @section('content')
 
   <!-- Shop Start -->
-  <div class="product-single pt-100 pb-70 overflow-hidden">
+  <div class="product-single pt-100 pb-70">
     <div class="container">
       <div class="product-single-default">
-        <div class="row ">
+        <div class="row align-items-start">
           <div class="col-lg-6 product-gallery-sticky-col">
             <input type="hidden" id="details_item_id" value="{{ $product->item->id }}">
             @php
@@ -380,85 +380,89 @@
                       </div>
                     </div>
 
-                    <button class="btn btn-primary radius-md px-4 py-2 flex-grow-1 flex-md-grow-0" type="button" aria-label="Add to cart"
+                    <button class="btn btn-primary radius-md px-4 py-2 flex-grow-1 flex-md-grow-0 btn-add-to-cart-single" type="button" aria-label="Add to cart"
                       data-bs-toggle="tooltip" data-placement="top"
                       title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" onclick="addToCartDetails2()">
                       <i class="fas fa-cart-plus me-1"></i><span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
                     </button>
 
-                    <a class="btn btn-icon radius-sm border"
-                      onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->item_id, getParam()]) }}')"
-                      data-bs-toggle="tooltip" data-bs-placement="top"
-                      title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
-                    </a>
+                    <div class="action-extra-btns d-flex align-items-center gap-2">
+                      <a class="btn btn-icon radius-sm border"
+                        onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->item_id, getParam()]) }}')"
+                        data-bs-toggle="tooltip" data-bs-placement="top"
+                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
+                      </a>
 
-                    <a href="javascript:void(0)"
-                      class="btn btn-icon radius-sm border {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
-                      data-bs-toggle="tooltip" data-bs-placement="top"
-                      data-url="{{ route('front.user.add.wishlist', ['id' => $product->item_id, getParam()]) }}"
-                      data-removeUrl="{{ route('front.user.remove.wishlist', ['id' => $product->item_id, getParam()]) }}"
-                      title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
-                        class="fal fa-heart"></i>
-                    </a>
+                      <a href="javascript:void(0)"
+                        class="btn btn-icon radius-sm border {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
+                        data-bs-toggle="tooltip" data-bs-placement="top"
+                        data-url="{{ route('front.user.add.wishlist', ['id' => $product->item_id, getParam()]) }}"
+                        data-removeUrl="{{ route('front.user.remove.wishlist', ['id' => $product->item_id, getParam()]) }}"
+                        title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
+                          class="fal fa-heart"></i>
+                      </a>
+                    </div>
                   </div>
 
                   <input type="hidden" name="final-price" id="details_final-price" class="form-control final-price">
 
-                  {{-- HIGH-CONVERSION BUY NOW BANNER (Matching Reference Image 4 & Task 3) --}}
+                  {{-- HIGH-CONVERSION BUY NOW BANNER (Exact UI/UX of Reference Image 1 & Task 1) --}}
                   @php
                     $buyNowCurrentPrice = ($flash_status == true) ? $product_current_price : ($product->item->current_price ?? 0);
                     $buyNowOldPrice = ($flash_status == true) ? ($product->item->current_price ?? 0) : ($product->item->previous_price ?? 0);
                     $buyNowSavings = ($buyNowOldPrice > $buyNowCurrentPrice) ? ($buyNowOldPrice - $buyNowCurrentPrice) : 0;
                   @endphp
-                  <div class="product-buy-now-card mt-3 mb-4">
-                    {{-- Extra Fast Shipping Pill --}}
-                    <div class="buy-now-shipping-tag">
-                      <span class="pulse-dot"></span>
-                      <i class="fas fa-bolt text-warning me-1"></i>
-                      <span>EXTRA FAST SHIPPING ON PREPAID ORDERS</span>
-                    </div>
-
-                    {{-- Main Action Box --}}
-                    <div class="buy-now-main-row d-flex align-items-center justify-content-between flex-wrap gap-2">
-                      <div class="buy-now-left-col d-flex align-items-center gap-3">
-                        <button type="button" class="btn-buy-now-action" onclick="buyNowProductDetails()">
-                          <span>BUY NOW</span>
-                          <span class="btn-arrow-circle"><i class="fal fa-arrow-right"></i></span>
-                        </button>
-                        
-                        {{-- Payment Provider Capsule (Matching Image 4) --}}
-                        <div class="buy-now-payment-capsule d-inline-flex align-items-center">
-                          <img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Google_Pay_Logo.svg" alt="GPay" class="pay-logo-img">
-                          <span class="pay-logo-badge phonepe" title="PhonePe">पे</span>
-                          <span class="pay-logo-badge paytm" title="Paytm">Paytm</span>
-                        </div>
+                  <div class="product-buy-now-wrapper mt-3 mb-4">
+                    <div class="product-buy-now-card" onclick="buyNowProductDetails()" role="button" tabindex="0" title="{{ __('Click to Buy Now') }}">
+                      {{-- Extra Fast Shipping Header (Image 1) --}}
+                      <div class="buy-now-shipping-tag text-center">
+                        <span class="pulse-dot"></span>
+                        <i class="fas fa-bolt text-warning me-1"></i>
+                        <span>EXTRA FAST SHIPPING ON PREPAID ORDERS</span>
                       </div>
 
-                      {{-- Price & Savings with vertical divider --}}
-                      <div class="buy-now-price-col d-flex align-items-center gap-3">
-                        <div class="buy-now-v-divider d-none d-sm-block"></div>
-                        <div class="text-end">
-                          <div class="d-flex align-items-baseline justify-content-end gap-2">
-                            @if ($buyNowOldPrice > $buyNowCurrentPrice)
-                              <span class="buy-now-old-price text-decoration-line-through">
-                                {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowOldPrice)) }}
-                              </span>
-                            @endif
-                            <span class="buy-now-current-price">
-                              {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowCurrentPrice)) }}
+                      {{-- Main Action Row (Image 1) --}}
+                      <div class="buy-now-main-row d-flex align-items-center justify-content-between flex-nowrap">
+                        <div class="buy-now-left-col d-flex align-items-center">
+                          <span class="buy-now-heading-text">BUY NOW</span>
+                          <span class="buy-now-arrow-btn"><i class="fal fa-arrow-right"></i></span>
+                          
+                          {{-- Payment Provider Capsule --}}
+                          <div class="buy-now-payment-capsule d-inline-flex align-items-center ms-2">
+                            <span class="pay-logo-badge gpay" title="Google Pay">
+                              <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3h3.88c2.27-2.09 3.66-5.17 3.66-9.09z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.1C3.27 21.43 7.35 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.32c-.25-.72-.38-1.49-.38-2.32s.13-1.6.38-2.32V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.1z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.27 2.57 1.25 6.58l4.03 3.1c.95-2.83 3.6-4.93 6.72-4.93z"/></svg>
                             </span>
+                            <span class="pay-logo-badge phonepe" title="PhonePe">पे</span>
+                            <span class="pay-logo-badge paytm" title="Paytm">Paytm</span>
                           </div>
-                          @if ($buyNowSavings > 0)
-                            <div class="buy-now-save-tag">
-                              Save {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowSavings)) }}
+                        </div>
+
+                        {{-- Price & Savings with vertical divider --}}
+                        <div class="buy-now-price-col d-flex align-items-center">
+                          <div class="buy-now-v-divider"></div>
+                          <div class="text-end">
+                            <div class="d-flex align-items-baseline justify-content-end gap-1">
+                              @if ($buyNowOldPrice > $buyNowCurrentPrice)
+                                <span class="buy-now-old-price text-decoration-line-through">
+                                  {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowOldPrice)) }}
+                                </span>
+                              @endif
+                              <span class="buy-now-current-price">
+                                {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowCurrentPrice)) }}
+                              </span>
                             </div>
-                          @endif
+                            @if ($buyNowSavings > 0)
+                              <div class="buy-now-save-tag">
+                                Save {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowSavings)) }}
+                              </div>
+                            @endif
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    {{-- Trust Guarantee Line --}}
-                    <div class="buy-now-trust-footer d-flex align-items-center">
+                    {{-- Trust Guarantee Line (Outside card, matching Image 1 & 3) --}}
+                    <div class="buy-now-trust-footer d-flex align-items-center justify-content-center text-center mt-2">
                       <i class="fas fa-check-circle text-success me-2"></i>
                       <span>86% of customers choose Pay Online for faster, hassle-free delivery</span>
                     </div>
