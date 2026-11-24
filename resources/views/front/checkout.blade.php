@@ -18,6 +18,12 @@
       --co-bg:      #f8fafc;
     }
 
+    /* Fix: layout sets body { position: relative !important } which breaks sticky.
+       Override it only on this page so position:sticky works on the order summary sidebar. */
+    html, body {
+      position: static !important;
+    }
+
     /* Hide default breadcrumb */
     .page-title-area { display: none !important; }
 
