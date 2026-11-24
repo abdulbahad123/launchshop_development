@@ -733,7 +733,7 @@
         @endif
       @endif
 
-      <div class="row g-4">
+      <div class="row g-4" style="align-items: flex-start;">
 
         {{-- ===================== LEFT COLUMN ===================== --}}
         <div class="col-lg-7">
@@ -1003,7 +1003,7 @@
         </div>
 
         {{-- ===================== RIGHT COLUMN (Summary) ===================== --}}
-        <div class="col-lg-5">
+        <div class="col-lg-5" style="align-self: flex-start; position: sticky; top: 24px;">
           <div class="co-summary-card">
 
             <div class="co-summary-title">
