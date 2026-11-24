@@ -102,6 +102,14 @@
                   @endif
                   <div class="{{ in_array($userBs->theme, $allow_background_image_theme) ? 'col-md-6' : 'col-md-12' }} mb-4">
                     <div class="form-group p-0">
+                      @php
+                        $userBs = App\Models\User\BasicSetting::where('user_id', Auth::guard('web')->user()->id)->first();
+                        $catRecW = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 220 : 100);
+                        $catRecH = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 340 : 100);
+                      @endphp
+                      <p class="text-info mb-2 mt-0" style="font-size: 14px; font-weight: 700;">
+                        <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
+                      </p>
                       <label class="font-weight-bold mb-2 d-block" style="font-size: 14px;">{{ __('Category Image') }} <span class="text-danger">*</span></label>
                       <div class="p-3 text-center d-inline-block" style="border: 1px dashed rgba(13, 110, 253, 0.3); border-radius: 12px; background: rgba(13, 110, 253, 0.02); position: relative;">
                         <div class="showImage mb-2">
@@ -109,7 +117,7 @@
                             alt="..." class="img-thumbnail border-0 main-preview-img" style="max-height: 120px; border-radius: 8px;">
                         </div>
                         <div class="d-inline-flex align-items-center flex-wrap justify-content-center mt-1" style="gap: 8px;">
-                          <label role="button" class="btn btn-outline-primary btn-sm upload-btn font-weight-bold mb-0" style="border-radius: 8px; padding: 6px 16px; background: rgba(13, 110, 253, 0.05); position: relative; overflow: hidden; cursor: pointer;">
+                          <label role="button" class="btn btn-primary btn-sm upload-btn font-weight-bold mb-0" style="border-radius: 8px; padding: 6px 16px; position: relative; overflow: hidden; cursor: pointer; color: #fff !important;">
                             <i class="fas fa-upload mr-1"></i> {{ __('Choose Image') }}
                             <input type="file" class="img-input" name="image" id="category_image_file" accept="image/*" style="position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;" onchange="previewCategoryImg(this)">
                           </label>
@@ -122,16 +130,8 @@
                         </div>
                         <input type="hidden" name="ai_generated_image" id="ai_generated_image" value="">
                       </div>
-                      @php
-                        $userBs = App\Models\User\BasicSetting::where('user_id', Auth::guard('web')->user()->id)->first();
-                        $catRecW = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 220 : 100);
-                        $catRecH = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 340 : 100);
-                      @endphp
                       <p class="text-warning mt-2 mb-1" style="font-size: 13px; font-weight: 600;">
                         <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image size : :w x :h', ['w' => $catRecW, 'h' => $catRecH]) }}
-                      </p>
-                      <p class="text-info mt-0 mb-1" style="font-size: 12.5px; font-weight: 500;">
-                        <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
                       </p>
                       <p id="errimage" class="mb-0 text-danger em" style="font-weight: 600;"></p>
                     </div>

@@ -240,7 +240,7 @@
               </div>
             </div>
           </div>
-          <div class="col-lg-4">
+          <div class="col-lg-4" style="align-self: flex-start; position: sticky; top: 20px;">
             <div class="order-summery radius-md border mb-30">
               <h3 class="p-20 title mb-0">{{ $keywords['Cart Items'] ?? __('Cart Items') }}</h3>
               @php

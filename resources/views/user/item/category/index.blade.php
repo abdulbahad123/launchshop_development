@@ -277,9 +277,16 @@
                             @endif
                             <div class="{{ in_array($userBs->theme, $allow_background_image_theme) ? 'col-md-6' : 'col-md-12' }}">
                                 <div class="form-group">
+                                    @php
+                                        $catRecW = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 220 : 100);
+                                        $catRecH = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 340 : 100);
+                                    @endphp
+                                    <p class="text-info p-0 mb-2" style="font-size: 14px; font-weight: 700;">
+                                        <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
+                                    </p>
                                     <div class="col-12 mb-2 pl-0">
                                         <label for="image"><strong>{{ __('Category Image') }} <span
-                                                    class="text-danger">**</span></strong></label>
+                                                    class="text-danger">*</span></strong></label>
                                     </div>
                                     <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
                                         <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
@@ -289,7 +296,7 @@
                                     <div class="d-inline-flex align-items-center flex-wrap">
                                         <!-- Choose Image -->
                                         <label role="button" class="btn btn-primary btn-sm upload-btn mr-2"
-                                            style="position: relative; overflow: hidden; cursor: pointer;">
+                                            style="position: relative; overflow: hidden; cursor: pointer; color: #fff !important;">
                                             <i class="fas fa-upload mr-1"></i> {{ __('Choose Image') }}
                                             <input type="file" class="img-input" name="image" id="category_image_create"
                                                 accept="image/*" style="position: absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;"
@@ -297,7 +304,6 @@
                                         </label>
 
                                         <!-- AI Generate Image -->
-
                                         <button type="button" class="btn btn-info btn-sm" data-ai-image-open
                                             data-endpoint="{{ route('user.ai.generate.category.image') }}"
                                             data-target=".showImage2 .main-preview-img" data-hidden="#ai_generated_image"
@@ -306,15 +312,8 @@
                                         </button>
                                     </div>
 
-                                    @php
-                                        $catRecW = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 220 : 100);
-                                        $catRecH = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 340 : 100);
-                                    @endphp
-                                    <p class="text-warning p-0 mb-1" style="font-size: 13px; font-weight: 600;">
+                                    <p class="text-warning p-0 mb-1 mt-2" style="font-size: 13px; font-weight: 600;">
                                         <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image size : :w x :h', ['w' => $catRecW, 'h' => $catRecH]) }}
-                                    </p>
-                                    <p class="text-info p-0 mb-1" style="font-size: 12.5px; font-weight: 500;">
-                                        <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
                                     </p>
                                     <p id="errimage" class="mb-0 text-danger em" style="font-weight: 600;"></p>
                                 </div>
