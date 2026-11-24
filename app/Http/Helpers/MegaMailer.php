@@ -331,9 +331,20 @@ class MegaMailer
 
         $storeName = !empty($username) ? $username : 'store';
 
+        $mainDomain = env('WEBSITE_HOST', 'launchshop.in');
+        if (!empty($rawReqHost) && !str_contains($rawReqHost, 'localhost') && !str_contains($rawReqHost, '127.0.0.1')) {
+            $cleanHost = preg_replace('/^(www\.|app\.|checkout\.)/i', '', $rawReqHost);
+            if (!empty($cleanHost)) {
+                $parts = explode('.', $cleanHost);
+                if (count($parts) >= 2) {
+                    $mainDomain = implode('.', array_slice($parts, -2));
+                }
+            }
+        }
+
         return [
-            'store' => 'https://' . $storeName . '.launchshop.in',
-            'login' => 'https://' . $storeName . '.launchshop.in/login'
+            'store' => 'https://' . $storeName . '.' . $mainDomain,
+            'login' => 'https://' . $mainDomain . '/login'
         ];
     }
 
