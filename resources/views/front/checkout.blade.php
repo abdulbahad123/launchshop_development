@@ -22,10 +22,20 @@
        Override it only on this page so position:sticky works on the order summary sidebar. */
     html, body {
       position: static !important;
+      overflow-x: hidden;
     }
 
     /* Hide default breadcrumb */
     .page-title-area { display: none !important; }
+
+    /* Right column sticky summary */
+    .co-summary-col-fixed {
+      position: -webkit-sticky;
+      position: sticky;
+      top: 24px;
+      align-self: flex-start;
+      z-index: 10;
+    }
 
     /* Ã¢â€â‚¬Ã¢â€â‚¬ Page wrapper Ã¢â€â‚¬Ã¢â€â‚¬ */
     .co-page {
@@ -1009,7 +1019,7 @@
         </div>
 
         {{-- ===================== RIGHT COLUMN (Summary) ===================== --}}
-        <div class="col-lg-5" style="align-self: flex-start; position: sticky; top: 24px;">
+        <div class="col-lg-5" id="coSummaryCol">
           <div class="co-summary-card">
 
             <div class="co-summary-title">
@@ -1180,5 +1190,76 @@
         localStorage.setItem('ls_pending_checkout_user', JSON.stringify(pendingLS));
       } catch(e) {}
     });
+  </script>
+
+  {{-- JS-based fixed sidebar for Order Summary --}}
+  <script>
+  (function() {
+    'use strict';
+    var col = document.getElementById('coSummaryCol');
+    if (!col || window.innerWidth < 992) return; // skip on mobile
+
+    var card = col.querySelector('.co-summary-card');
+    if (!card) return;
+
+    var placeholder = document.createElement('div');
+    var isFixed = false;
+
+    function getOffsetTop(el) {
+      var top = 0;
+      while (el) { top += el.offsetTop || 0; el = el.offsetParent; }
+      return top;
+    }
+
+    function handleScroll() {
+      if (window.innerWidth < 992) {
+        // On mobile, remove fixed
+        if (isFixed) {
+          card.style.position = '';
+          card.style.top = '';
+          card.style.width = '';
+          card.style.zIndex = '';
+          if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+          isFixed = false;
+        }
+        return;
+      }
+
+      var colRect = col.getBoundingClientRect();
+      var colTop = getOffsetTop(col);
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      var triggerPoint = colTop - 24;
+
+      if (scrollY >= triggerPoint) {
+        if (!isFixed) {
+          // Save width before fixing
+          var w = col.offsetWidth;
+          placeholder.style.height = card.offsetHeight + 'px';
+          col.insertBefore(placeholder, card);
+          card.style.position = 'fixed';
+          card.style.top = '24px';
+          card.style.width = w + 'px';
+          card.style.zIndex = '100';
+          isFixed = true;
+        } else {
+          // Update width on resize
+          card.style.width = col.offsetWidth + 'px';
+        }
+      } else {
+        if (isFixed) {
+          card.style.position = '';
+          card.style.top = '';
+          card.style.width = '';
+          card.style.zIndex = '';
+          if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
+          isFixed = false;
+        }
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    handleScroll();
+  })();
   </script>
 @endsection
