@@ -752,7 +752,7 @@
       <div class="row g-4" style="align-items: flex-start;">
 
         {{-- ===================== LEFT COLUMN ===================== --}}
-        <div class="col-lg-7">
+        <div class="col-lg-7" id="coLeftCol">
 
           {{-- Billing Details Card --}}
           <div class="co-card">
@@ -1192,74 +1192,87 @@
     });
   </script>
 
-  {{-- JS-based fixed sidebar for Order Summary --}}
+  {{-- JS-based fixed sidebar for Order Summary with bottom-boundary detection --}}
   <script>
   (function() {
     'use strict';
     var col = document.getElementById('coSummaryCol');
-    if (!col || window.innerWidth < 992) return; // skip on mobile
+    var leftCol = document.getElementById('coLeftCol');
+    if (!col || !leftCol) return;
 
     var card = col.querySelector('.co-summary-card');
     if (!card) return;
 
     var placeholder = document.createElement('div');
-    var isFixed = false;
-
-    function getOffsetTop(el) {
-      var top = 0;
-      while (el) { top += el.offsetTop || 0; el = el.offsetParent; }
-      return top;
-    }
+    placeholder.style.display = 'none';
+    col.insertBefore(placeholder, card);
 
     function handleScroll() {
       if (window.innerWidth < 992) {
-        // On mobile, remove fixed
-        if (isFixed) {
-          card.style.position = '';
-          card.style.top = '';
-          card.style.width = '';
-          card.style.zIndex = '';
-          if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
-          isFixed = false;
-        }
+        // Mobile layout: revert to normal flow
+        card.style.position = '';
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.zIndex = '';
+        placeholder.style.display = 'none';
         return;
       }
 
-      var colRect = col.getBoundingClientRect();
-      var colTop = getOffsetTop(col);
+      var cardH = card.offsetHeight;
+      var leftH = leftCol.offsetHeight;
+
+      // If left column isn't taller than card, no sticky needed
+      if (leftH <= cardH) {
+        card.style.position = '';
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.zIndex = '';
+        placeholder.style.display = 'none';
+        return;
+      }
+
       var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-      var triggerPoint = colTop - 24;
+      var colTopInDoc = (placeholder.style.display !== 'none' ? placeholder : col).getBoundingClientRect().top + scrollY;
+      var triggerPoint = colTopInDoc - 24;
 
       if (scrollY >= triggerPoint) {
-        if (!isFixed) {
-          // Save width before fixing
-          var w = col.offsetWidth;
-          placeholder.style.height = card.offsetHeight + 'px';
-          col.insertBefore(placeholder, card);
-          card.style.position = 'fixed';
-          card.style.top = '24px';
-          card.style.width = w + 'px';
-          card.style.zIndex = '100';
-          isFixed = true;
-        } else {
-          // Update width on resize
-          card.style.width = col.offsetWidth + 'px';
-        }
+        // Calculate remaining space in the left column
+        var leftBottomViewport = leftCol.getBoundingClientRect().bottom;
+        // When left side ends, card moves up with it and stops fixing so footer is never overlapped
+        var targetTop = Math.min(24, leftBottomViewport - cardH);
+
+        placeholder.style.height = cardH + 'px';
+        placeholder.style.display = 'block';
+
+        card.style.position = 'fixed';
+        card.style.top = targetTop + 'px';
+        card.style.left = col.getBoundingClientRect().left + 'px';
+        card.style.width = col.offsetWidth + 'px';
+        card.style.zIndex = '100';
       } else {
-        if (isFixed) {
-          card.style.position = '';
-          card.style.top = '';
-          card.style.width = '';
-          card.style.zIndex = '';
-          if (placeholder.parentNode) placeholder.parentNode.removeChild(placeholder);
-          isFixed = false;
-        }
+        card.style.position = '';
+        card.style.top = '';
+        card.style.left = '';
+        card.style.width = '';
+        card.style.zIndex = '';
+        placeholder.style.display = 'none';
       }
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
+    document.addEventListener('scroll', handleScroll, { passive: true });
+
+    if (window.ResizeObserver) {
+      new ResizeObserver(handleScroll).observe(leftCol);
+    }
+
+    // Run on load and after short delays to account for fonts/images loading
     handleScroll();
+    setTimeout(handleScroll, 200);
+    setTimeout(handleScroll, 800);
   })();
   </script>
 @endsection
