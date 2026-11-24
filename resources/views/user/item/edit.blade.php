@@ -103,7 +103,7 @@
                   </div>
                 </form>
                 <p class="text-warning">
-                  <strong>{{ __('Recommended Image Size : 500 x 500') }}</strong>
+                  <strong>{{ __('Recommended Image Size : 600 x 600') }}</strong>
                 </p>
                 @if ($errors->has('image'))
                   <p class="mt-2 mb-0 text-danger">{{ $errors->first('image') }}</p>
@@ -131,7 +131,7 @@
                           alt="..." class="cropped-thumbnail-image">
                       </div>
                       <p class="text-warning mt-2 mb-1" style="font-size: 13px; font-weight: 600;">
-                        <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image Size : 500 x 500') }}
+                        <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image Size : 600 x 600') }}
                       </p>
                       <p id="errthumbnail" class="mb-0 text-danger em" style="font-weight: 600;"></p>
                       <br>

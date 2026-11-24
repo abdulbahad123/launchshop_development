@@ -267,31 +267,6 @@ class ItemController extends Controller
 
         $validator = Validator::make($request->all(), $rules, $messages);
 
-        $validator->after(function ($v) use ($request) {
-            if ($request->hasFile('thumbnail')) {
-                $file = $request->file('thumbnail');
-                if ($file && $file->isValid() && $file->getClientOriginalExtension() !== 'svg') {
-                    $size = @getimagesize($file->getRealPath());
-                    if ($size) {
-                        $w = $size[0];
-                        $h = $size[1];
-                        $recW = 500;
-                        $recH = 500;
-                        if ($w != $recW || $h != $recH) {
-                            $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
-                            $v->errors()->add('thumbnail', __("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
-                                'relation' => $relation,
-                                'recW' => $recW,
-                                'recH' => $recH,
-                                'w' => $w,
-                                'h' => $h
-                            ]));
-                        }
-                    }
-                }
-            }
-        });
-
         if ($validator->fails()) {
             return Response::json([
                 'errors' => $validator->getMessageBag()->toArray()
@@ -332,7 +307,7 @@ class ItemController extends Controller
             $thumbnail = $request->file('thumbnail');
             if ($request->hasFile('thumbnail')) {
                 $dir = public_path('assets/front/img/user/items/thumbnail/');
-                $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 500, 500, 82);
+                $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 600, 600, 82);
             } elseif (!empty($request->ai_generated_image)) {
                 $thumbnail_name = moveAiStorageImageToPublicAssets(
                     $request->ai_generated_image,
@@ -579,31 +554,6 @@ class ItemController extends Controller
         }
         $validator = Validator::make($request->all(), $rules, $messages);
 
-        $validator->after(function ($v) use ($request) {
-            if ($request->hasFile('thumbnail')) {
-                $file = $request->file('thumbnail');
-                if ($file && $file->isValid() && $file->getClientOriginalExtension() !== 'svg') {
-                    $size = @getimagesize($file->getRealPath());
-                    if ($size) {
-                        $w = $size[0];
-                        $h = $size[1];
-                        $recW = 500;
-                        $recH = 500;
-                        if ($w != $recW || $h != $recH) {
-                            $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
-                            $v->errors()->add('thumbnail', __("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
-                                'relation' => $relation,
-                                'recW' => $recW,
-                                'recH' => $recH,
-                                'w' => $w,
-                                'h' => $h
-                            ]));
-                        }
-                    }
-                }
-            }
-        });
-
         if ($validator->fails()) {
             return Response::json([
                 'errors' => $validator->getMessageBag()->toArray()
@@ -641,7 +591,7 @@ class ItemController extends Controller
             if (!empty($item->thumbnail) && file_exists($dir . $item->thumbnail)) {
                 @unlink($dir . $item->thumbnail);
             }
-            $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 500, 500, 82);
+            $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 600, 600, 82);
         }
 
         $item->stock = $request->stock;
@@ -1237,26 +1187,6 @@ class ItemController extends Controller
                         $ext = strtolower($file->getClientOriginalExtension());
                         if (!in_array($ext, $allowedExts)) {
                             return $fail(__('Only jpeg, png, jpg, webp, gif, svg files are allowed.'));
-                        }
-
-                        if ($ext !== 'svg') {
-                            $size = @getimagesize($file->getRealPath());
-                            if ($size) {
-                                $w = $size[0];
-                                $h = $size[1];
-                                $recW = 500;
-                                $recH = 500;
-                                if ($w != $recW || $h != $recH) {
-                                    $relation = ($w > $recW || $h > $recH) ? 'larger' : 'smaller';
-                                    return $fail(__("Image size is :relation than recommended size. Recommended size is :recW x :recH (Uploaded: :w x :h).", [
-                                        'relation' => $relation,
-                                        'recW' => $recW,
-                                        'recH' => $recH,
-                                        'w' => $w,
-                                        'h' => $h
-                                    ]));
-                                }
-                            }
                         }
                     }
                 }

@@ -88,7 +88,7 @@
                                 </div>
 
                                 <p class="text-warning">
-                                    <strong>{{ __('Recommended Image Size : 500 x 500') }}</strong>
+                                    <strong>{{ __('Recommended Image Size : 600 x 600') }}</strong>
                                 </p>
                                 <p class="em text-danger mb-0" id="err_slider_images"></p>
                             </div>
@@ -116,7 +116,7 @@
                                                     class="cropped-thumbnail-image">
                                             </div>
                                             <p class="text-warning mt-2 mb-1" style="font-size: 13px; font-weight: 600;">
-                                                <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image Size : 500 x 500') }}
+                                                <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image Size : 600 x 600') }}
                                             </p>
                                             <p id="errthumbnail" class="mb-0 text-danger em" style="font-weight: 600;"></p>
                                             <br>
@@ -523,7 +523,7 @@
                     <div class="form-group">
                         <label class="mb-1">{{ __('Prompt') }} <span class="text-danger">*</span></label>
                         <textarea id="ai_slider_prompt" class="form-control" rows="5"
-                            placeholder="{{ __('Example') . ': ' . __('500x500 product photo, premium studio lighting, clean background, ecommerce style...') }}"></textarea>
+                            placeholder="{{ __('Example') . ': ' . __('600x600 product photo, premium studio lighting, clean background, ecommerce style...') }}"></textarea>
                     </div>
 
                     <div class="form-group mb-0">

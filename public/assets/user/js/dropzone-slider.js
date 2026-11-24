@@ -7,24 +7,6 @@ Dropzone.options.myDropzone = {
     url: uploadSliderImage,
     init: function () {
         var _this = this;
-        this.on('thumbnail', function (file) {
-            var recW = 500;
-            var recH = 500;
-            var errEl = document.getElementById('err_slider_images');
-            if (file.width && file.height) {
-                if (file.width !== recW || file.height !== recH) {
-                    var relation = (file.width > recW || file.height > recH) ? 'larger' : 'smaller';
-                    var msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + file.width + 'x' + file.height + ').';
-                    if (errEl) {
-                        errEl.innerHTML = msg;
-                    }
-                    _this.removeFile(file);
-                    return;
-                } else {
-                    if (errEl) errEl.innerHTML = '';
-                }
-            }
-        });
         this.on('error', function (file, response) {
             var errEl = document.getElementById('err_slider_images');
             var msg = (typeof response === 'object' && response.errors && response.errors.file) ? response.errors.file[0] : (typeof response === 'string' ? response : 'Upload failed');

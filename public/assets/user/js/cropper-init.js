@@ -9,29 +9,7 @@ $(document).ready(function () {
     let errEl = document.getElementById('errthumbnail');
     if (errEl) errEl.innerHTML = '';
 
-    let testImg = new Image();
-    let objUrl = URL.createObjectURL(file);
-    testImg.onload = function () {
-      let actualW = this.naturalWidth;
-      let actualH = this.naturalHeight;
-      URL.revokeObjectURL(objUrl);
-      let recW = 500;
-      let recH = 500;
-      if (actualW !== recW || actualH !== recH) {
-        let relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
-        let msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
-        if (errEl) {
-          errEl.innerHTML = msg;
-        }
-        event.target.value = '';
-        return;
-      }
-      runCropper(file);
-    };
-    testImg.onerror = function () {
-      URL.revokeObjectURL(objUrl);
-    };
-    testImg.src = objUrl;
+    runCropper(file);
   });
 
   function runCropper(file) {
@@ -62,12 +40,12 @@ $(document).ready(function () {
           crop(event) {
             // Get cropped canvas
             const canvas = cropper.getCroppedCanvas({
-              width: 255, // set output width
-              height: 255, // set output height
+              width: 600, // set output width
+              height: 600, // set output height
             });
             // Update the content of #blob_image with cropped image data URL
             $('#blob_image').text('');
-            $('#blob_image').text(cropper.getCroppedCanvas().toDataURL());
+            $('#blob_image').text(canvas.toDataURL());
           }
         });
 
@@ -89,8 +67,8 @@ $(document).ready(function () {
     if (cropper) {
       // Get cropped canvas
       const canvas = cropper.getCroppedCanvas({
-        width: 255, // set output width
-        height: 255, // set output height
+        width: 600, // set output width
+        height: 600, // set output height
       });
       // Set cropped canvas as src for .uploaded-img-2
       $('.cropped-thumbnail-image').attr('src', canvas.toDataURL());
