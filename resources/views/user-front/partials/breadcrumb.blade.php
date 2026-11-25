@@ -37,7 +37,7 @@
     }
     .theme-jewellery .page-title-area.header-next,
     .theme-skinflow .page-title-area.header-next {
-      padding-top: 135px !important;
+      padding-top: 35px !important;
       padding-bottom: 45px !important;
     }
     .theme-manti .page-title-area.header-next,
