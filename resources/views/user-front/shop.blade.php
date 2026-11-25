@@ -577,6 +577,71 @@
         window.addEventListener('resize', updateArrowStates);
         setTimeout(updateArrowStates, 100);
 
+        // Align category slider start position horizontally with the Shop nav link above on desktop/1600px+
+        var alignShopSliderToNavLink = function() {
+          var headingCol = document.querySelector('.shop-breadcrumb-heading-col');
+          var sliderCol = document.querySelector('.shop-breadcrumb-slider-col');
+          if (!headingCol || !sliderCol) return;
+
+          if (window.innerWidth < 992) {
+            headingCol.style.flex = '';
+            headingCol.style.maxWidth = '';
+            sliderCol.style.flex = '';
+            sliderCol.style.maxWidth = '';
+            sliderCol.style.minWidth = '';
+            updateArrowStates();
+            return;
+          }
+
+          var row = headingCol.parentElement;
+          if (!row) return;
+          var rowRect = row.getBoundingClientRect();
+          if (rowRect.width <= 0) return;
+
+          var isRtl = document.documentElement.getAttribute('dir') === 'rtl' || document.body.classList.contains('rtl');
+          var navLinks = document.querySelectorAll('header nav a.nav-link.active, header nav a.nav-link[href*="/shop"]');
+          var targetNav = null;
+          for (var i = 0; i < navLinks.length; i++) {
+            var r = navLinks[i].getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && r.left >= rowRect.left && r.right <= rowRect.right) {
+              targetNav = navLinks[i];
+              break;
+            }
+          }
+          if (!targetNav) {
+            var fallbackLinks = document.querySelectorAll('header nav.mobile-nav ul > li > a');
+            for (var j = 0; j < fallbackLinks.length; j++) {
+              var fr = fallbackLinks[j].getBoundingClientRect();
+              if (fr.width > 0 && fr.height > 0) {
+                targetNav = fallbackLinks[j];
+                break;
+              }
+            }
+          }
+
+          if (targetNav) {
+            var navRect = targetNav.getBoundingClientRect();
+            var colStyle = window.getComputedStyle(sliderCol);
+            var pad = isRtl ? (parseFloat(colStyle.paddingRight) || 12) : (parseFloat(colStyle.paddingLeft) || 12);
+            var rawOffset = isRtl ? (rowRect.right - navRect.right - pad) : (navRect.left - rowRect.left - pad);
+            var minHeadingWidth = 150;
+            var maxHeadingWidth = Math.max(minHeadingWidth, Math.round(rowRect.width * 0.45));
+            var headingWidth = Math.max(minHeadingWidth, Math.min(Math.round(rawOffset), maxHeadingWidth));
+
+            headingCol.style.flex = '0 0 ' + headingWidth + 'px';
+            headingCol.style.maxWidth = headingWidth + 'px';
+            sliderCol.style.flex = '1 1 0%';
+            sliderCol.style.maxWidth = 'none';
+            sliderCol.style.minWidth = '0';
+          }
+          updateArrowStates();
+        };
+
+        alignShopSliderToNavLink();
+        window.addEventListener('resize', alignShopSliderToNavLink);
+        window.addEventListener('load', alignShopSliderToNavLink);
+        setTimeout(alignShopSliderToNavLink, 150);
+
         // Mousewheel vertical-to-horizontal scroll
         pillsContainer.addEventListener('wheel', function(e) {
           if (e.deltaY !== 0) {

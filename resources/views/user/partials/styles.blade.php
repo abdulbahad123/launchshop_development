@@ -44,11 +44,14 @@
 
   /* Highlighted recommended image size notice shown above uploads */
   .recommended-size-highlight {
-    display: inline-flex;
+    display: flex !important;
+    width: -moz-fit-content !important;
+    width: fit-content !important;
+    max-width: 100%;
     align-items: center;
     gap: 6px;
     padding: 6px 12px;
-    margin: 2px 0 10px 0 !important;
+    margin: 4px 0 10px 0 !important;
     border-radius: 6px;
     border-left: 4px solid #f59e0b;
     background-color: #fffbeb;
@@ -57,6 +60,9 @@
     font-weight: 700 !important;
     line-height: 1.4;
     box-shadow: 0 1px 2px rgba(245, 158, 11, 0.12);
+  }
+  .recommended-size-highlight.d-none {
+    display: none !important;
   }
 </style>
 
