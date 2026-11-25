@@ -239,7 +239,7 @@
   @media (max-width: 767.98px) {
     .fashion-v2-hero {
       background: #ffffff !important;
-      padding: 12px 14px 8px !important;
+      padding: 14px 16px 8px !important;
     }
     .fashion-v2-hero-slide {
       display: block !important;
@@ -251,11 +251,11 @@
       display: none !important;
     }
     .fashion-v2-hero-inner {
-      padding: 18px 18px 20px !important;
-      background: #ffffff;
-      border: 1px solid #efe9df;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      padding: 4px 0 18px !important;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
     }
     .fashion-v2-hero-inner > .container {
       padding: 0 !important;
@@ -265,8 +265,8 @@
     }
     .fashion-v2-hero-kicker {
       color: #b58d52 !important;
-      font-size: 12px;
-      letter-spacing: 0.06em;
+      font-size: 12.5px;
+      letter-spacing: 0.05em;
       margin-bottom: 6px;
     }
     .fashion-v2-hero-kicker::after {
@@ -274,9 +274,9 @@
     }
     .fashion-v2-hero-title {
       color: #161411 !important;
-      font-size: 24px !important;
+      font-size: 25px !important;
       font-weight: 800;
-      line-height: 1.22;
+      line-height: 1.2;
       margin-bottom: 8px;
     }
     .fashion-v2-hero-text {
@@ -292,14 +292,14 @@
       box-shadow: 0 4px 12px rgba(223, 178, 97, 0.28);
     }
     .fashion-v2-hero-mobile-img {
-      margin-top: 14px;
+      margin-top: 2px;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     }
     .fashion-v2-hero-mobile-img img {
       width: 100%;
-      height: 220px;
+      height: 215px;
       object-fit: cover;
       object-position: center top;
       display: block;
@@ -462,8 +462,34 @@
     padding: 36px 0 64px;
     background: #ffffff;
   }
+  .fashion-v2-cat-wrap {
+    position: relative;
+  }
+  .fashion-v2-cat-track {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 0 6px;
+  }
+  .fashion-v2-cat-track::-webkit-scrollbar {
+    display: none;
+  }
   .fashion-v2-cat-slide {
-    padding: 0 10px;
+    flex: 0 0 calc((100% - 54px) / 4);
+    min-width: calc((100% - 54px) / 4);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    padding: 0;
+  }
+  .fashion-v2-cat-spacer {
+    display: none;
+    pointer-events: none;
+    flex-shrink: 0;
   }
   .fashion-v2-cat-card {
     position: relative;
@@ -521,88 +547,64 @@
   .fashion-v2-cat-card:hover .fashion-v2-cat-cta i {
     transform: translateX(3px);
   }
-  .fashion-v2-cat-slider {
-    position: relative;
-  }
-  .fashion-v2-cat-slider .slick-arrow {
-    position: absolute !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    z-index: 6 !important;
-    width: 38px !important;
-    height: 38px !important;
-    border-radius: 50% !important;
-    background: #ffffff !important;
-    color: #1f1f1f !important;
-    border: 1px solid rgba(22, 20, 17, 0.14) !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: 13px !important;
-    line-height: 1 !important;
-    padding: 0 !important;
-    cursor: pointer;
-    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-  }
-  .fashion-v2-cat-slider .slick-arrow:hover {
-    background: #c59b5f !important;
-    border-color: #c59b5f !important;
-    color: #ffffff !important;
-  }
-  .fashion-v2-cat-slider .slick-prev { left: -12px !important; right: auto !important; }
-  .fashion-v2-cat-slider .slick-next { right: -12px !important; left: auto !important; }
-  .fashion-v2-cat-slider .slick-prev::before,
-  .fashion-v2-cat-slider .slick-next::before {
-    display: none !important;
-    content: none !important;
-  }
-  .fashion-v2-cat-slider .slick-dots {
-    display: flex !important;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 22px;
-    padding: 0;
-    list-style: none;
-  }
-  .fashion-v2-cat-slider .slick-dots li button {
-    width: 9px;
-    height: 9px;
-    padding: 0;
+  .fashion-v2-cat-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    border: 0;
-    font-size: 0;
-    background: #d8d2c9;
+    background: #ffffff;
+    color: #1f1f1f;
+    border: 1px solid rgba(22, 20, 17, 0.14);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
   }
-  .fashion-v2-cat-slider .slick-dots li.slick-active button {
+  .fashion-v2-cat-arrow:hover:not(:disabled) {
     background: #c59b5f;
-    width: 22px;
-    border-radius: 99px;
+    border-color: #c59b5f;
+    color: #ffffff;
+  }
+  .fashion-v2-cat-arrow.prev { left: -12px; }
+  .fashion-v2-cat-arrow.next { right: -12px; }
+  .fashion-v2-cat-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+  }
+  @media (max-width: 1199.98px) {
+    .fashion-v2-cat-slide {
+      flex: 0 0 calc((100% - 36px) / 3);
+      min-width: calc((100% - 36px) / 3);
+    }
   }
   @media (max-width: 767.98px) {
-    .fashion-v2-cat-slider .slick-prev,
-    .fashion-v2-cat-slider .slick-next,
-    .fashion-v2-cat-slider .slick-arrow {
-      display: inline-flex !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      pointer-events: auto !important;
-      width: 32px !important;
-      height: 32px !important;
-      font-size: 12px !important;
+    .fashion-v2-cat-track {
+      gap: 12px;
     }
-    .fashion-v2-cat-slider .slick-prev { left: 4px !important; }
-    .fashion-v2-cat-slider .slick-next { right: 4px !important; }
-  }
-  .fashion-v2-cat-slider .slick-arrow.slick-disabled {
-    opacity: 0.35 !important;
-    cursor: default !important;
-    pointer-events: none !important;
+    .fashion-v2-cat-slide {
+      flex: 0 0 calc((100% - 12px) / 2);
+      min-width: calc((100% - 12px) / 2);
+    }
+    .fashion-v2-cat-arrow {
+      width: 32px;
+      height: 32px;
+      font-size: 12px;
+    }
+    .fashion-v2-cat-arrow.prev { left: 4px; }
+    .fashion-v2-cat-arrow.next { right: 4px; }
   }
   @media (max-width: 575.98px) {
     .fashion-v2-categories { padding: 26px 0 44px; }
     .fashion-v2-cat-card { height: 210px; }
-    .fashion-v2-cat-slide { padding: 0 6px; }
     .fashion-v2-cat-name { font-size: 17px; }
   }
 
@@ -867,6 +869,26 @@
     .fashion-v2-flash { padding: 36px 0 46px; }
     .fashion-v2-flash-slide { padding: 0 6px; }
     .fashion-v2-prod-img-box { height: 160px; }
+    .fashion-v2-flash-badge {
+      font-size: 10px !important;
+      padding: 4px 7px !important;
+      gap: 2px !important;
+      bottom: 8px !important;
+      max-width: calc(100% - 8px);
+    }
+    .fashion-v2-flash-badge .text-gold {
+      font-size: 10px !important;
+      margin-right: 2px !important;
+    }
+    .fashion-v2-hover-actions {
+      bottom: 8px !important;
+      gap: 5px !important;
+    }
+    .fashion-v2-hover-actions .btn-action-circle {
+      width: 28px !important;
+      height: 28px !important;
+      font-size: 11px !important;
+    }
     .fashion-v2-flash-slider .slick-prev { left: 2px !important; }
     .fashion-v2-flash-slider .slick-next { right: 2px !important; }
   }
@@ -1321,21 +1343,30 @@
           @php
             $uniqueCategories = collect($item_categories)->unique('slug')->values();
           @endphp
-          <div class="fashion-v2-cat-slider" id="fashion-v2-cat-slider">
-            @foreach ($uniqueCategories as $cat)
-              <div class="fashion-v2-cat-slide">
-                <a href="{{ route('front.user.shop', [getParam(), 'category=' . $cat->slug]) }}" class="fashion-v2-cat-card">
-                  <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
-                    data-src="{{ asset('assets/front/img/user/items/categories/' . $cat->image) }}" alt="{{ $cat->name }}">
-                  <div class="fashion-v2-cat-overlay">
-                    <h3 class="fashion-v2-cat-name">{{ $cat->name }}</h3>
-                    <span class="fashion-v2-cat-cta">
-                      {{ $keywords['Explore Now'] ?? __('Explore Now') }} <i class="fal fa-arrow-right"></i>
-                    </span>
-                  </div>
-                </a>
-              </div>
-            @endforeach
+          <div class="fashion-v2-cat-wrap">
+            <button type="button" class="fashion-v2-cat-arrow prev" id="fashion-v2-cat-prev" aria-label="Previous Category" disabled>
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="fashion-v2-cat-track" id="fashion-v2-cat-slider">
+              @foreach ($uniqueCategories as $cat)
+                <div class="fashion-v2-cat-slide">
+                  <a href="{{ route('front.user.shop', [getParam(), 'category=' . $cat->slug]) }}" class="fashion-v2-cat-card">
+                    <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
+                      data-src="{{ asset('assets/front/img/user/items/categories/' . $cat->image) }}" alt="{{ $cat->name }}">
+                    <div class="fashion-v2-cat-overlay">
+                      <h3 class="fashion-v2-cat-name">{{ $cat->name }}</h3>
+                      <span class="fashion-v2-cat-cta">
+                        {{ $keywords['Explore Now'] ?? __('Explore Now') }} <i class="fal fa-arrow-right"></i>
+                      </span>
+                    </div>
+                  </a>
+                </div>
+              @endforeach
+              <div class="fashion-v2-cat-spacer" id="fashion-v2-cat-spacer" aria-hidden="true"></div>
+            </div>
+            <button type="button" class="fashion-v2-cat-arrow next" id="fashion-v2-cat-next" aria-label="Next Category">
+              <i class="fas fa-chevron-right"></i>
+            </button>
           </div>
         @endif
       </div>
@@ -1648,33 +1679,61 @@
       });
     }
 
-    // Shop by Category Slider (strictly 1 item per scroll, no duplicate wrap-around)
-    var $catSlider = $('#fashion-v2-cat-slider');
-    if ($catSlider.length && !$catSlider.hasClass('slick-initialized')) {
-      var catCount = $catSlider.children().length;
-      $catSlider.slick({
-        slidesToShow: 4,
-        slidesToScroll: 1,
-        arrows: catCount > 4,
-        dots: false,
-        autoplay: false,
-        speed: 450,
-        cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
-        infinite: false,
-        swipe: true,
-        touchMove: true,
-        draggable: true,
-        swipeToSlide: false,
-        touchThreshold: 15,
-        waitForAnimate: false,
-        rtl: isRtl,
-        prevArrow: '<button type="button" class="slick-prev" aria-label="Previous Category"><i class="fas fa-chevron-left"></i></button>',
-        nextArrow: '<button type="button" class="slick-next" aria-label="Next Category"><i class="fas fa-chevron-right"></i></button>',
-        responsive: [
-          { breakpoint: 1200, settings: { slidesToShow: 3, slidesToScroll: 1, arrows: catCount > 3, dots: false, infinite: false, swipeToSlide: false } },
-          { breakpoint: 768, settings: { slidesToShow: 2, slidesToScroll: 1, arrows: catCount > 2, dots: false, infinite: false, swipeToSlide: false } }
-        ]
-      });
+    // Shop by Category Track (page-based smooth scroll + snap so categories never repeat mid-scroll)
+    var catTrack = document.getElementById('fashion-v2-cat-slider');
+    var catPrevBtn = document.getElementById('fashion-v2-cat-prev');
+    var catNextBtn = document.getElementById('fashion-v2-cat-next');
+    var catSpacer = document.getElementById('fashion-v2-cat-spacer');
+    if (catTrack && catPrevBtn && catNextBtn) {
+      var catSlides = catTrack.querySelectorAll('.fashion-v2-cat-slide');
+      var getCatCols = function() {
+        var w = window.innerWidth;
+        return w >= 1200 ? 4 : (w >= 768 ? 3 : 2);
+      };
+      var syncCatLayout = function() {
+        var cols = getCatCols();
+        var total = catSlides.length;
+        for (var i = 0; i < total; i++) {
+          catSlides[i].style.scrollSnapAlign = (i % cols === 0) ? 'start' : 'none';
+        }
+        var remainder = total % cols;
+        if (catSpacer && total > cols && remainder > 0) {
+          var firstW = catSlides[0] ? catSlides[0].getBoundingClientRect().width : 0;
+          var style = window.getComputedStyle(catTrack);
+          var gapVal = parseFloat(style.columnGap || style.gap) || 12;
+          var missing = cols - remainder;
+          var spacerW = Math.max(0, (firstW * missing) + (gapVal * (missing - 1)));
+          catSpacer.style.width = spacerW + 'px';
+          catSpacer.style.minWidth = spacerW + 'px';
+          catSpacer.style.display = 'block';
+        } else if (catSpacer) {
+          catSpacer.style.display = 'none';
+        }
+        var showArrows = total > cols;
+        catPrevBtn.style.display = showArrows ? 'inline-flex' : 'none';
+        catNextBtn.style.display = showArrows ? 'inline-flex' : 'none';
+        updateCatArrowState();
+      };
+      var updateCatArrowState = function() {
+        var maxScroll = catTrack.scrollWidth - catTrack.clientWidth;
+        var pos = Math.abs(catTrack.scrollLeft);
+        catPrevBtn.disabled = pos <= 6;
+        catNextBtn.disabled = pos >= (maxScroll - 6);
+      };
+      var scrollCatPage = function(direction) {
+        var cols = getCatCols();
+        var firstW = catSlides[0] ? catSlides[0].getBoundingClientRect().width : 0;
+        var style = window.getComputedStyle(catTrack);
+        var gapVal = parseFloat(style.columnGap || style.gap) || 12;
+        var step = (firstW + gapVal) * cols;
+        if (step <= 0) step = catTrack.clientWidth;
+        catTrack.scrollBy({ left: (isRtl ? -direction : direction) * step, behavior: 'smooth' });
+      };
+      catPrevBtn.addEventListener('click', function() { scrollCatPage(-1); });
+      catNextBtn.addEventListener('click', function() { scrollCatPage(1); });
+      catTrack.addEventListener('scroll', updateCatArrowState, { passive: true });
+      window.addEventListener('resize', syncCatLayout);
+      syncCatLayout();
     }
 
     // Task 3: Flash Sale Product Slider (4 columns desktop matching Reference Image 6)
