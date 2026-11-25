@@ -127,12 +127,6 @@
                 title="{{ $keywords['Quick View'] ?? __('Quick View') }}">
                 <i class="fal fa-eye"></i>
               </a>
-              <a href="javascript:void(0)"
-                onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $flash_item->item_id, getParam()]) }}')"
-                class="btn btn-icon"
-                title="{{ $keywords['Add to Compare'] ?? __('Add to Compare') }}">
-                <i class="fal fa-random"></i>
-              </a>
             </div>
           </div>
         @endforeach

@@ -1858,12 +1858,30 @@ footer {
   }
   .copy-right-area, .footer-bottom {
     padding-top: 15px !important;
-    /* padding-bottom: 85px !important; */
+    padding-bottom: 85px !important;
     margin-bottom: 0 !important;
     text-align: center !important;
     display: block !important;
     position: relative !important;
     z-index: 10 !important;
+  }
+  html body .floating-wpp,
+  html body #WAButton.floating-wpp {
+    bottom: 82px !important;
+    left: 12px !important;
+  }
+  html body .floating-wpp:hover,
+  html body #WAButton.floating-wpp:hover {
+    bottom: 84px !important;
+  }
+  html body .floating-wpp .floating-wpp-button {
+    width: 42px !important;
+    height: 42px !important;
+  }
+  html body .go-top {
+    bottom: 82px !important;
+    right: 12px !important;
+    border-radius: 6px !important;
   }
   .copy-right-content span, .copy-right-area p, .copy-right-area span, .footer-bottom span, .footer-bottom p {
     display: inline-block !important;
@@ -3929,28 +3947,30 @@ input.custom-variant-radio {
 
 /* =========================================================
    GLOBAL COMPARE ICON HIDE (All Themes, Headers, Shop, Product Page)
-   Placed last with max specificity to override theme CSS & mobile rules
+   Placed last with ID-boosted specificity to override all theme CSS & mobile rules
    ========================================================= */
-html body .menu-item:has(> a[href*="/compare"]),
-html body .menu-action-item:has(> a[href*="/compare"]),
-html body .grocery2-action-item:has(> a[href*="/compare"]),
-html body li:has(> a[href*="/compare"]),
-html body a[href*="/compare"],
-html body a[onclick*="addToCompare"],
-html body button[onclick*="addToCompare"],
-html body .product-default .btn-icon-group a[onclick*="addToCompare"],
-html body .product-default .btn-icon-group button[onclick*="addToCompare"],
-html body .product-default:not(.product-list-card) .btn-icon-group .hover-show[onclick*="addToCompare"],
-html body .product-grid-card .btn-icon-group a[onclick*="addToCompare"],
-html body .btn-icon-group a.btn-icon[onclick*="addToCompare"],
-html body .btn-icon-group a[title="Compare"],
-html body .btn-icon-group button[title="Compare"],
-html body .action-extra-btns a[onclick*="addToCompare"],
-html body a:has(i.fa-random),
-html body button:has(i.fa-random),
-html body a:has(> i.fa-random),
-html body button:has(> i.fa-random),
-html body i.fa-random {
+html body:not(#_#_#_#_#_) .menu-item:has(> a[href*="/compare"]),
+html body:not(#_#_#_#_#_) .menu-action-item:has(> a[href*="/compare"]),
+html body:not(#_#_#_#_#_) .grocery2-action-item:has(> a[href*="/compare"]),
+html body:not(#_#_#_#_#_) li:has(> a[href*="/compare"]),
+html body:not(#_#_#_#_#_) a[href*="/compare"],
+html body:not(#_#_#_#_#_) a.add_to_compare,
+html body:not(#_#_#_#_#_) button.add_to_compare,
+html body:not(#_#_#_#_#_) a[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) button[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) .product-default .btn-icon-group a[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) .product-default .btn-icon-group button[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) .product-default:not(.product-list-card) .btn-icon-group .hover-show[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) .product-grid-card .btn-icon-group a[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) .btn-icon-group a.btn-icon[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) .btn-icon-group a[title*="Compare"],
+html body:not(#_#_#_#_#_) .btn-icon-group button[title*="Compare"],
+html body:not(#_#_#_#_#_) .action-extra-btns a[onclick*="addToCompare"],
+html body:not(#_#_#_#_#_) a:has(i.fa-random),
+html body:not(#_#_#_#_#_) button:has(i.fa-random),
+html body:not(#_#_#_#_#_) a:has(> i.fa-random),
+html body:not(#_#_#_#_#_) button:has(> i.fa-random),
+html body:not(#_#_#_#_#_) i.fa-random {
   display: none !important;
   visibility: hidden !important;
   width: 0 !important;
@@ -3962,6 +3982,69 @@ html body i.fa-random {
   overflow: hidden !important;
   border: 0 !important;
   pointer-events: none !important;
+}
+
+/* =========================================================
+   GLOBAL SHOP & PRODUCT GRID ROW SPACING FIX (All Themes - Mobile & Laptop)
+   Prevents card bottom overlap when cards have height: 100% + mb-30
+   ========================================================= */
+html body #show-products,
+html body .row:has(> [class*="col-"] > .product-default),
+html body .row:has(> [class*="col-"] > .product-grid-card),
+html body .row:has(> [class*="col-"] > .product-default-tab-card) {
+  row-gap: 24px !important;
+}
+
+html body #show-products > [class*="col-"] > .product-default,
+html body #show-products > [class*="col-"] > .product-grid-card,
+html body .row > [class*="col-"] > .product-default.mb-30,
+html body .row > [class*="col-"] > .product-grid-card.mb-30,
+html body .row > [class*="col-"] > .product-default-tab-card.mb-30 {
+  margin-bottom: 0 !important;
+  height: 100% !important;
+}
+
+html body #show-products > [class*="col-"] > .product-list-card {
+  height: auto !important;
+  margin-bottom: 0 !important;
+}
+
+@media only screen and (max-width: 767.98px) {
+  html body #show-products,
+  html body .row:has(> [class*="col-"] > .product-default),
+  html body .row:has(> [class*="col-"] > .product-grid-card),
+  html body .row:has(> [class*="col-"] > .product-default-tab-card) {
+    row-gap: 16px !important;
+  }
+
+  /* Ensure shop grid has clean bottom gap on mobile */
+  html body .products {
+    padding-bottom: 90px !important;
+  }
+}
+
+/* Keep bottom clearance for themes showing mobile toolbar up to 1199.98px (d-xl-none) */
+@media only screen and (min-width: 992px) and (max-width: 1199.98px) {
+  html body.theme-pet .copy-right-area,
+  html body.theme-pet .footer-bottom,
+  html body.theme-skinflow .copy-right-area,
+  html body.theme-skinflow .footer-bottom,
+  html body.theme-jewellery .copy-right-area,
+  html body.theme-jewellery .footer-bottom,
+  html body.theme-clothing .copy-right-area,
+  html body.theme-clothing .footer-bottom {
+    padding-bottom: 85px !important;
+  }
+  html body.theme-pet .floating-wpp,
+  html body.theme-skinflow .floating-wpp,
+  html body.theme-jewellery .floating-wpp,
+  html body.theme-clothing .floating-wpp,
+  html body.theme-pet .go-top,
+  html body.theme-skinflow .go-top,
+  html body.theme-jewellery .go-top,
+  html body.theme-clothing .go-top {
+    bottom: 82px !important;
+  }
 }
 
 /* =========================================================
@@ -4038,6 +4121,13 @@ html body.theme-fashion .product-grid-card .btn-icon-group {
 html body.theme-fashion .product-default-3 .product-img .btn-icon-group {
   background: transparent !important;
   border-top: none !important;
+}
+
+/* Remove yellow decorative line under Fashclo product image on mobile view only */
+@media only screen and (max-width: 767.98px) {
+  html body.theme-fashion .product-default-3 .product-img .line {
+    display: none !important;
+  }
 }
 
 </style>

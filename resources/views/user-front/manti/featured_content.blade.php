@@ -155,13 +155,6 @@
                                 </a>
                               @endif
 
-                              <a href="javascript:void(0)"
-                                onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                                class="btn btn-icon rounded-pill ms-0" data-bs-toggle="tooltip" data-bs-placement="top"
-                                title="" tabindex="0"
-                                data-bs-original-title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                  class="fal fa-random"></i>
-                              </a>
 
                               <button type="button" class="btn btn-icon rounded-pill quick-view-link"
                                 data-slug="{{ $itemContent->slug }}"

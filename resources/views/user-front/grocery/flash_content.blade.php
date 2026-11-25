@@ -74,9 +74,6 @@
                         title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
                           class="fal fa-heart"></i></a>
 
-                      <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                        class="btn btn-icon hover-show radius-sm" data-bs-toggle="tooltip" data-bs-placement="top"
-                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i></a>
                     </div>
                   </figure>
 

@@ -194,10 +194,6 @@
                                       class="fal fa-eye"></i>
                                   </a>
 
-                                  <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                    onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_rated[$k]->id, getParam()]) }}')"
-                                    data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                      class="fal fa-random"></i></a>
                                   @php
                                     $customer_id = Auth::guard('customer')->check()
                                         ? Auth::guard('customer')->user()->id
@@ -295,10 +291,6 @@
                                         class="fal fa-eye"></i>
                                     </a>
 
-                                    <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                      onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_rated[$k + 1]->id, getParam()]) }}')"
-                                      data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                        class="fal fa-random"></i></a>
                                     @php
                                       $customer_id = Auth::guard('customer')->check()
                                           ? Auth::guard('customer')->user()->id
@@ -399,10 +391,6 @@
                                         class="fal fa-eye"></i>
                                     </a>
 
-                                    <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                      onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_rated[$k + 2]->id, getParam()]) }}')"
-                                      data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                        class="fal fa-random"></i></a>
                                     @php
                                       $customer_id = Auth::guard('customer')->check()
                                           ? Auth::guard('customer')->user()->id
@@ -565,11 +553,6 @@
                                           class="fal fa-eye"></i>
                                       </a>
 
-                                      <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                        onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_selling[$k]->item->id, getParam()]) }}')"
-                                        data-bs-placement="top"
-                                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                          class="fal fa-random"></i></a>
                                       @php
                                         $customer_id = Auth::guard('customer')->check()
                                             ? Auth::guard('customer')->user()->id
@@ -669,11 +652,6 @@
                                           class="fal fa-eye"></i>
                                       </a>
 
-                                      <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                        onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_selling[$k + 1]->item->id, getParam()]) }}')"
-                                        data-bs-placement="top"
-                                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                          class="fal fa-random"></i></a>
                                       @php
                                         $customer_id = Auth::guard('customer')->check()
                                             ? Auth::guard('customer')->user()->id
@@ -772,11 +750,6 @@
                                           class="fal fa-eye"></i>
                                       </a>
 
-                                      <a class="btn btn-icon radius-0" data-bs-toggle="tooltip"
-                                        onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $top_selling[$k + 2]->item->id, getParam()]) }}')"
-                                        data-bs-placement="top"
-                                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                          class="fal fa-random"></i></a>
                                       @php
                                         $customer_id = Auth::guard('customer')->check()
                                             ? Auth::guard('customer')->user()->id

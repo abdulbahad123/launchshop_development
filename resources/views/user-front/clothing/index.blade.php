@@ -280,7 +280,6 @@
                 @endif
                 <a href="javascript:void(0)" data-url="{{ route('front.user.add.wishlist', ['id' => $product->id, getParam()]) }}" class="btn-icon btn-wishlist" title="Wishlist"><i class="fal fa-heart"></i></a>
                 <a href="javascript:void(0)" class="btn-icon quick-view-link" data-url="{{ route('front.user.productDetails.quickview', ['slug' => $pContent->slug, getParam()]) }}" data-slug="{{ $pContent->slug }}" title="Quick View"><i class="fal fa-eye"></i></a>
-                <a href="javascript:void(0)" onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->id, getParam()]) }}')" class="btn-icon" title="Compare"><i class="fal fa-random"></i></a>
               </div>
             </div>
           @endforeach
@@ -391,7 +390,6 @@
                 @endif
                 <a href="javascript:void(0)" class="btn-icon quick-view-link" data-url="{{ route('front.user.productDetails.quickview', ['slug' => $bCont->slug, getParam()]) }}" data-slug="{{ $bCont->slug }}" title="Quick View"><i class="fal fa-eye"></i></a>
                 <a href="javascript:void(0)" data-url="{{ route('front.user.add.wishlist', ['id' => $bProd->id, getParam()]) }}" class="btn-icon btn-wishlist" title="Wishlist"><i class="fal fa-heart"></i></a>
-                <a href="javascript:void(0)" onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $bProd->id, getParam()]) }}')" class="btn-icon" title="Compare"><i class="fal fa-random"></i></a>
               </div>
             </div>
           @endforeach

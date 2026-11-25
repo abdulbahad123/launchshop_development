@@ -88,12 +88,6 @@
                   title="{{ $keywords['Quick View'] ?? __('Quick View') }}">
                   <i class="fal fa-eye"></i>
                 </a>
-                <a href="{{ route('front.user.compare', getParam()) }}"
-                  class="btn btn-icon add_to_compare"
-                  data-id="{{ $item->id }}"
-                  title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                  <i class="fal fa-random"></i>
-                </a>
               </div>
             </div>
           </div>

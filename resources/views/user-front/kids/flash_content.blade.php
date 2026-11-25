@@ -139,10 +139,6 @@
                               class="fal fa-shopping-cart "></i></a>
                         @endif
 
-                        <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                          class="btn btn-icon rounded-pill color-primary ms-0" data-bs-toggle="tooltip"
-                          data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                            class="fal fa-random"></i></a>
 
                         <a class="btn btn-icon rounded-pill color-primary quick-view-link" data-bs-toggle="tooltip"
                           data-bs-placement="top" data-item_id="{{ $item->item_id }}"

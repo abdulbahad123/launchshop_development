@@ -176,11 +176,6 @@
                                   title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i
                                     class="fal fa-eye"></i></a>
 
-                                <a class="btn btn-icon rounded-pill ms-0" data-bs-toggle="tooltip"
-                                  data-bs-placement="top"
-                                  onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $latest_items[$k]->id, getParam()]) }}')"
-                                  title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                    class="fal fa-random"></i></a>
 
                                 @php
                                   $customer_id = Auth::guard('customer')->check()
@@ -275,11 +270,6 @@
                                     title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i
                                       class="fal fa-eye"></i></a>
 
-                                  <a class="btn btn-icon rounded-pill ms-0" data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $latest_items[$k + 1]->id, getParam()]) }}')"
-                                    title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                      class="fal fa-random"></i></a>
 
                                   @php
                                     $customer_id = Auth::guard('customer')->check()

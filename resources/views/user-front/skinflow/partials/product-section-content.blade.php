@@ -201,11 +201,6 @@
 
                           <!-- btn-icon-group -->
                           <div class="btn-icon-group btn-inline">
-                            <a href="javascript:void(0)" class="btn btn-icon" data-bs-toggle="tooltip"
-                              onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details1->id, getParam()]) }}')"
-                              data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                              <i class="fal fa-random"></i>
-                            </a>
                             <button type="button" class="btn btn-icon quick-view-link" data-bs-toggle="tooltip"
                               data-bs-placement="top" data-slug="{{ $product_details1->itemContents[0]->slug }}"
                               data-url="{{ route('front.user.productDetails.quickview', ['slug' => $product_details1->itemContents[0]->slug, getParam()]) }}"
@@ -306,11 +301,6 @@
 
                           <!-- btn-icon-group -->
                           <div class="btn-icon-group btn-inline">
-                            <a href="javascript:void(0)" class="btn btn-icon" data-bs-toggle="tooltip"
-                              onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details2->id, getParam()]) }}')"
-                              data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                              <i class="fal fa-random"></i>
-                            </a>
                             <button type="button" class="btn btn-icon quick-view-link" data-bs-toggle="tooltip"
                               data-bs-placement="top" data-slug="{{ $product_details2->itemContents[0]->slug }}"
                               data-url="{{ route('front.user.productDetails.quickview', ['slug' => $product_details2->itemContents[0]->slug, getParam()]) }}"

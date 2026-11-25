@@ -223,12 +223,6 @@
                       title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}"><i class="fal fa-shopping-bag"></i>
                     </a>
                   @endif
-                  <a href="javascript:void(0)"
-                    onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $firstItem->item_id, getParam()]) }}')"
-                    class="btn btn-icon rounded-pill color-primary ms-0" data-bs-toggle="tooltip"
-                    data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                      class="fal fa-random"></i>
-                  </a>
                   <button type="button" class="btn btn-icon rounded-pill color-primary quick-view-link"
                     data-bs-toggle="tooltip" data-bs-placement="top" data-item_id="{{ $firstItem->item_id }}"
                     data-url="{{ route('front.user.productDetails.quickview', ['slug' => $firstItem->slug, getParam()]) }}"
@@ -330,12 +324,6 @@
                           </a>
                         @endif
 
-                        <a href="javascript:void(0)"
-                          onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                          class="btn btn-icon rounded-pill color-primary ms-0" data-bs-toggle="tooltip"
-                          data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                            class="fal fa-random"></i>
-                        </a>
 
                         <button type="button" class="btn btn-icon rounded-pill color-primary quick-view-link"
                           data-bs-toggle="tooltip" data-bs-placement="top" data-item_id="{{ $item->item_id }}"

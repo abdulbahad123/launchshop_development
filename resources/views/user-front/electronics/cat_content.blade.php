@@ -166,9 +166,6 @@
                         </a>
                         <div class="hover-show">
 
-                          <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                            class="btn btn-icon rounded-pill ms-0" data-bs-toggle="tooltip" data-bs-placement="top"
-                            title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i></a>
 
                           <a href="javascript:void(0)" class="btn btn-icon rounded-pill quick-view-link"
                             data-bs-toggle="tooltip" data-bs-placement="top" data-item_id="{{ $product_details->id }}"

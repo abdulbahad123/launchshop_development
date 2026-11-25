@@ -74,11 +74,6 @@
           </a>
 
           <!-- Compare -->
-          <a href="javascript:void(0)" class="g2-action-btn"
-             onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->id, getParam()]) }}')"
-             title="Compare">
-            <i class="fal fa-random"></i>
-          </a>
 
           <!-- Quick view -->
           <a href="javascript:void(0)" class="g2-action-btn quick-view-link"

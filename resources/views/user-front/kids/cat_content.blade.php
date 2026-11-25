@@ -191,11 +191,6 @@
                         <div class="product-details">
                           <div class="btn-icon-group btn-inline">
 
-                            <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                              class="btn btn-icon rounded-pill mb-10 ms-0" data-bs-toggle="tooltip"
-                              data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                class="fal fa-random"></i>
-                            </a>
 
                             <a class="btn btn-icon mb-10 rounded-pill quick-view-link" data-bs-toggle="tooltip"
                               data-bs-placement="top" data-item_id="{{ $product_details->id }}"

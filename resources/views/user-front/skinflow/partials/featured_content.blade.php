@@ -143,12 +143,6 @@
 
                         <!-- btn-icon-group (action buttons on bottom-left of image) -->
                         <div class="btn-icon-group skinflow-card-actions">
-                          <a class="btn btn-icon" href="javascript:void(0)"
-                            onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                            data-bs-toggle="tooltip" data-bs-placement="top"
-                            title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                            <i class="fal fa-random"></i>
-                          </a>
 
                           <button type="button" class="btn btn-icon quick-view-link"
                             data-slug="{{ $product_details->itemContents[0]->slug }}"

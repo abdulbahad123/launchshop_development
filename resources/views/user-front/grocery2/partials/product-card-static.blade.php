@@ -15,7 +15,6 @@
       <!-- Hover Quick Action Overlay Icons -->
       <div class="g2-card-actions">
         <a href="javascript:void(0)" class="g2-action-btn" title="Wishlist"><i class="fal fa-heart"></i></a>
-        <a href="javascript:void(0)" class="g2-action-btn" title="Compare"><i class="fal fa-random"></i></a>
         <a href="javascript:void(0)" class="g2-action-btn" title="Quick View"><i class="fal fa-eye"></i></a>
       </div>
 

@@ -143,12 +143,6 @@
                           <!-- btn-icon-group -->
                           <div class="btn-icon-group justify-content-center btn-inline text-center mb-3">
 
-                            <a class="btn btn-icon" href="javascript:void(0)"
-                              onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                              data-bs-toggle="tooltip" data-bs-placement="top" title="" tabindex="0"
-                              data-bs-original-title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                class="fal fa-random"></i>
-                            </a>
 
                             <button type="button" class="btn btn-icon quick-view-link"
                               data-slug="{{ $itemContent->slug }}"

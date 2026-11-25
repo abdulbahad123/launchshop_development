@@ -139,12 +139,6 @@
                     <i class="fal fa-eye"></i>
                   </button>
 
-                  <a href="javascript:void(0)"
-                    onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                    class="btn btn-action-circle" data-bs-toggle="tooltip"
-                    title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                    <i class="fal fa-random"></i>
-                  </a>
 
                   @if (!empty($item->type) && $item->type == 'digital')
                     <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"

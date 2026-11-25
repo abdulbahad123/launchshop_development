@@ -205,11 +205,6 @@
                                                 class="fal fa-heart"></i></a>
 
 
-                                            <a class="btn btn-icon rounded-pill ms-0" data-bs-toggle="tooltip"
-                                              data-bs-placement="top"
-                                              onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                                              title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-                                                class="fal fa-random"></i></a>
 
                                           </div>
                                         </div>

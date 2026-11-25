@@ -176,9 +176,6 @@
                                 data-url="{{ route('front.user.productDetails.quickview', ['slug' => $itemContent->slug, getParam()]) }}"
                                 title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i class="fal fa-eye"></i></a>
 
-                              <a class="btn btn-icon rounded-pill" data-bs-toggle="tooltip"
-                                onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->id, getParam()]) }}')"
-                                data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i></a>
 
                               <a href="#"
                                 class="btn btn-icon rounded-pill {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
