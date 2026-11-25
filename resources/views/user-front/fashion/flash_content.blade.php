@@ -59,25 +59,30 @@
              @php
                $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
                $checkWishList = $customer_id ? checkWishList($item->item_id, $customer_id) : false;
-               $current_price =
-                   $item->flash == 1
-                       ? $item->current_price - $item->current_price * ($item->flash_amount / 100)
-                       : $item->current_price;
+               $isFlash = !empty($item->flash) && $item->flash == 1;
+               $current_price = ($isFlash && !empty($item->flash_amount))
+                   ? ($item->current_price - $item->current_price * ($item->flash_amount / 100))
+                   : ($item->current_price ?? 0);
+               $old_price = $isFlash ? ($item->current_price ?? 0) : ($item->previous_price ?? 0);
+               $discountPercent = 0;
+               if ($isFlash && !empty($item->flash_amount) && $item->flash_amount > 0) {
+                   $discountPercent = round($item->flash_amount);
+               } elseif (!empty($old_price) && $old_price > $current_price) {
+                   $discountPercent = round((($old_price - $current_price) / $old_price) * 100);
+               }
+               $calcEndDate = !empty($item->end_date) ? $item->end_date : date('Y-m-d', strtotime('+30 days'));
+               $calcEndTime = !empty($item->end_time) ? $item->end_time : '23:59';
              @endphp
              <div class="fashion-v2-flash-slide">
                <div class="fashion-v2-prod-card">
                  <div class="fashion-v2-prod-img-box">
-                   @if ($item->flash == 1)
-                     <span class="fashion-v2-discount-badge">-{{ $item->flash_amount }}%</span>
-                   @endif
-
                    <a class="fashion-v2-wish-btn {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
                      data-item_id="{{ $item->item_id }}"
                      data-href="{{ route('front.user.add.wishlist', ['id' => $item->item_id, getParam()]) }}"
                      data-removeurl="{{ route('front.user.remove.wishlist', ['id' => $item->item_id, getParam()]) }}"
                      data-bs-toggle="tooltip" data-bs-placement="top"
                      title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}" href="javascript:void(0)">
-                     <i class="fal fa-heart"></i>
+                     <i class="{{ $checkWishList ? 'fas fa-heart text-danger' : 'fal fa-heart' }}"></i>
                    </a>
 
                    <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}" class="prod-link">
@@ -86,40 +91,56 @@
                        alt="{{ $item->title }}">
                    </a>
 
-                   <div class="fashion-v2-quick-actions">
-                     <a class="quick-view-link" data-bs-toggle="tooltip" data-bs-placement="top"
-                       data-slug="{{ $item->slug }}"
+                   @if ($isFlash)
+                     <div class="product-countdown fashion-v2-flash-badge" data-start_date="{{ $item->start_date ?? date('Y-m-d') }}"
+                       data-end_time="{{ $calcEndTime }}" data-end_date="{{ $calcEndDate }}"
+                       data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
+                       data-item_id="{{ $item->item_id }}">
+                       <i class="fal fa-clock me-1 text-gold"></i>
+                       <span class="days"><span class="count-value_{{ $item->item_id }}">00</span>d</span>
+                       <span class="colon-sep">:</span>
+                       <span class="hours"><span class="count-value_{{ $item->item_id }}">00</span>h</span>
+                       <span class="colon-sep">:</span>
+                       <span class="minutes"><span class="count-value_{{ $item->item_id }}">00</span>m</span>
+                       <span class="colon-sep">:</span>
+                       <span class="seconds"><span class="count-value_{{ $item->item_id }}">00</span>s</span>
+                     </div>
+                   @endif
+
+                   <div class="fashion-v2-hover-actions">
+                     <a class="btn-action-circle quick-view-link" data-bs-toggle="tooltip" data-bs-placement="top"
+                       data-item_id="{{ $item->item_id }}" data-slug="{{ $item->slug }}"
                        data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->slug, getParam()]) }}"
                        title="{{ $keywords['Quick View'] ?? __('Quick View') }}" href="javascript:void(0)">
                        <i class="fal fa-eye"></i>
                      </a>
-                     <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
+                     <a class="btn-action-circle"
+                       onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
                        data-bs-toggle="tooltip" data-bs-placement="top"
                        title="{{ $keywords['Compare'] ?? __('Compare') }}" href="javascript:void(0)">
                        <i class="fal fa-random"></i>
                      </a>
-                   </div>
-                 </div>
-
-                 <div class="product-countdown fashion-v2-countdown" data-start_date="{{ $item->start_date }}"
-                   data-end_time="{{ $item->end_time }}" data-end_date="{{ $item->end_date }}"
-                   data-is_demo="{{ (!empty($user->preview_template) && $user->preview_template == 1) || (@$user->email == 'sathikaqiq121@gmail.com') ? 1 : 0 }}"
-                   data-item_id="{{ $item->item_id }}">
-                   <div class="count days">
-                     <span class="count-value_{{ $item->item_id }}"></span>
-                     <span class="count-period">{{ $keywords['Days'] ?? __('Days') }}</span>
-                   </div>
-                   <div class="count hours">
-                     <span class="count-value_{{ $item->item_id }}"></span>
-                     <span class="count-period">{{ $keywords['Hours'] ?? __('Hours') }}</span>
-                   </div>
-                   <div class="count minutes">
-                     <span class="count-value_{{ $item->item_id }}"></span>
-                     <span class="count-period">{{ $keywords['Mins'] ?? __('Mins') }}</span>
-                   </div>
-                   <div class="count seconds">
-                     <span class="count-value_{{ $item->item_id }}"></span>
-                     <span class="count-period">{{ $keywords['Sec'] ?? __('Sec') }}</span>
+                     @if ($shop_settings->catalog_mode != 1)
+                       @if (!empty($item->type) && $item->type == 'digital')
+                         <a class="btn-action-circle"
+                           href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
+                           data-bs-toggle="tooltip" data-bs-placement="top"
+                           title="{{ $keywords['View'] ?? __('View') }}">
+                           <i class="fal fa-shopping-bag"></i>
+                         </a>
+                       @else
+                         <a class="btn-action-circle cart-link"
+                           data-title="{{ $item->title }}" data-current_price="{{ $current_price }}"
+                           data-item_id="{{ $item->item_id }}" data-language_id="{{ $uLang }}"
+                           data-totalVari="{{ check_variation($item->item_id) }}"
+                           data-variations="{{ check_variation($item->item_id) > 0 ? 'yes' : null }}"
+                           data-href="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
+                           data-bs-toggle="tooltip" data-bs-placement="top"
+                           title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" href="javascript:void(0)">
+                           <i class="fal fa-shopping-bag"></i>
+                         </a>
+                       @endif
+                     @endif
                    </div>
                  </div>
 
@@ -128,22 +149,16 @@
                  </h3>
 
                  <div class="fashion-v2-prod-price">
-                   @if ($item->flash == 1)
-                     <span class="new-price">
-                       {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($current_price)) }}
-                     </span>
+                   <span class="new-price">
+                     {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($current_price)) }}
+                   </span>
+                   @if (!empty($old_price) && $old_price > $current_price)
                      <span class="old-price">
-                       {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price)) }}
+                       {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($old_price)) }}
                      </span>
-                   @else
-                     <span class="new-price">
-                       {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->current_price)) }}
-                     </span>
-                     @if ($item->previous_price > 0)
-                       <span class="old-price">
-                         {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($item->previous_price)) }}
-                       </span>
-                     @endif
+                   @endif
+                   @if ($discountPercent > 0)
+                     <span class="fashion-v2-inline-discount">{{ $discountPercent }}% {{ $keywords['OFF'] ?? __('OFF') }}</span>
                    @endif
                  </div>
 
@@ -154,19 +169,6 @@
                      </div>
                      <span class="ratings-total">({{ reviewCount($item->item_id) }})</span>
                    </div>
-                 @endif
-
-                 @if ($shop_settings->catalog_mode != 1)
-                   <a class="fashion-v2-cart-btn cart-link"
-                     data-title="{{ $item->title }}" data-current_price="{{ $current_price }}"
-                     data-item_id="{{ $item->item_id }}" data-language_id="{{ $uLang }}"
-                     data-totalVari="{{ check_variation($item->item_id) }}"
-                     data-variations="{{ check_variation($item->item_id) > 0 ? 'yes' : null }}"
-                     data-href="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
-                     href="javascript:void(0)">
-                     <i class="far fa-shopping-cart"></i>
-                     <span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
-                   </a>
                  @endif
                </div>
              </div>

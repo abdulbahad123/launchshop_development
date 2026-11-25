@@ -88,7 +88,19 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    gap: 12px;
+    gap: 6px;
+    line-height: 1.5;
+  }
+  .fashion-v2-copy-inner p,
+  .fashion-v2-copy-inner div,
+  .fashion-v2-copy-inner span {
+    display: inline !important;
+    margin: 0 !important;
+  }
+  @media (min-width: 768px) {
+    .fashion-v2-copy-inner {
+      white-space: nowrap;
+    }
   }
   body.theme-fashion .go-top {
     background: #c59b5f !important;

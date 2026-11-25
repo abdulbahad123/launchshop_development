@@ -236,10 +236,97 @@
     .fashion-v2-hero-slider .slick-prev { left: 12px !important; }
     .fashion-v2-hero-slider .slick-next { right: 12px !important; }
   }
-  @media (max-width: 575.98px) {
-    .fashion-v2-hero-slide { min-height: 290px; }
-    .fashion-v2-hero-inner { padding: 36px 0 54px; }
-    .fashion-v2-hero-slider .slick-arrow { width: 34px !important; height: 34px !important; }
+  @media (max-width: 767.98px) {
+    .fashion-v2-hero {
+      background: #ffffff !important;
+      padding: 12px 14px 8px !important;
+    }
+    .fashion-v2-hero-slide {
+      display: block !important;
+      min-height: 0 !important;
+      background: #ffffff !important;
+      overflow: visible !important;
+    }
+    .fashion-v2-hero-bg {
+      display: none !important;
+    }
+    .fashion-v2-hero-inner {
+      padding: 18px 18px 20px !important;
+      background: #ffffff;
+      border: 1px solid #efe9df;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+    .fashion-v2-hero-inner > .container {
+      padding: 0 !important;
+    }
+    .fashion-v2-hero-copy {
+      max-width: 100%;
+    }
+    .fashion-v2-hero-kicker {
+      color: #b58d52 !important;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .fashion-v2-hero-kicker::after {
+      display: none !important;
+    }
+    .fashion-v2-hero-title {
+      color: #161411 !important;
+      font-size: 24px !important;
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 8px;
+    }
+    .fashion-v2-hero-text {
+      color: #5f5951 !important;
+      font-size: 13.5px;
+      line-height: 1.48;
+      margin-bottom: 14px;
+    }
+    .fashion-v2-hero-btn {
+      padding: 10px 22px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(223, 178, 97, 0.28);
+    }
+    .fashion-v2-hero-mobile-img {
+      margin-top: 14px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+    .fashion-v2-hero-mobile-img img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      border-radius: 16px;
+    }
+    .fashion-v2-hero-slider .slick-arrow {
+      display: none !important;
+    }
+    .fashion-v2-hero-slider .slick-dots {
+      position: static !important;
+      transform: none !important;
+      margin-top: 14px !important;
+      margin-bottom: 4px !important;
+      gap: 8px;
+    }
+    .fashion-v2-hero-slider .slick-dots li button {
+      width: 8px !important;
+      height: 8px !important;
+      background: rgba(181, 141, 82, 0.35) !important;
+    }
+    .fashion-v2-hero-slider .slick-dots li.slick-active button {
+      width: 26px !important;
+      height: 8px !important;
+      border-radius: 99px !important;
+      background: #b58d52 !important;
+      transform: none;
+    }
   }
 
   /* Section 2: 6-Tile Banner Strip (Reference Image 3 replacing Image 2) */
@@ -507,6 +594,11 @@
     .fashion-v2-cat-slider .slick-prev { left: 4px !important; }
     .fashion-v2-cat-slider .slick-next { right: 4px !important; }
   }
+  .fashion-v2-cat-slider .slick-arrow.slick-disabled {
+    opacity: 0.35 !important;
+    cursor: default !important;
+    pointer-events: none !important;
+  }
   @media (max-width: 575.98px) {
     .fashion-v2-categories { padding: 26px 0 44px; }
     .fashion-v2-cat-card { height: 210px; }
@@ -570,7 +662,7 @@
     height: 100%;
     align-items: center;
     justify-content: center;
-    padding: 10px;
+    padding: 12px;
   }
   .fashion-v2-prod-img-box img {
     max-width: 100%;
@@ -581,28 +673,15 @@
   .fashion-v2-prod-card:hover .fashion-v2-prod-img-box img {
     transform: scale(1.05);
   }
-  .fashion-v2-discount-badge {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    z-index: 2;
-    background: #b58d52;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 99px;
-    line-height: 1.1;
-  }
   .fashion-v2-wish-btn {
     position: absolute;
     top: 10px;
     right: 10px;
-    z-index: 2;
+    z-index: 4;
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     border: 1px solid #e7e1d8;
     color: #3a352f;
     display: inline-flex;
@@ -610,6 +689,7 @@
     justify-content: center;
     font-size: 14px;
     text-decoration: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     transition: all 0.2s ease;
   }
   .fashion-v2-wish-btn:hover,
@@ -618,68 +698,79 @@
     border-color: #b58d52;
     color: #ffffff;
   }
-  .fashion-v2-quick-actions {
+  /* Flash Sale Countdown Pill inside Image Box (Hides on Hover to reveal Quick Actions + Add to Cart) */
+  .fashion-v2-flash-badge {
     position: absolute;
-    right: 10px;
-    bottom: 10px;
-    z-index: 2;
-    display: flex;
-    gap: 6px;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(17, 24, 39, 0.9);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease;
+  }
+  .fashion-v2-flash-badge .colon-sep {
+    opacity: 0.6;
+    margin: 0 1px;
+  }
+  .fashion-v2-flash-badge .text-gold {
+    color: #dfb261 !important;
+    font-size: 12.5px;
+  }
+  .fashion-v2-prod-card:hover .fashion-v2-flash-badge,
+  .fashion-v2-prod-img-box:hover .fashion-v2-flash-badge {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    transform: translateX(-50%) translateY(6px);
+  }
+  .fashion-v2-hover-actions {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
     opacity: 0;
-    transform: translateY(4px);
-    transition: all 0.2s ease;
+    z-index: 6;
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+    transition: all 0.28s ease;
   }
-  .fashion-v2-prod-card:hover .fashion-v2-quick-actions {
+  .fashion-v2-prod-card:hover .fashion-v2-hover-actions,
+  .fashion-v2-prod-img-box:hover .fashion-v2-hover-actions {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
   }
-  .fashion-v2-quick-actions a {
-    width: 32px;
-    height: 32px;
+  .fashion-v2-hover-actions .btn-action-circle {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.94);
+    background: #ffffff;
     border: 1px solid #e7e1d8;
     color: #2b2620;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 13px;
     text-decoration: none;
+    transition: all 0.2s ease;
   }
-  .fashion-v2-quick-actions a:hover {
-    background: #23180d;
-    border-color: #23180d;
+  .fashion-v2-hover-actions .btn-action-circle:hover {
+    background: #b58d52;
+    border-color: #b58d52;
     color: #ffffff;
-  }
-  .fashion-v2-countdown {
-    display: grid !important;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .fashion-v2-countdown .count {
-    background: #f5f2ed;
-    border-radius: 8px;
-    padding: 5px 4px;
-    text-align: center;
-    line-height: 1.15;
-    width: auto !important;
-    height: auto !important;
-    margin: 0 !important;
-    border: 1px solid #ece6dd;
-  }
-  .fashion-v2-countdown .count span:first-child {
-    display: block;
-    font-size: 13px;
-    font-weight: 800;
-    color: #1f1a14;
-  }
-  .fashion-v2-countdown .count .count-period {
-    display: block;
-    font-size: 10px;
-    font-weight: 600;
-    color: #7c756c;
-    text-transform: uppercase;
   }
   .fashion-v2-prod-title {
     margin: 0 0 6px;
@@ -689,10 +780,9 @@
     line-height: 1.35;
     color: #1f1a14;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: 40px;
   }
   .fashion-v2-prod-title a {
     color: inherit;
@@ -703,12 +793,13 @@
   }
   .fashion-v2-prod-price {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-bottom: 6px;
   }
   .fashion-v2-prod-price .new-price {
-    font-size: 16px;
+    font-size: 15.5px;
     font-weight: 800;
     color: #1f1a14;
   }
@@ -717,37 +808,26 @@
     color: #9e978e;
     text-decoration: line-through;
   }
+  .fashion-v2-inline-discount {
+    background: #b58d52;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 5px;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+  }
   .fashion-v2-prod-rating {
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-bottom: 12px;
+    margin-bottom: 0;
   }
   .fashion-v2-prod-rating .ratings-total {
     font-size: 12px;
     color: #6b6660;
     font-weight: 600;
-  }
-  .fashion-v2-cart-btn {
-    margin-top: auto;
-    width: 100%;
-    padding: 10px 14px;
-    border-radius: 50px;
-    background: #23180d;
-    color: #ffffff !important;
-    font-size: 13px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
-  }
-  .fashion-v2-cart-btn:hover {
-    background: #b58d52;
-    color: #ffffff !important;
   }
   .fashion-v2-flash-slider .slick-arrow {
     position: absolute;
@@ -858,15 +938,18 @@
     position: relative;
     background: #1d1c1a;
     overflow: hidden;
-    padding: 52px 0;
+    min-height: 360px;
+    padding: 58px 0;
+    display: flex;
+    align-items: center;
   }
   .fashion-v2-newsletter-bg {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    width: 100% !important;
+    height: 100% !important;
     object-fit: cover;
-    object-position: center;
+    object-position: left bottom;
     z-index: 0;
   }
   .fashion-v2-newsletter-content {
@@ -936,11 +1019,12 @@
     filter: brightness(1.06);
   }
   @media (max-width: 991.98px) {
-    .fashion-v2-newsletter-bg { width: 100%; opacity: 0.35; }
-    .fashion-v2-newsletter-fade { background: rgba(29, 28, 26, 0.72); }
+    .fashion-v2-newsletter-banner { min-height: 290px; padding: 44px 0; }
+    .fashion-v2-newsletter-bg { width: 100% !important; object-position: right bottom; }
   }
   @media (max-width: 575.98px) {
-    .fashion-v2-newsletter-banner { padding: 36px 0; }
+    .fashion-v2-newsletter-banner { min-height: 250px; padding: 34px 0; }
+    .fashion-v2-newsletter-bg { opacity: 0.45; }
     .fashion-v2-newsletter-pill button { padding: 10px 16px; font-size: 13px; }
   }
 
@@ -1085,6 +1169,9 @@
                   </div>
                 </div>
               </div>
+              <div class="fashion-v2-hero-mobile-img d-block d-md-none">
+                <img src="{{ $slideImgUrl }}" alt="{{ $heroSlide->title ?? ($userBs->website_title ?? 'Hero Banner') }}">
+              </div>
             </div>
           @endforeach
         </div>
@@ -1107,6 +1194,9 @@
                 </a>
               </div>
             </div>
+          </div>
+          <div class="fashion-v2-hero-mobile-img d-block d-md-none">
+            <img src="{{ $fallbackHeroBg }}" alt="{{ $userBs->website_title ?? 'Hero Banner' }}">
           </div>
         </div>
       @endif
@@ -1228,8 +1318,11 @@
             {{ $keywords['NO CATEGORIES FOUND'] ?? __('NO CATEGORIES FOUND') }}
           </h5>
         @else
+          @php
+            $uniqueCategories = collect($item_categories)->unique('slug')->values();
+          @endphp
           <div class="fashion-v2-cat-slider" id="fashion-v2-cat-slider">
-            @foreach ($item_categories as $cat)
+            @foreach ($uniqueCategories as $cat)
               <div class="fashion-v2-cat-slide">
                 <a href="{{ route('front.user.shop', [getParam(), 'category=' . $cat->slug]) }}" class="fashion-v2-cat-card">
                   <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
@@ -1555,7 +1648,7 @@
       });
     }
 
-    // Shop by Category Slider (smooth scroll + left/right chevron buttons on desktop & mobile)
+    // Shop by Category Slider (strictly 1 item per scroll, no duplicate wrap-around)
     var $catSlider = $('#fashion-v2-cat-slider');
     if ($catSlider.length && !$catSlider.hasClass('slick-initialized')) {
       var catCount = $catSlider.children().length;
@@ -1564,23 +1657,22 @@
         slidesToScroll: 1,
         arrows: catCount > 4,
         dots: false,
-        autoplay: catCount > 4,
-        autoplaySpeed: 3500,
-        speed: 550,
+        autoplay: false,
+        speed: 450,
         cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
-        infinite: catCount > 4,
+        infinite: false,
         swipe: true,
         touchMove: true,
         draggable: true,
-        swipeToSlide: true,
-        touchThreshold: 20,
+        swipeToSlide: false,
+        touchThreshold: 15,
         waitForAnimate: false,
         rtl: isRtl,
         prevArrow: '<button type="button" class="slick-prev" aria-label="Previous Category"><i class="fas fa-chevron-left"></i></button>',
         nextArrow: '<button type="button" class="slick-next" aria-label="Next Category"><i class="fas fa-chevron-right"></i></button>',
         responsive: [
-          { breakpoint: 1200, settings: { slidesToShow: 3, arrows: catCount > 3, dots: false, infinite: catCount > 3 } },
-          { breakpoint: 768, settings: { slidesToShow: 2, arrows: catCount > 2, dots: false, infinite: catCount > 2 } }
+          { breakpoint: 1200, settings: { slidesToShow: 3, slidesToScroll: 1, arrows: catCount > 3, dots: false, infinite: false, swipeToSlide: false } },
+          { breakpoint: 768, settings: { slidesToShow: 2, slidesToScroll: 1, arrows: catCount > 2, dots: false, infinite: false, swipeToSlide: false } }
         ]
       });
     }
