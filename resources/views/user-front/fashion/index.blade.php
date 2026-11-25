@@ -75,27 +75,24 @@
   }
   .fashion-v2-hero-slide {
     position: relative;
-    min-height: 540px;
-    display: flex !important;
-    align-items: center;
+    display: block !important;
+    min-height: 0;
     background: transparent !important;
     padding: 0 !important;
     border: 0 !important;
     overflow: hidden;
   }
   .fashion-v2-hero-bg {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
+    position: relative !important;
     width: 100% !important;
-    height: 100% !important;
+    height: auto !important;
     min-width: 100% !important;
-    min-height: 100% !important;
-    max-width: none !important;
+    min-height: 360px !important;
+    max-width: 100% !important;
     max-height: none !important;
     object-fit: cover !important;
-    object-position: center top !important;
-    transform: scale(1.04);
+    object-position: center center !important;
+    transform: none !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
@@ -103,13 +100,21 @@
     z-index: 0;
   }
   .fashion-v2-hero-inner {
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 2;
     width: 100%;
-    padding: 72px 0 84px;
+    display: flex;
+    align-items: center;
+    padding: 24px 0;
   }
   .fashion-v2-hero-copy {
     max-width: 560px;
+  }
+  @media (min-width: 768px) and (max-width: 1599.98px) {
+    .fashion-v2-hero-copy {
+      padding-left: 42px;
+    }
   }
   .fashion-v2-hero-kicker {
     display: inline-flex;
@@ -246,7 +251,6 @@
     transform: scale(1.22);
   }
   @media (max-width: 991.98px) {
-    .fashion-v2-hero-slide { min-height: 410px; }
     .fashion-v2-hero-slider .slick-prev { left: 12px !important; }
     .fashion-v2-hero-slider .slick-next { right: 12px !important; }
   }
@@ -277,6 +281,9 @@
       display: none !important;
     }
     .fashion-v2-hero-inner {
+      position: relative !important;
+      inset: auto !important;
+      display: block !important;
       padding: 4px 0 16px !important;
       background: transparent !important;
       border: 0 !important;
@@ -320,17 +327,16 @@
     .fashion-v2-hero-mobile-img {
       width: 100%;
       margin: 2px 0 0 !important;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
     }
     .fashion-v2-hero-mobile-img img {
-      width: 100%;
-      height: 215px;
-      object-fit: cover;
-      object-position: center top;
-      display: block;
-      border-radius: 16px;
+      width: 100% !important;
+      height: auto !important;
+      object-fit: contain !important;
+      display: block !important;
+      border-radius: 14px !important;
     }
     .fashion-v2-hero-slider .slick-arrow {
       display: none !important;
@@ -523,30 +529,34 @@
   .fashion-v2-cat-card {
     position: relative;
     display: block;
-    height: 265px;
+    height: 275px;
     border-radius: 14px;
     overflow: hidden;
-    background: #ede8e1;
+    background: #faf6f0;
+    border: 1px solid #ece6dd;
     text-decoration: none;
     box-shadow: 0 6px 18px rgba(17, 17, 17, 0.06);
   }
   .fashion-v2-cat-card img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    transition: transform 0.45s ease;
+    object-fit: contain !important;
+    object-position: center center !important;
+    padding: 14px 14px 76px !important;
+    box-sizing: border-box;
+    transition: transform 0.4s ease;
   }
   .fashion-v2-cat-card:hover img {
-    transform: scale(1.06);
+    transform: scale(1.05);
   }
   .fashion-v2-cat-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(16, 15, 13, 0) 42%, rgba(16, 15, 13, 0.84) 100%);
+    background: linear-gradient(180deg, rgba(20, 18, 15, 0) 62%, rgba(20, 18, 15, 0.78) 100%);
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 18px 20px;
+    padding: 16px 18px;
   }
   .fashion-v2-cat-name {
     margin: 0 0 8px;
@@ -633,8 +643,10 @@
   }
   @media (max-width: 575.98px) {
     .fashion-v2-categories { padding: 26px 0 44px; }
-    .fashion-v2-cat-card { height: 210px; }
-    .fashion-v2-cat-name { font-size: 17px; }
+    .fashion-v2-cat-card { height: 220px; }
+    .fashion-v2-cat-card img { padding: 10px 10px 64px !important; }
+    .fashion-v2-cat-overlay { padding: 12px 14px; }
+    .fashion-v2-cat-name { font-size: 16.5px; }
   }
 
   /* Section 4: Flash Sale Products (Reference Image 6 UI/UX + Timer) */
