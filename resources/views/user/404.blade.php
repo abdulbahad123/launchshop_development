@@ -68,6 +68,10 @@
                       <strong>{{ __('Image') }}*</strong>
                     </label>
                   </div>
+                  <p class="recommended-size-highlight">
+                    <i class="fas fa-info-circle"></i>
+                    {{ __('Recommended Image size : 600X400') }}
+                  </p>
                   <div class="showImage mb-3">
                     <img
                       src="{{ @$image ? asset('assets/user-front/images/' . $image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -89,9 +93,6 @@
                     </button>
                   </div>
                   <p id="errpage_not_found_image" class="mb-0 text-danger em"></p>
-                  <p class="text-warning p-0 mb-1">
-                    {{ __('Recommended Image size : 600X400') }}
-                  </p>
                 </div>
 
                 <div class="form-group">

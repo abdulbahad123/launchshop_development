@@ -17,11 +17,9 @@
             @csrf
             <div class="form-group">
               <label for="">{{ __('Language') }} <span class="text-danger">**</span></label>
-              <select id="create_language" name="user_language_id" class="form-control">
-                <option value="" selected disabled>{{ __('Select a language') }}
-                </option>
+              <select id="create_language" name="user_language_id" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true">
                 @foreach ($userLanguages as $lang)
-                  <option value="{{ $lang->id }}" data-code="{{ $lang->code }}">{{ $lang->name }}</option>
+                  <option value="{{ $lang->id }}" data-code="{{ $lang->code }}" {{ ($lang->is_default == 1 || $lang->code == 'en' || $loop->first) ? 'selected' : '' }}>{{ $lang->name }}</option>
                 @endforeach
               </select>
               <p id="erruser_language_id" class="mb-0 text-danger em"></p>

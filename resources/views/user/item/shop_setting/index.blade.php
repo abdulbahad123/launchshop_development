@@ -34,13 +34,11 @@
             </div>
             <div class="col-lg-3">
               @if (!empty($langs))
-                <select name="language" class="form-control"
+                <select name="language" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true"
                   onchange="window.location='{{ url()->current() . '?language=' }}'+this.value">
-                  <option value="" selected disabled>{{ __('Select a Language') }}
-                  </option>
                   @foreach ($langs as $lang)
                     <option value="{{ $lang->code }}"
-                      {{ $lang->code == request()->input('language') ? 'selected' : '' }}>
+                      {{ ($lang->code == request()->input('language') || (empty(request()->input('language')) && $loop->first)) ? 'selected' : '' }}>
                       {{ $lang->name }}</option>
                   @endforeach
                 </select>
@@ -143,11 +141,9 @@
             @csrf
             <div class="form-group">
               <label for="">{{ __('Language') }} <span class="text-danger">**</span></label>
-              <select id="language" name="user_language_id" class="form-control">
-                <option value="" selected disabled>{{ __('Select a language') }}
-                </option>
+              <select id="language" name="user_language_id" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true">
                 @foreach ($langs as $lang)
-                  <option value="{{ $lang->id }}">{{ $lang->name }}</option>
+                  <option value="{{ $lang->id }}" {{ ($lang->is_default == 1 || $lang->code == 'en' || $loop->first) ? 'selected' : '' }}>{{ $lang->name }}</option>
                 @endforeach
               </select>
               <p id="erruser_language_id" class="mb-0 text-danger em"></p>

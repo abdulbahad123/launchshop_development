@@ -77,6 +77,10 @@
                         <label for="image"><strong>
                             {{ __('Background Image') }}</strong></label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size : 1920X300') }}
+                      </p>
                       <div class="col-md-12 showImage mb-3  pl-0 pr-0">
                         <img
                           src="{{ !is_null(@$data->background_image) ? asset('assets/front/img/cta/' . @$data->background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -91,9 +95,6 @@
                         {{ __('Choose Image') }}
                         <input type="file" class="img-input" name="background_image">
                       </div>
-                      <p class="text-warning p-0 mb-1">
-                        {{ __('Recommended Image size : 1920X300') }}
-                      </p>
                       <p id="errbackground_image" class="mb-0 text-danger em"></p>
                     </div>
                   </div>
@@ -104,6 +105,10 @@
                           <label for="image"><strong>
                               {{ __('Side Image') }}</strong></label>
                         </div>
+                        <p class="recommended-size-highlight">
+                          <i class="fas fa-info-circle"></i>
+                          {{ __('Recommended Image size : 400X260') }}
+                        </p>
                         <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
                           <img
                             src="{{ !is_null(@$data->side_image) ? asset('assets/front/img/cta/' . @$data->side_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -119,9 +124,6 @@
                           {{ __('Choose Image') }}
                           <input type="file" class="img-input" name="side_image">
                         </div>
-                        <p class="text-warning p-0 mb-1">
-                          {{ __('Recommended Image size : 400X260') }}
-                        </p>
                         <p id="errside_image" class="mb-0 text-danger em"></p>
                       </div>
                     </div>

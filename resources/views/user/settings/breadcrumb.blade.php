@@ -65,6 +65,10 @@
                         <label for="image"><strong>{{ __('Image') }} <span
                               class="text-danger">**</span></strong></label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size : 1600X300') }}
+                      </p>
                       <div class="col-md-12 showImage mb-3 pl-0 pr-0">
                         <img
                           src="{{ isset($breadcrumb) ? asset('assets/front/img/user/' . $breadcrumb) : asset('assets/admin/img/noimage.jpg') }}"
@@ -86,9 +90,6 @@
                       @if ($errors->has('breadcrumb'))
                         <p id="errbreadcrumb" class="mb-0 text-danger em">{{ $errors->first('breadcrumb') }}</p>
                       @endif
-                      <p class="text-warning p-0 mb-1">
-                        {{ __('Recommended Image size : 1600X300') }}
-                      </p>
                     </div>
                   </div>
                 </div>

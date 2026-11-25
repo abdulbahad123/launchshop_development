@@ -64,6 +64,10 @@
                   <div class="col-12 mb-2 pl-0">
                     <label for="image"><strong>{{ __('Image') }}</strong></label>
                   </div>
+                  <p class="recommended-size-highlight">
+                    <i class="fas fa-info-circle"></i>
+                    {{ __('Recommended Image size : 50X70') }}
+                  </p>
                   <div class="col-md-12 showImage mb-3 pl-0 pr-0">
                     <img
                       src="{{ !is_null(@$data->image) ? asset('assets/front/img/user/about/testimonial/' . @$data->image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -75,8 +79,6 @@
                     <input type="file" class="img-input" name="image">
                   </div>
 
-                  <p class="mb-0 text-warning">
-                    {{ __('Recommended Image size : 50X70') }}</p>
                   @if ($errors->has('image'))
                     <p class="mt-2 mb-0 text-danger">{{ $errors->first('slider_img') }}</p>
                   @endif

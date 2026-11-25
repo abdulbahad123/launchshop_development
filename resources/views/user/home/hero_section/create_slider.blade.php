@@ -69,11 +69,9 @@
                 @csrf
                 <div class="form-group">
                   <label for="">{{ __('Language') }} <span class="text-danger">**</span></label>
-                  <select id="language" name="user_language_id" class="form-control">
-                    <option value="" selected disabled>
-                      {{ __('Select a language') }}</option>
+                  <select id="language" name="user_language_id" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true">
                     @foreach ($userLanguages as $lang)
-                      <option value="{{ $lang->id }}" data-code="{{ $lang->code }}">{{ $lang->name }}</option>
+                      <option value="{{ $lang->id }}" data-code="{{ $lang->code }}" {{ ($lang->is_default == 1 || $lang->code == 'en' || $loop->first) ? 'selected' : '' }}>{{ $lang->name }}</option>
                     @endforeach
                   </select>
                   @if ($errors->has('user_language_id'))
@@ -87,6 +85,14 @@
                       <label for="image"><strong>{{ __('Background Image') }} <span
                             class="text-danger">**</span></strong></label>
                     </div>
+                    <p class="recommended-size-highlight">
+                      <i class="fas fa-info-circle"></i>
+                      @if ($userBs->theme === 'manti' || $userBs->theme === 'clothing')
+                        {{ __('Recommended Image size : 1440X576') }}
+                      @else
+                        {{ __('Recommended Image size : 870X590') }}
+                      @endif
+                    </p>
                     <div class="col-md-12 showImage mb-3 pl-0 pr-0">
                       <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..." class="img-thumbnail"
                         id="hero_slider_preview">
@@ -108,13 +114,6 @@
                     @if ($errors->has('slider_img'))
                       <p class="mt-2 mb-0 text-danger">{{ $errors->first('slider_img') }}</p>
                     @endif
-                    <p class="text-warning p-0 mb-1">
-                        @if ($userBs->theme === 'manti' || $userBs->theme === 'clothing')
-                        {{ __('Recommended Image size : 1440X576') }}
-                      @else
-                        {{ __('Recommended Image size : 870X590') }}
-                      @endif
-                    </p>
                   </div>
                 @endif
 

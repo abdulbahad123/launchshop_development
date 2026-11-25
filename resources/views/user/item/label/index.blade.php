@@ -50,13 +50,11 @@
             <div class="col-lg-3">
               @if (!is_null($userDefaultLang))
                 @if (!empty($userLanguages))
-                  <select name="userLanguage" class="form-control"
+                  <select name="userLanguage" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true"
                     onchange="window.location='{{ url()->current() . '?language=' }}'+this.value">
-                    <option value="" selected disabled>
-                      {{ __('Select a Language') }}</option>
                     @foreach ($userLanguages as $lang)
                       <option value="{{ $lang->code }}"
-                        {{ $lang->code == request()->input('language') ? 'selected' : '' }}>
+                        {{ ($lang->code == request()->input('language') || (empty(request()->input('language')) && $loop->first)) ? 'selected' : '' }}>
                         {{ $lang->name }}</option>
                     @endforeach
                   </select>
@@ -144,10 +142,9 @@
 
             <div class="form-group">
               <label for="">{{ __('Language') }} <span class="text-danger">**</span></label>
-              <select id="language" name="user_language_id" class="form-control">
-                <option value="" disabled>{{ __('Select a language') }}</option>
+              <select id="language" name="user_language_id" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true">
                 @foreach ($userLanguages as $lang)
-                  <option value="{{ $lang->id }}" {{ (!empty($userDefaultLang) && $userDefaultLang->id == $lang->id) ? 'selected' : '' }}>{{ $lang->name }}</option>
+                  <option value="{{ $lang->id }}" {{ ((!empty($userDefaultLang) && $userDefaultLang->id == $lang->id) || $lang->is_default == 1 || $lang->code == 'en' || $loop->first) ? 'selected' : '' }}>{{ $lang->name }}</option>
                 @endforeach
               </select>
               <p id="erruser_language_id" class="mb-0 text-danger em"></p>

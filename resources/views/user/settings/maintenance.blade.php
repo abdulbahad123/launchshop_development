@@ -49,6 +49,10 @@
                           <strong>{{ __('Maintenance Mode Image') }}*</strong>
                         </label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size: 770X720') }}
+                      </p>
                       <div class="showImage mb-3">
                         <img
                           src="{{ $data->maintenance_img ? asset('assets/user-front/images/' . $data->maintenance_img) : asset('assets/admin/img/noimage.jpg') }}"
@@ -60,8 +64,6 @@
                         <input type="file" class="img-input" name="maintenance_img">
                       </div>
                       <p id="errmaintenance_img" class="mb-0 text-danger em"></p>
-                      <p class="text-warning mb-0">
-                        {{ __('Recommended Image size: 770X720') }}</p>
                     </div>
                   </div>
                 </div>

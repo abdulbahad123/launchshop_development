@@ -19,6 +19,10 @@
             <div class="col-12 mb-2 pl-0">
               <label for="image">{{ __('Background Image') }} <span class="text-danger">**</span></label>
             </div>
+            <p class="recommended-size-highlight">
+              <i class="fas fa-info-circle"></i>
+              {{ __('Recommended Image size : 860X1320') }}
+            </p>
             <div class="col-md-12 showEditImage mb-3 ml-0 pl-0">
               <img id="intabimage_img" src="" alt="..." class="tabImage-img img-thumbnail image">
             </div>
@@ -28,9 +32,6 @@
             </div>
 
             <p id="eerrtabImage_img" class="mb-0 text-danger em"></p>
-            <p class="text-warning p-0 mb-1">
-              {{ __('Recommended Image size : 860X1320') }}
-            </p>
           </div>
 
           <div class="form-group">

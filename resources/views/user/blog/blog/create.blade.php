@@ -76,6 +76,10 @@
                         <label for="image"><strong>{{ __('Image') }} <span
                               class="text-danger">**</span></strong></label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size : 900X600') }}
+                      </p>
                     <div class="showImage mb-3  pl-0 pr-0">
                       <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
                         class="cropped-thumbnail-image">
@@ -93,9 +97,6 @@
                         </button>
                       </div>
                   </div>
-                  <p class="text-warning p-0 mb-1">
-                    {{ __('Recommended Image size : 900X600') }}
-                  </p>
                   </div>
 
                   <div class="col-md-4">

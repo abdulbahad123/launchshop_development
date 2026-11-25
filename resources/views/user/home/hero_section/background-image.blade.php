@@ -80,6 +80,16 @@
                       <div class="col-12 mb-2 pl-0">
                         <label for="image"><strong>{{ __('Background Image') }}</strong></label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        @if ($userBs->theme === 'fashion')
+                          {{ __('Recommended Image size : 1920X1010') }}
+                        @elseif($userBs->theme === 'kids')
+                          {{ __('Recommended Image size : 1920X880') }}
+                        @else
+                          {{ __('Recommended Image size : 1920X950') }}
+                        @endif
+                      </p>
                       <div class="col-md-12 showImage mb-3 pl-0 pr-0">
                         <img
                           src="{{ isset($data->hero_section_background_image) ? asset('assets/front/img/hero_slider/' . $data->hero_section_background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -109,15 +119,6 @@
                       @if ($errors->has('hero_section_background_image'))
                         <p class="mt-2 mb-0 text-danger">{{ $errors->first('slider_img') }}</p>
                       @endif
-                      <p class="text-warning p-0 mb-1">
-                        @if ($userBs->theme === 'fashion')
-                          {{ __('Recommended Image size : 1920X1010') }}
-                        @elseif($userBs->theme === 'kids')
-                          {{ __('Recommended Image size : 1920X880') }}
-                        @else
-                          {{ __('Recommended Image size : 1920X950') }}
-                        @endif
-                      </p>
                     </div>
                   </div>
                 </div>

@@ -16,6 +16,10 @@
             <div class="col-12 mb-2 pl-0">
               <label for="image">{{ __('Image') }} <span class="text-danger">**</span></label>
             </div>
+            <p class="recommended-size-highlight">
+              <i class="fas fa-info-circle"></i>
+              {{ __('Recommended Image size : 860X1320') }}
+            </p>
             <div class="col-md-12 showImage mb-3 ml-0 pl-0 pr-0">
               <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..." class="img-thumbnail">
             </div>
@@ -24,9 +28,6 @@
               <input type="file" class="img-input" name="tabImage_img">
             </div>
             <p id="errtabImage_img" class="mb-0 text-danger em"></p>
-            <p class="text-warning p-0 mb-1">
-              {{ __('Recommended Image size : 860X1320') }}
-            </p>
           </div>
 
           <div class="form-group">

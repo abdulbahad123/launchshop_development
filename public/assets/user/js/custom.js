@@ -1366,6 +1366,55 @@ $(function ($) {
     if ($('.select2').length > 0) {
         $('.select2').select2();
     }
+
+    // Auto-select English (first system language) and lock language dropdowns across dashboard
+    function enforceEnglishLanguageSelects(root) {
+        var $scope = root ? $(root) : $(document);
+        $scope.find('select[name="user_language_id"], select[name="language"], select[name="userLanguage"]').each(function () {
+            var $select = $(this);
+            // Skip language manager/editor switcher forms if any non-switcher custom cases exist, though English is sole language
+            $select.find('option[value=""]').remove();
+
+            var $options = $select.find('option');
+            if ($options.length === 0) {
+                return;
+            }
+
+            var $target = $options.filter(function () {
+                var code = ($(this).data('code') || '').toString().toLowerCase();
+                var text = ($(this).text() || '').trim().toLowerCase();
+                var val = ($(this).attr('value') || '').toLowerCase();
+                return code === 'en' || val === 'en' || text.indexOf('english') !== -1;
+            }).first();
+
+            if ($target.length === 0) {
+                $target = $options.first();
+            }
+
+            if ($target.length > 0) {
+                $options.prop('selected', false);
+                $target.prop('selected', true);
+                $select.val($target.val());
+            }
+
+            $select.addClass('lang-select-locked')
+                .attr('tabindex', '-1')
+                .attr('aria-readonly', 'true');
+
+            if (!$select.data('langLockBound')) {
+                $select.data('langLockBound', true);
+                $select.on('mousedown keydown', function (e) {
+                    e.preventDefault();
+                    return false;
+                });
+            }
+        });
+    }
+
+    enforceEnglishLanguageSelects(document);
+    $(document).on('shown.bs.modal', '.modal', function () {
+        enforceEnglishLanguageSelects(this);
+    });
 });
 
 // Delete Using AJAX Request Start

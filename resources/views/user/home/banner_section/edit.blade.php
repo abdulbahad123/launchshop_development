@@ -60,15 +60,8 @@
                 <div class="col-12 mb-2 pl-0">
                   <label for="image">{{ __('Image') }} <span class="text-danger">**</span></label>
                 </div>
-                <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
-                  <img id="inbannerimg" src="" alt="..." class="banner-img img-thumbnail image">
-                </div>
-                <div role="button" class="btn btn-primary btn-sm upload-btn" id="image2">
-                  {{ __('Choose Image') }}
-                  <input type="file" class="img-input" name="banner_img">
-                </div><br>
-                <p id="eerrbanner_img" class="mb-0 text-danger em"></p>
-                <p class="text-warning p-0 mb-1 note-text">
+                <p class="recommended-size-highlight note-text {{ !in_array($userBs->theme, ['kids', 'electronics', 'fashion', 'furniture', 'vegetables', 'manti']) ? 'd-none' : '' }}">
+                  <i class="fas fa-info-circle"></i>
                   @if ($userBs->theme === 'kids')
                     {{ __('Recommended Image size : 860X1150') }}
                   @elseif ($userBs->theme === 'electronics')
@@ -83,6 +76,14 @@
                     {{ __('Recommended Image size : 625X570') }}
                   @endif
                 </p>
+                <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
+                  <img id="inbannerimg" src="" alt="..." class="banner-img img-thumbnail image">
+                </div>
+                <div role="button" class="btn btn-primary btn-sm upload-btn" id="image2">
+                  {{ __('Choose Image') }}
+                  <input type="file" class="img-input" name="banner_img">
+                </div><br>
+                <p id="eerrbanner_img" class="mb-0 text-danger em"></p>
               </div>
             </div>
             <div class="col-md-6">

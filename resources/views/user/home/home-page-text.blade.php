@@ -318,6 +318,11 @@
                                         <div class="form-group">
                                             <label for="image"><strong>
                                                     {{ __('Background Image') }}</strong></label>
+                                            <br>
+                                            <p class="recommended-size-highlight">
+                                                <i class="fas fa-info-circle"></i>
+                                                {{ __('Recommended Image size : 1920X300') }}
+                                            </p>
                                             <div class="showImage2 ">
                                                 <img id="action_section_background_image_preview"
                                                     src="{{ !is_null(@$ubs->action_section_background_image) ? asset('assets/front/img/cta/' . @$ubs->action_section_background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -346,9 +351,6 @@
                                                     <i class="fas fa-magic mr-1"></i> {{ __('Generate Image') }}
                                                 </button>
                                             </div>
-                                            <p class="text-warning p-0 mb-1">
-                                                {{ __('Recommended Image size : 1920X300') }}
-                                            </p>
                                             <p id="erraction_section_background_image" class="mb-0 text-danger em"></p>
                                         </div>
                                     </div>
@@ -357,6 +359,11 @@
                                             <div class="form-group">
                                                 <label for="image"><strong>
                                                         {{ __('Side Image') }}</strong></label>
+                                                <br>
+                                                <p class="recommended-size-highlight">
+                                                    <i class="fas fa-info-circle"></i>
+                                                    {{ __('Recommended Image size : 400X260') }}
+                                                </p>
                                                 <div class="showImage4">
                                                     <img id="action_section_side_image_preview"
                                                         src="{{ !is_null(@$ubs->action_section_side_image) ? asset('assets/front/img/cta/' . @$ubs->action_section_side_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -385,9 +392,6 @@
                                                         <i class="fas fa-magic mr-1"></i> {{ __('Generate Image') }}
                                                     </button>
                                                 </div>
-                                                <p class="text-warning p-0 mb-1">
-                                                    {{ __('Recommended Image size : 400X260') }}
-                                                </p>
                                                 <p id="erraction_section_side_image" class="mb-0 text-danger em"></p>
                                             </div>
                                         </div>
@@ -487,6 +491,15 @@
 
                                     <div class="form-group">
                                         <label for="image"><strong>{{ __('Background Image') }}</strong></label>
+                                        <br>
+                                        <p class="recommended-size-highlight">
+                                            <i class="fas fa-info-circle"></i>
+                                            @if ($setting->theme === 'furniture')
+                                                {{ __('Recommended Image size : 1920X860') }}
+                                            @else
+                                                {{ __('Recommended Image size : 1920X600') }}
+                                            @endif
+                                        </p>
                                         <div class="showImage5">
                                             <img id="video_background_image_preview_fashion"
                                                 src="{{ isset($ubs->video_background_image) ? asset('assets/front/img/hero_slider/' . $ubs->video_background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -514,13 +527,6 @@
                                             </button>
                                         </div>
                                         <p id="errvideo_background_image" class="em text-danger mb-0"></p>
-                                        <p class="text-warning p-0 mb-1">
-                                            @if ($setting->theme === 'furniture')
-                                                {{ __('Recommended Image size : 1920X860') }}
-                                            @else
-                                                {{ __('Recommended Image size : 1920X600') }}
-                                            @endif
-                                        </p>
                                     </div>
 
 
@@ -718,6 +724,11 @@
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="image"><strong>{{ __('Background Image') }}</strong></label>
+                                            <br>
+                                            <p class="recommended-size-highlight">
+                                                <i class="fas fa-info-circle"></i>
+                                                {{ __('Recommended Image size : 456X471') }}
+                                            </p>
                                             <div class="showImage5">
                                                 <img id="flash_section_background_image_preview"
                                                     src="{{ isset($ubs->flash_section_background_image) ? asset('assets/front/img/user/flash_section/' . $ubs->flash_section_background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -747,9 +758,6 @@
                                                 </button>
                                             </div>
                                             <p id="errflash_section_background_image" class="em text-danger mb-0"></p>
-                                            <p class="text-warning p-0 mb-1">
-                                                {{ __('Recommended Image size : 456X471') }}
-                                            </p>
                                         </div>
                                     </div>
                                 @endif
@@ -807,6 +815,15 @@
 
                                     <div class="form-group">
                                         <label for="image"><strong>{{ __('Background Image') }}</strong></label>
+                                        <br>
+                                        <p class="recommended-size-highlight">
+                                            <i class="fas fa-info-circle"></i>
+                                            @if ($setting->theme === 'furniture')
+                                                {{ __('Recommended Image size : 1920X860') }}
+                                            @else
+                                                {{ __('Recommended Image size : 1920X600') }}
+                                            @endif
+                                        </p>
                                         <div class="showImage5">
                                             <img id="video_background_image_preview_furniture"
                                                 src="{{ isset($ubs->video_background_image) ? asset('assets/front/img/hero_slider/' . $ubs->video_background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -834,13 +851,6 @@
                                             </button>
                                         </div>
                                         <p id="errvideo_background_image" class="em text-danger mb-0"></p>
-                                        <p class="text-warning p-0 mb-1">
-                                            @if ($setting->theme === 'furniture')
-                                                {{ __('Recommended Image size : 1920X860') }}
-                                            @else
-                                                {{ __('Recommended Image size : 1920X600') }}
-                                            @endif
-                                        </p>
                                     </div>
                                     <div class="col-lg-12">
                                         <div class="form-group">
@@ -1014,6 +1024,10 @@
                                             <div class="mb-2 pl-0">
                                                 <label for="image"><strong>{{ __('Image') }}</strong></label>
                                             </div>
+                                            <p class="recommended-size-highlight">
+                                                <i class="fas fa-info-circle"></i>
+                                                {{ __('Recommended Image size : 680X670') }}
+                                            </p>
                                             <div class="showImage  mb-3 pl-0 pr-0">
                                                 <img id="featured_img_preview"
                                                     src="{{ !is_null(@$ubs->featured_img) ? asset('assets/front/img/user/feature/' . $ubs->featured_img) : asset('assets/admin/img/noimage.jpg') }}"
@@ -1041,9 +1055,6 @@
                                                     <i class="fas fa-magic mr-1"></i> {{ __('Generate Image') }}
                                                 </button>
                                             </div>
-                                            <p class="p-0 text-warning">
-                                                {{ __('Recommended Image size : 680X670') }}
-                                            </p>
                                         </div>
                                     </div>
                                     @if ($setting->theme != 'vegetables')
@@ -1053,6 +1064,10 @@
                                                     <label
                                                         for="image"><strong>{{ __('Background Image') }}</strong></label>
                                                 </div>
+                                                <p class="recommended-size-highlight">
+                                                    <i class="fas fa-info-circle"></i>
+                                                    {{ __('Recommended Image size : 680X670') }}
+                                                </p>
                                                 <div class="showImage6  mb-3 pl-0 pr-0">
                                                     <img id="featured_background_img_preview"
                                                         src="{{ !is_null(@$ubs->featured_background_img) ? asset('assets/front/img/user/feature/' . $ubs->featured_background_img) : asset('assets/admin/img/noimage.jpg') }}"
@@ -1081,9 +1096,6 @@
                                                         <i class="fas fa-magic mr-1"></i> {{ __('Generate Image') }}
                                                     </button>
                                                 </div>
-                                                <p class="p-0 text-warning">
-                                                    {{ __('Recommended Image size : 680X670') }}
-                                                </p>
                                             </div>
                                         </div>
                                         <div class="col-lg-6">

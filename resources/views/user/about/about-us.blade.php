@@ -66,6 +66,10 @@
                       <div class="mb-2">
                         <label for="image"><strong>{{ __('Image') }}</strong></label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size : 720X550') }}
+                      </p>
                       <div class="showImage mb-3">
                         <img
                           src="{{ !is_null(@$data->image) ? asset('assets/front/img/user/about/' . @$data->image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -91,9 +95,6 @@
                           <i class="fas fa-magic mr-1"></i> {{ __('Generate Image') }}
                         </button>
                       </div>
-                      <p class="text-warning p-0 mb-1">
-                        {{ __('Recommended Image size : 720X550') }}
-                      </p>
                       @if ($errors->has('image'))
                         <p class="mt-2 mb-0 text-danger">{{ $errors->first('slider_img') }}</p>
                       @endif

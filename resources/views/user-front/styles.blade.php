@@ -3353,6 +3353,10 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
 }
 
 /* --- Shop Category Pills Horizontal Alignment, Arrows & Drag Fix for All Themes --- */
+.shop-cat-banner-top {
+  width: 100% !important;
+  margin-bottom: 14px !important;
+}
 .shop-category-pills-outer {
   position: relative !important;
   display: flex !important;
@@ -3472,9 +3476,15 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
     flex-direction: column !important;
     text-align: center !important;
   }
+  .shop-cat-banner-top {
+    margin-bottom: 10px !important;
+  }
   .page-title-area .content {
     text-align: center !important;
     margin-bottom: 12px !important;
+  }
+  .page-title-area .shop-breadcrumb-heading-col .content {
+    margin-bottom: 0 !important;
   }
   .page-title-area .breadcrumb {
     justify-content: center !important;

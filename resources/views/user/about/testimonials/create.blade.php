@@ -17,11 +17,9 @@
           @csrf
           <div class="form-group">
             <label for="">{{ __('Language') }} <span class="text-danger">**</span></label>
-            <select name="user_language_id" id="" class="form-control">
-              <option value="" selected disabled>{{ __('Select Language') }}
-              </option>
+            <select name="user_language_id" id="" class="form-control lang-select-locked" tabindex="-1" aria-readonly="true">
               @foreach ($userLanguages as $language)
-                <option value="{{ $language->id }}">{{ $language->name }}</option>
+                <option value="{{ $language->id }}" {{ ($language->is_default == 1 || $language->code == 'en' || $loop->first) ? 'selected' : '' }}>{{ $language->name }}</option>
               @endforeach
             </select>
             <p id="erruser_language_id" class="mb-0 text-danger em"></p>
@@ -32,6 +30,10 @@
                 <div class="col-12 pl-0">
                   <label for="image"><strong>{{ __('Image') }} <span class="text-danger">**</span></strong></label>
                 </div>
+                <p class="recommended-size-highlight">
+                  <i class="fas fa-info-circle"></i>
+                  {{ __('Recommended Image size : 50X70') }}
+                </p>
                 <div class="col-md-12 showImage mb-3 pl-0  pr-0">
                   <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..." class="img-thumbnail"
                     id="testimonial_image_preview">
@@ -50,8 +52,6 @@
                     <i class="fas fa-magic mr-1"></i> {{ __('Generate Image') }}
                   </button>
                 </div>
-                <p class="mb-0 text-warning">
-                  {{ __('Recommended Image size : 50X70') }}</p>
 
                 <p id="errimage" class="mb-0 text-danger em"></p>
               </div>

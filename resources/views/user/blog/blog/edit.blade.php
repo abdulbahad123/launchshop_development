@@ -80,6 +80,10 @@
                         <label for="image"><strong>{{ __('Image') }} <span
                               class="text-danger">**</span></strong></label>
                       </div>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size : 900X600') }}
+                      </p>
                       <div class="showImage mb-3  pl-0 pr-0">
                         <img
                           src="{{ $blog->image ? asset('assets/front/img/user/blogs/' . $blog->image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -89,9 +93,6 @@
                       <button type="button" class="btn btn-primary" data-toggle="modal"
                         data-target="#thumbnail-image-modal">{{ __('Choose Image') }}</button>
                     </div>
-                    <p class="text-warning p-0 mb-1">
-                      {{ __('Recommended Image size : 900X600') }}
-                    </p>
                   </div>
 
 
