@@ -577,7 +577,7 @@
         window.addEventListener('resize', updateArrowStates);
         setTimeout(updateArrowStates, 100);
 
-        // Align category slider start position horizontally with the Shop nav link above on desktop/1600px+
+        // Strictly start category slider from the Home nav link position above on desktop/1600px+
         var alignShopSliderToNavLink = function() {
           var headingCol = document.querySelector('.shop-breadcrumb-heading-col');
           var sliderCol = document.querySelector('.shop-breadcrumb-slider-col');
@@ -599,21 +599,39 @@
           if (rowRect.width <= 0) return;
 
           var isRtl = document.documentElement.getAttribute('dir') === 'rtl' || document.body.classList.contains('rtl');
-          var navLinks = document.querySelectorAll('header nav a.nav-link.active, header nav a.nav-link[href*="/shop"]');
+          var homeUrl = @json(rtrim(route('front.user.detail.view', getParam()), '/'));
+          var homeLabel = @json(strtolower(trim($keywords['Home'] ?? 'Home')));
           var targetNav = null;
-          for (var i = 0; i < navLinks.length; i++) {
-            var r = navLinks[i].getBoundingClientRect();
-            if (r.width > 0 && r.height > 0 && r.left >= rowRect.left && r.right <= rowRect.right) {
-              targetNav = navLinks[i];
+
+          var candidateSelectors = [
+            'header nav.mobile-nav ul > li > a',
+            'header nav.menu ul > li > a',
+            'header .grocery2-nav-link'
+          ];
+          var allNavLinks = document.querySelectorAll(candidateSelectors.join(', '));
+
+          // 1st priority: explicit Home nav link by URL or text
+          for (var i = 0; i < allNavLinks.length; i++) {
+            var link = allNavLinks[i];
+            if (link.closest('.brand-logo, .category-dropdown, .header-top')) continue;
+            var r = link.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0 || r.left < rowRect.left || r.right > rowRect.right) continue;
+            var hrefClean = (link.getAttribute('href') || '').split('?')[0].replace(/\/+$/, '');
+            var txtClean = (link.textContent || '').trim().toLowerCase();
+            if (hrefClean === homeUrl || txtClean === homeLabel || txtClean === 'home') {
+              targetNav = link;
               break;
             }
           }
+
+          // Fallback: first visible top-level menu link
           if (!targetNav) {
-            var fallbackLinks = document.querySelectorAll('header nav.mobile-nav ul > li > a');
-            for (var j = 0; j < fallbackLinks.length; j++) {
-              var fr = fallbackLinks[j].getBoundingClientRect();
-              if (fr.width > 0 && fr.height > 0) {
-                targetNav = fallbackLinks[j];
+            var firstLinks = document.querySelectorAll('header nav.mobile-nav ul > li:first-child > a, header .grocery2-nav-item:first-child > a, header nav.menu > ul > li:first-child > a');
+            for (var j = 0; j < firstLinks.length; j++) {
+              if (firstLinks[j].closest('.brand-logo, .category-dropdown, .header-top')) continue;
+              var fr = firstLinks[j].getBoundingClientRect();
+              if (fr.width > 0 && fr.height > 0 && fr.left >= rowRect.left && fr.right <= rowRect.right) {
+                targetNav = firstLinks[j];
                 break;
               }
             }
@@ -624,7 +642,7 @@
             var colStyle = window.getComputedStyle(sliderCol);
             var pad = isRtl ? (parseFloat(colStyle.paddingRight) || 12) : (parseFloat(colStyle.paddingLeft) || 12);
             var rawOffset = isRtl ? (rowRect.right - navRect.right - pad) : (navRect.left - rowRect.left - pad);
-            var minHeadingWidth = 150;
+            var minHeadingWidth = 130;
             var maxHeadingWidth = Math.max(minHeadingWidth, Math.round(rowRect.width * 0.45));
             var headingWidth = Math.max(minHeadingWidth, Math.min(Math.round(rawOffset), maxHeadingWidth));
 
