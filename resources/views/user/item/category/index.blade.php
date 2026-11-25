@@ -221,21 +221,30 @@
                         @csrf
 
                         <input type="hidden" name="ai_generated_image" id="ai_generated_image">
-                        @if (in_array($userBs->theme, ['pet']))
+                        @if (in_array($userBs->theme, ['pet', 'fashion']))
                             <input type="hidden" name="ai_generated_bg_image" id="ai_generated_bg_image">
                         @endif
 
                         <div class="row">
                             @php
-                                $allow_background_image_theme = ['pet'];
+                                $allow_background_image_theme = ['pet', 'fashion'];
                             @endphp
                             @if (in_array($userBs->theme, $allow_background_image_theme))
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <div class="col-12 mb-2 pl-0">
-                                            <label for="bg_image"><strong>{{ __('Category Background Image') }} <span
-                                                        class="text-danger">**</span></strong></label>
+                                            <label for="bg_image"><strong>{{ __('Category Background Image') }}
+                                                @if ($userBs->theme == 'pet')
+                                                    <span class="text-danger">**</span>
+                                                @else
+                                                    <span class="text-muted font-weight-normal">({{ __('Optional') }})</span>
+                                                @endif
+                                            </strong></label>
                                         </div>
+                                        <p class="recommended-size-highlight">
+                                            <i class="fas fa-info-circle"></i>
+                                            {{ $userBs->theme == 'pet' ? __('Recommended Image size : 210x210') : __('Recommended Image size : 400 x 300') }}
+                                        </p>
                                         <div class="col-md-12 showImage mb-3 pl-0 pr-0">
                                             <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
                                                 class="img-thumbnail bg-preview-img">
@@ -261,17 +270,7 @@
                                             </button>
                                         </div>
 
-                                        @if ($userBs->theme == 'pet')
-                                            <p class="text-warning p-0 mb-1">
-                                                {{ __('Recommended Image size : 210x210') }}
-                                            </p>
-                                        @else
-                                            <p class="text-warning p-0 mb-1">
-                                                {{ __('Recommended Image size : 100x100') }}
-                                            </p>
-                                        @endif
-
-                                        <p id="errbackground_image" class="mb-0 text-danger em"></p>
+                                        <p id="errbackground_image" class="mt-2 mb-0 text-danger em"></p>
                                     </div>
                                 </div>
                             @endif

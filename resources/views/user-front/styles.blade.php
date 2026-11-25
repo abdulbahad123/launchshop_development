@@ -14,12 +14,41 @@
 <link rel="stylesheet" href="{{ asset('assets/user-front/css/common/zoom-fix.css?v=' . time()) }}">
 <link rel="stylesheet" href="{{ asset('assets/user-front/css/tinymce-content.css?v=' . time()) }}">
 <style>
-  /* Force hide frontend language & currency switchers across all themes on mobile & laptop */
+  /* Force hide frontend language & currency switchers and compare icons across all themes */
   .menu-action-item:has(a[href*="changeUserLanguage"]),
   .menu-action-item:has(a[href*="changeUserCurrency"]),
   .menu-item:has(a[href*="changeUserLanguage"]),
-  .menu-item:has(a[href*="changeUserCurrency"]) {
+  .menu-item:has(a[href*="changeUserCurrency"]),
+  .menu-item:has(> a[href*="/compare"]),
+  .menu-action-item:has(> a[href*="/compare"]),
+  li:has(> a[href*="/compare"]),
+  a[href*="/compare"],
+  a[onclick*="addToCompare"],
+  button[onclick*="addToCompare"],
+  a:has(> i.fa-random),
+  button:has(> i.fa-random) {
     display: none !important;
+  }
+
+  /* Fashclo-only warm sandal/cream product image background across Home & Shop cards */
+  body.theme-fashion .product-default .product-img,
+  body.theme-fashion .product-default .product-img .ratio,
+  body.theme-fashion .product-grid-card .product-grid-card-image,
+  body.theme-fashion .product-list-card .product-img,
+  body.theme-fashion .product-list-card .lazy-container,
+  body.theme-fashion .fashion-v2-prod-img-box {
+    background: #f5efe6 !important;
+    border-radius: 12px !important;
+  }
+  body.theme-fashion .product-default .product-img img,
+  body.theme-fashion .product-grid-card .product-grid-card-image img,
+  body.theme-fashion .product-list-card .product-img img,
+  body.theme-fashion .fashion-v2-prod-img-box img {
+    mix-blend-mode: multiply;
+  }
+  body.theme-fashion .product-default .btn-icon-group,
+  body.theme-fashion .product-grid-card .btn-icon-group {
+    justify-content: center !important;
   }
 </style>
 

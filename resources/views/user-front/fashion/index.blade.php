@@ -333,8 +333,9 @@
     }
     .fashion-v2-hero-mobile-img img {
       width: 100% !important;
-      height: auto !important;
-      object-fit: contain !important;
+      height: 245px !important;
+      object-fit: cover !important;
+      object-position: center center !important;
       display: block !important;
       border-radius: 14px !important;
     }
@@ -364,19 +365,35 @@
     }
   }
 
-  /* Section 2: 6-Tile Banner Strip (Reference Image 3 replacing Image 2) */
+  /* Section 2 (Below Categories): Scrollable Banner Tiles Strip with Box Shadows */
   .fashion-v2-collections {
-    padding: 46px 0 28px;
+    padding: 8px 0 42px;
     background: #ffffff;
   }
+  .fashion-v2-coll-wrap {
+    position: relative;
+  }
   .fashion-v2-coll-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 18px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: smooth;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 8px 4px 16px;
+  }
+  .fashion-v2-coll-grid::-webkit-scrollbar {
+    display: none;
   }
   .fashion-v2-coll-card {
+    flex: 0 0 calc((100% - 80px) / 6);
+    min-width: calc((100% - 80px) / 6);
+    scroll-snap-align: start;
     background: #faf3ea;
-    border: 1px solid rgba(197, 155, 95, 0.16);
+    border: 1px solid rgba(197, 155, 95, 0.22);
     border-radius: 14px;
     padding: 18px 14px 16px;
     text-align: center;
@@ -385,13 +402,46 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
+    box-shadow: 0 6px 18px rgba(24, 18, 11, 0.08);
     transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
   .fashion-v2-coll-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 10px 24px rgba(24, 18, 11, 0.08);
-    border-color: rgba(197, 155, 95, 0.45);
+    box-shadow: 0 12px 26px rgba(24, 18, 11, 0.13);
+    border-color: rgba(197, 155, 95, 0.48);
   }
+  .fashion-v2-coll-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #1f1f1f;
+    border: 1px solid rgba(22, 20, 17, 0.14);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fashion-v2-coll-arrow:hover:not(:disabled) {
+    background: #c59b5f;
+    border-color: #c59b5f;
+    color: #ffffff;
+  }
+  .fashion-v2-coll-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+  }
+  .fashion-v2-coll-arrow.prev { left: -10px; }
+  .fashion-v2-coll-arrow.next { right: -10px; }
   .fashion-v2-coll-img {
     width: 100%;
     height: 112px;
@@ -405,6 +455,7 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    mix-blend-mode: multiply;
     transition: transform 0.3s ease;
   }
   .fashion-v2-coll-card:hover .fashion-v2-coll-img img {
@@ -419,33 +470,23 @@
     color: #1f1f1f;
   }
   @media (max-width: 1199.98px) {
-    .fashion-v2-coll-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+    .fashion-v2-coll-card {
+      flex: 0 0 calc((100% - 32px) / 3);
+      min-width: calc((100% - 32px) / 3);
     }
   }
   @media (max-width: 767.98px) {
-    .fashion-v2-collections { padding: 22px 0 16px; }
+    .fashion-v2-collections { padding: 4px 0 26px; }
     .fashion-v2-coll-grid {
-      display: flex !important;
-      flex-wrap: nowrap !important;
-      overflow-x: auto !important;
-      overflow-y: hidden !important;
-      -webkit-overflow-scrolling: touch !important;
-      scroll-behavior: smooth;
-      scroll-snap-type: x proximity;
       gap: 12px;
-      padding-bottom: 6px;
-      scrollbar-width: none;
-    }
-    .fashion-v2-coll-grid::-webkit-scrollbar {
-      display: none;
+      padding: 6px 2px 14px;
     }
     .fashion-v2-coll-card {
-      flex: 0 0 142px !important;
-      min-width: 142px !important;
-      scroll-snap-align: start;
+      flex: 0 0 144px !important;
+      min-width: 144px !important;
       padding: 14px 10px 12px;
     }
+    .fashion-v2-coll-arrow { display: none !important; }
     .fashion-v2-coll-img { height: 84px; margin-bottom: 8px; }
     .fashion-v2-coll-title { font-size: 13px; }
   }
@@ -651,15 +692,20 @@
 
   /* Section 4: Flash Sale Products (Reference Image 6 UI/UX + Timer) */
   .fashion-v2-flash {
-    padding: 56px 0 68px;
+    padding: 52px 0 64px;
     background: #faf8f5;
     position: relative;
   }
   .fashion-v2-flash-wrap {
     position: relative;
   }
+  .fashion-v2-flash-slider {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
   .fashion-v2-flash-slider .slick-track {
     display: flex !important;
+    left: 0 !important;
   }
   .fashion-v2-flash-slider .slick-slide {
     height: auto !important;
@@ -668,10 +714,11 @@
     height: 100%;
   }
   .fashion-v2-flash-slider .slick-list {
-    margin: 0 -10px;
+    margin: 0 -8px !important;
+    padding: 6px 0 14px !important;
   }
   .fashion-v2-flash-slide {
-    padding: 0 10px;
+    padding: 0 8px !important;
     height: auto;
   }
   .fashion-v2-prod-card {
@@ -692,7 +739,7 @@
     position: relative;
     height: 215px;
     border-radius: 12px;
-    background: #f5f2ed;
+    background: #f5efe6;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -907,9 +954,10 @@
   .fashion-v2-flash-slider .slick-prev { left: -10px !important; right: auto !important; }
   .fashion-v2-flash-slider .slick-next { right: -10px !important; left: auto !important; }
   @media (max-width: 575.98px) {
-    .fashion-v2-flash { padding: 36px 0 46px; }
-    .fashion-v2-flash-slide { padding: 0 6px; }
-    .fashion-v2-prod-img-box { height: 160px; }
+    .fashion-v2-flash { padding: 40px 0 48px; }
+    .fashion-v2-flash-slider .slick-list { margin: 0 -6px !important; padding: 6px 0 12px !important; }
+    .fashion-v2-flash-slide { padding: 0 6px !important; }
+    .fashion-v2-prod-img-box { height: 165px; }
     .fashion-v2-flash-badge {
       font-size: 10px !important;
       padding: 4px 7px !important;
@@ -1104,14 +1152,14 @@
 
   /* Task 3: Below Category Wide Banner (Travel in Style reference style) */
   .fashion-v2-promo-banner-sec {
-    padding: 8px 0 56px;
+    padding: 12px 0 48px;
     background: #ffffff;
   }
   .fashion-v2-promo-banner-card {
     position: relative;
     border-radius: 18px;
     overflow: hidden;
-    min-height: 270px;
+    min-height: 360px;
     display: flex;
     align-items: center;
     background: #f5efe6;
@@ -1136,7 +1184,7 @@
   .fashion-v2-promo-banner-body {
     position: relative;
     z-index: 2;
-    padding: 42px 52px;
+    padding: 46px 52px;
     max-width: 520px;
   }
   .fashion-v2-promo-banner-title {
@@ -1173,11 +1221,13 @@
     filter: brightness(1.05);
   }
   @media (max-width: 767.98px) {
-    .fashion-v2-promo-banner-sec { padding: 4px 0 38px; }
-    .fashion-v2-promo-banner-card { min-height: 220px; }
-    .fashion-v2-promo-banner-body { padding: 28px 24px; }
+    .fashion-v2-promo-banner-sec { padding: 8px 0 36px; }
+    .fashion-v2-promo-banner-card { min-height: 270px; align-items: flex-end; }
+    .fashion-v2-promo-banner-img { object-position: center center !important; }
+    .fashion-v2-promo-banner-body { padding: 24px 20px; }
     .fashion-v2-promo-banner-fade {
-      background: linear-gradient(90deg, rgba(248, 244, 238, 0.92) 0%, rgba(248, 244, 238, 0.72) 65%, rgba(248, 244, 238, 0.25) 100%);
+      display: none !important;
+      opacity: 0 !important;
     }
   }
 </style>
@@ -1286,11 +1336,72 @@
     @endforeach
   @endif
 
+  @if ($ubs->category_section == 1)
+    <!-- Shop by Category Start (Displayed First Below Hero) -->
+    <section class="fashion-v2-categories">
+      <div class="container">
+        <div class="fashion-v2-section-head">
+          <div class="fashion-v2-section-title-row">
+            <h2>{{ $userSec->category_section_title ?? ($keywords['Shop by Category'] ?? __('Shop by Category')) }}</h2>
+          </div>
+          @if (!empty($userSec->category_section_subtitle))
+            <p class="fashion-v2-section-sub">{{ $userSec->category_section_subtitle }}</p>
+          @endif
+        </div>
+
+        @if (count($item_categories) == 0)
+          <h5 class="title text-center mb-20">
+            {{ $keywords['NO CATEGORIES FOUND'] ?? __('NO CATEGORIES FOUND') }}
+          </h5>
+        @else
+          @php
+            $uniqueCategories = collect($item_categories)->unique('slug')->values();
+          @endphp
+          <div class="fashion-v2-cat-wrap">
+            <button type="button" class="fashion-v2-cat-arrow prev" id="fashion-v2-cat-prev" aria-label="Previous Category" disabled>
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="fashion-v2-cat-track" id="fashion-v2-cat-slider">
+              @foreach ($uniqueCategories as $cat)
+                @php
+                  $catBgStyle = !empty($cat->category_background_image)
+                      ? "background-image: url('" . asset('assets/front/img/user/items/category_background/' . $cat->category_background_image) . "'); background-size: cover; background-position: center;"
+                      : '';
+                @endphp
+                <div class="fashion-v2-cat-slide">
+                  <a href="{{ route('front.user.shop', [getParam(), 'category=' . $cat->slug]) }}" class="fashion-v2-cat-card"
+                    @if ($catBgStyle) style="{{ $catBgStyle }}" @endif>
+                    <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
+                      data-src="{{ asset('assets/front/img/user/items/categories/' . $cat->image) }}" alt="{{ $cat->name }}">
+                    <div class="fashion-v2-cat-overlay">
+                      <h3 class="fashion-v2-cat-name">{{ $cat->name }}</h3>
+                      <span class="fashion-v2-cat-cta">
+                        {{ $keywords['Explore Now'] ?? __('Explore Now') }} <i class="fal fa-arrow-right"></i>
+                      </span>
+                    </div>
+                  </a>
+                </div>
+              @endforeach
+              <div class="fashion-v2-cat-spacer" id="fashion-v2-cat-spacer" aria-hidden="true"></div>
+            </div>
+            <button type="button" class="fashion-v2-cat-arrow next" id="fashion-v2-cat-next" aria-label="Next Category">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        @endif
+      </div>
+    </section>
+    <!-- Shop by Category End -->
+  @endif
+
   @if ($ubs->middle_banner_section == 1 && (count($banners) > 0 || count($item_categories) > 0))
-    <!-- Collection Tiles Start (Reference Image 3: 6 Dynamic Tiles from Banners + Category Fallback) -->
+    <!-- Scrollable Banner Tiles Start (Displayed Below Categories; Excludes below_category Wide Banners) -->
     @php
       $collectionTiles = collect();
       foreach ($banners as $bItem) {
+          if (!empty($bItem->position) && $bItem->position !== 'middle') {
+              continue;
+          }
           $rawColor = !empty($bItem->title_color) ? format_color($bItem->title_color) : '';
           $normalizedColor = strtolower(str_replace(' ', '', $rawColor));
           if (in_array($normalizedColor, ['#fff', '#ffffff', 'white', 'rgb(255,255,255)'], true)) {
@@ -1319,29 +1430,36 @@
               }
           }
       }
-      $collectionTiles = $collectionTiles->take(6);
     @endphp
     @if ($collectionTiles->count() > 0)
       <section class="fashion-v2-collections">
         <div class="container">
-          <div class="fashion-v2-coll-grid">
-            @foreach ($collectionTiles as $tile)
-              <a href="{{ $tile->url }}" class="fashion-v2-coll-card">
-                <div class="fashion-v2-coll-img">
-                  <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
-                    data-src="{{ $tile->img }}"
-                    alt="{{ $tile->title ?: 'Collection Banner' }}">
-                </div>
-                @if (!empty($tile->title))
-                  <h3 class="fashion-v2-coll-title" @if($tile->color) style="color: {{ $tile->color }};" @endif>{{ $tile->title }}</h3>
-                @endif
-              </a>
-            @endforeach
+          <div class="fashion-v2-coll-wrap">
+            <button type="button" class="fashion-v2-coll-arrow prev" id="fashion-v2-coll-prev" aria-label="Previous Banner" style="display: none;" disabled>
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <div class="fashion-v2-coll-grid" id="fashion-v2-coll-track">
+              @foreach ($collectionTiles as $tile)
+                <a href="{{ $tile->url }}" class="fashion-v2-coll-card">
+                  <div class="fashion-v2-coll-img">
+                    <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
+                      data-src="{{ $tile->img }}"
+                      alt="{{ $tile->title ?: 'Collection Banner' }}">
+                  </div>
+                  @if (!empty($tile->title))
+                    <h3 class="fashion-v2-coll-title" @if($tile->color) style="color: {{ $tile->color }};" @endif>{{ $tile->title }}</h3>
+                  @endif
+                </a>
+              @endforeach
+            </div>
+            <button type="button" class="fashion-v2-coll-arrow next" id="fashion-v2-coll-next" aria-label="Next Banner" style="display: none;">
+              <i class="fas fa-chevron-right"></i>
+            </button>
           </div>
         </div>
       </section>
     @endif
-    <!-- Collection Tiles End -->
+    <!-- Scrollable Banner Tiles End -->
   @endif
 
   @if (count($after_middle_banner) > 0)
@@ -1361,58 +1479,6 @@
         @endif
       @endif
     @endforeach
-  @endif
-
-  @if ($ubs->category_section == 1)
-    <!-- Shop by Category Start (Reference Image 4) -->
-    <section class="fashion-v2-categories">
-      <div class="container">
-        <div class="fashion-v2-section-head">
-          <div class="fashion-v2-section-title-row">
-            <h2>{{ $userSec->category_section_title ?? ($keywords['Shop by Category'] ?? __('Shop by Category')) }}</h2>
-          </div>
-          @if (!empty($userSec->category_section_subtitle))
-            <p class="fashion-v2-section-sub">{{ $userSec->category_section_subtitle }}</p>
-          @endif
-        </div>
-
-        @if (count($item_categories) == 0)
-          <h5 class="title text-center mb-20">
-            {{ $keywords['NO CATEGORIES FOUND'] ?? __('NO CATEGORIES FOUND') }}
-          </h5>
-        @else
-          @php
-            $uniqueCategories = collect($item_categories)->unique('slug')->values();
-          @endphp
-          <div class="fashion-v2-cat-wrap">
-            <button type="button" class="fashion-v2-cat-arrow prev" id="fashion-v2-cat-prev" aria-label="Previous Category" disabled>
-              <i class="fas fa-chevron-left"></i>
-            </button>
-            <div class="fashion-v2-cat-track" id="fashion-v2-cat-slider">
-              @foreach ($uniqueCategories as $cat)
-                <div class="fashion-v2-cat-slide">
-                  <a href="{{ route('front.user.shop', [getParam(), 'category=' . $cat->slug]) }}" class="fashion-v2-cat-card">
-                    <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
-                      data-src="{{ asset('assets/front/img/user/items/categories/' . $cat->image) }}" alt="{{ $cat->name }}">
-                    <div class="fashion-v2-cat-overlay">
-                      <h3 class="fashion-v2-cat-name">{{ $cat->name }}</h3>
-                      <span class="fashion-v2-cat-cta">
-                        {{ $keywords['Explore Now'] ?? __('Explore Now') }} <i class="fal fa-arrow-right"></i>
-                      </span>
-                    </div>
-                  </a>
-                </div>
-              @endforeach
-              <div class="fashion-v2-cat-spacer" id="fashion-v2-cat-spacer" aria-hidden="true"></div>
-            </div>
-            <button type="button" class="fashion-v2-cat-arrow next" id="fashion-v2-cat-next" aria-label="Next Category">
-              <i class="fas fa-chevron-right"></i>
-            </button>
-          </div>
-        @endif
-      </div>
-    </section>
-    <!-- Shop by Category End -->
   @endif
 
   @php
@@ -1718,6 +1784,34 @@
         prevArrow: '<button type="button" class="slick-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>',
         nextArrow: '<button type="button" class="slick-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>'
       });
+    }
+
+    // Scrollable Banner Tiles Strip (displays >6 banners smoothly)
+    var collTrack = document.getElementById('fashion-v2-coll-track');
+    var collPrevBtn = document.getElementById('fashion-v2-coll-prev');
+    var collNextBtn = document.getElementById('fashion-v2-coll-next');
+    if (collTrack && collPrevBtn && collNextBtn) {
+      var syncCollArrows = function() {
+        var maxScroll = collTrack.scrollWidth - collTrack.clientWidth;
+        var hasOverflow = maxScroll > 6 && window.innerWidth >= 768;
+        collPrevBtn.style.display = hasOverflow ? 'inline-flex' : 'none';
+        collNextBtn.style.display = hasOverflow ? 'inline-flex' : 'none';
+        if (hasOverflow) {
+          var pos = Math.abs(collTrack.scrollLeft);
+          collPrevBtn.disabled = pos <= 6;
+          collNextBtn.disabled = pos >= (maxScroll - 6);
+        }
+      };
+      var scrollCollTrack = function(dir) {
+        var step = collTrack.clientWidth || 400;
+        collTrack.scrollBy({ left: (isRtl ? -dir : dir) * step, behavior: 'smooth' });
+      };
+      collPrevBtn.addEventListener('click', function() { scrollCollTrack(-1); });
+      collNextBtn.addEventListener('click', function() { scrollCollTrack(1); });
+      collTrack.addEventListener('scroll', syncCollArrows, { passive: true });
+      window.addEventListener('load', syncCollArrows);
+      window.addEventListener('resize', syncCollArrows);
+      syncCollArrows();
     }
 
     // Shop by Category Track (page-based smooth scroll + snap so categories never repeat mid-scroll)

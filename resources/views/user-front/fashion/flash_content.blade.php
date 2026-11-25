@@ -114,12 +114,6 @@
                        title="{{ $keywords['Quick View'] ?? __('Quick View') }}" href="javascript:void(0)">
                        <i class="fal fa-eye"></i>
                      </a>
-                     <a class="btn-action-circle"
-                       onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                       data-bs-toggle="tooltip" data-bs-placement="top"
-                       title="{{ $keywords['Compare'] ?? __('Compare') }}" href="javascript:void(0)">
-                       <i class="fal fa-random"></i>
-                     </a>
                      @if ($shop_settings->catalog_mode != 1)
                        @if (!empty($item->type) && $item->type == 'digital')
                          <a class="btn-action-circle"

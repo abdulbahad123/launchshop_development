@@ -64,12 +64,22 @@
                 {{-- Image Part --}}
                 <div class="row">
                   @php
-                    $allow_background_image_theme = ['pet'];
+                    $allow_background_image_theme = ['pet', 'fashion'];
                   @endphp
                   @if (in_array($userBs->theme, $allow_background_image_theme))
                     <div class="col-md-6 mb-4">
                       <div class="form-group p-0">
-                        <label class="font-weight-bold mb-2 d-block" style="font-size: 14px;">{{ __('Category Background Image') }} <span class="text-danger">*</span></label>
+                        <label class="font-weight-bold mb-2 d-block" style="font-size: 14px;">{{ __('Category Background Image') }}
+                          @if ($userBs->theme == 'pet')
+                            <span class="text-danger">*</span>
+                          @else
+                            <span class="text-muted font-weight-normal">({{ __('Optional') }})</span>
+                          @endif
+                        </label>
+                        <p class="recommended-size-highlight">
+                          <i class="fas fa-info-circle"></i>
+                          {{ $userBs->theme == 'pet' ? __('Recommended Image size : 120X190') : __('Recommended Image size : 400 x 300') }}
+                        </p>
                         <div class="p-3 text-center d-inline-block" style="border: 1px dashed rgba(13, 110, 253, 0.3); border-radius: 12px; background: rgba(13, 110, 253, 0.02); position: relative;">
                           <div class="showImage2 mb-2">
                             <img src="{{ $data->category_background_image ? asset('assets/front/img/user/items/category_background/' . $data->category_background_image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -89,14 +99,7 @@
                           </div>
                           <input type="hidden" name="ai_generated_bg_image" id="ai_generated_bg_image" value="">
                         </div>
-                        @if ($userBs->theme == 'pet')
-                          <p class="text-muted mt-2 mb-0" style="font-size: 13px;">{{ __('Recommended Image size : 120X190') }}</p>
-                        @elseif ($userBs->theme == 'jewellery')
-                          <p class="text-muted mt-2 mb-0" style="font-size: 13px;">{{ __('Recommended Image size : 220x340') }}</p>
-                        @else
-                          <p class="text-muted mt-2 mb-0" style="font-size: 13px;">{{ __('Recommended Image size : 100X100') }}</p>
-                        @endif
-                        <p id="errbackground_image" class="mb-0 text-danger em"></p>
+                        <p id="errbackground_image" class="mt-2 mb-0 text-danger em"></p>
                       </div>
                     </div>
                   @endif

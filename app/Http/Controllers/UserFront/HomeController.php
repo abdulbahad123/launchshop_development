@@ -159,7 +159,6 @@ class HomeController extends Controller
             $data['banners'] = Banner::where('language_id', $userCurrentLang->id)
                 ->where([['user_id', $user->id], ['position', 'middle']])
                 ->orderBy('serial_number', 'asc')
-                ->limit(6)
                 ->get();
 
             $data['below_category_banners'] = Banner::where('language_id', $userCurrentLang->id)
