@@ -152,19 +152,6 @@
                               <span class="line"></span>
 
                               <div class="btn-icon-group btn-inline btn-center-position">
-                                @if ($shop_settings->catalog_mode != 1)
-                                  <a class="btn btn-icon rounded-pill cart-link cursor-pointer hover-show"
-                                    data-title="{{ $itemContent->title }}"
-                                    data-current_price="{{ $product_details->current_price }}"
-                                    data-item_id="{{ $product_details->id }}" data-language_id="{{ $uLang }}"
-                                    data-totalVari="{{ check_variation($product_details->id) }}"
-                                    data-variations="{{ check_variation($product_details->id) > 0 ? 'yes' : null }}"
-                                    data-href="{{ route('front.user.add.cart', ['id' => $product_details->id, getParam()]) }}"
-                                    data-bs-toggle="tooltip" data-bs-placement="top"
-                                    title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}"><i
-                                      class="far fa-shopping-cart "></i></a>
-                                @endif
-
                                 <a href="javascript:void(0)"
                                   class="btn btn-icon hover-show rounded-pill quick-view-link" data-bs-toggle="tooltip"
                                   data-bs-placement="top" data-slug="{{ $itemContent->slug }}"
@@ -218,12 +205,25 @@
                                 @endif
                               </div>
                               @if ($shop_settings->item_rating_system == 1)
-                                <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center mb-10">
                                   <div class="product-ratings rate text-xsm">
                                     <div class="rating" style="width:{{ $product_details->rating * 20 }}%"></div>
                                   </div>
                                   <span class="ratings-total">({{ reviewCount($product_details->id) }})</span>
                                 </div>
+                              @endif
+                              @if ($shop_settings->catalog_mode != 1)
+                                <a class="fashion-card-add-cart-btn cart-link cursor-pointer"
+                                  data-title="{{ $itemContent->title }}"
+                                  data-current_price="{{ $flash_status == true ? $product_current_price : $product_details->current_price }}"
+                                  data-item_id="{{ $product_details->id }}" data-language_id="{{ $uLang }}"
+                                  data-totalVari="{{ check_variation($product_details->id) }}"
+                                  data-variations="{{ check_variation($product_details->id) > 0 ? 'yes' : null }}"
+                                  data-href="{{ route('front.user.add.cart', ['id' => $product_details->id, getParam()]) }}"
+                                  href="javascript:void(0)">
+                                  <i class="fas fa-shopping-cart"></i>
+                                  <span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
+                                </a>
                               @endif
                             </div>
 

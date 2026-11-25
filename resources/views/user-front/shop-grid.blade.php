@@ -54,7 +54,7 @@
 
         <div class="btn-icon-group btn-inline">
 
-          @if ($shop_settings->catalog_mode != 1)
+          @if (($userBs->theme ?? '') != 'fashion' && $shop_settings->catalog_mode != 1)
             <a class=" btn btn-icon radius-sm cart-link cursor-pointer " data-title="{{ $item->title }}"
               data-current_price="{{ currency_converter($product_current_price) }}" data-item_id="{{ $item->item_id }}"
               data-language_id="{{ $uLang }}" data-totalVari="{{ check_variation($item->item_id) }}"
@@ -81,6 +81,17 @@
             title="{{ $keywords['Add to Wishlist'] ?? __('Add to Wishlist') }}"><i class="fal fa-heart"></i></a>
 
         </div>
+        @if (($userBs->theme ?? '') == 'fashion' && $shop_settings->catalog_mode != 1)
+          <a class="fashion-card-add-cart-btn cart-link cursor-pointer" data-title="{{ $item->title }}"
+            data-current_price="{{ currency_converter($product_current_price) }}" data-item_id="{{ $item->item_id }}"
+            data-language_id="{{ $uLang }}" data-totalVari="{{ check_variation($item->item_id) }}"
+            data-variations="{{ check_variation($item->item_id) > 0 ? 'yes' : null }}"
+            data-href="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
+            href="javascript:void(0)">
+            <i class="fas fa-shopping-cart"></i>
+            <span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
+          </a>
+        @endif
         @php
           $item_label = DB::table('labels')->where('id', $item->label_id)->first();
           $label = $item_label->name ?? null;

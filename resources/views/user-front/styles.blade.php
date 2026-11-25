@@ -4054,12 +4054,23 @@ html body #show-products > [class*="col-"] > .product-list-card {
 html body.theme-fashion .product-default.product-default-3,
 html body.theme-fashion .product-default.product-grid-card,
 html body.theme-fashion .product-default.product-center,
-html body.theme-fashion .product-default.product-list-card {
+html body.theme-fashion .product-default.product-list-card,
+html body.theme-fashion .fashion-v2-prod-card {
   background: #ffffff !important;
-  border: 1px solid #ece6dd !important;
+  border: 1px solid #efe9df !important;
   border-radius: 16px !important;
   padding: 10px !important;
   overflow: hidden !important;
+  box-shadow: 0 8px 24px rgba(24, 18, 11, 0.08) !important;
+  transition: box-shadow 0.25s ease, transform 0.25s ease !important;
+}
+
+html body.theme-fashion .product-default.product-default-3:hover,
+html body.theme-fashion .product-default.product-grid-card:hover,
+html body.theme-fashion .product-default.product-center:hover,
+html body.theme-fashion .product-default.product-list-card:hover,
+html body.theme-fashion .fashion-v2-prod-card:hover {
+  box-shadow: 0 14px 32px rgba(24, 18, 11, 0.13) !important;
 }
 
 html body.theme-fashion .product-default.product-default-3 .product-img,
@@ -4123,10 +4134,87 @@ html body.theme-fashion .product-default-3 .product-img .btn-icon-group {
   border-top: none !important;
 }
 
+/* Fashclo only: Hide small Add-to-Cart icon button inside card icon group and show full-width pill Add to Cart CTA */
+html body.theme-fashion .product-default-3 .btn-icon-group a.cart-link,
+html body.theme-fashion .product-grid-card .btn-icon-group a.cart-link,
+html body.theme-fashion .fashion-v2-hover-actions a.cart-link {
+  display: none !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-details,
+html body.theme-fashion .fashion-v2-prod-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-details {
+  flex: 1 1 auto !important;
+  justify-content: flex-start !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-title,
+html body.theme-fashion .product-default.product-default-3 .product-price {
+  width: 100% !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-details > div:last-of-type,
+html body.theme-fashion .fashion-v2-prod-card .fashion-v2-prod-rating,
+html body.theme-fashion .fashion-v2-prod-card .fashion-v2-prod-price {
+  margin-bottom: 10px !important;
+}
+
+html body.theme-fashion .product-default.product-grid-card .fashion-card-add-cart-btn {
+  margin-top: 8px !important;
+}
+
+html body.theme-fashion a.fashion-card-add-cart-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin-top: auto !important;
+  padding: 10px 14px !important;
+  border-radius: 999px !important;
+  background: #2f2009 !important;
+  color: #ffffff !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  text-decoration: none !important;
+  border: none !important;
+  cursor: pointer !important;
+  box-shadow: 0 4px 12px rgba(47, 32, 9, 0.22) !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+  order: 4 !important;
+}
+
+html body.theme-fashion a.fashion-card-add-cart-btn i {
+  color: #e6b85c !important;
+  font-size: 13px !important;
+}
+
+html body.theme-fashion a.fashion-card-add-cart-btn:hover {
+  background: #1f1404 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
 /* Remove yellow decorative line under Fashclo product image on mobile view only */
 @media only screen and (max-width: 767.98px) {
   html body.theme-fashion .product-default-3 .product-img .line {
     display: none !important;
+  }
+}
+
+@media only screen and (max-width: 575.98px) {
+  html body.theme-fashion a.fashion-card-add-cart-btn {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    gap: 6px !important;
   }
 }
 

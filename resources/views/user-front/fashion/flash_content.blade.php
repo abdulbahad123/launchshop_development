@@ -114,27 +114,6 @@
                        title="{{ $keywords['Quick View'] ?? __('Quick View') }}" href="javascript:void(0)">
                        <i class="fal fa-eye"></i>
                      </a>
-                     @if ($shop_settings->catalog_mode != 1)
-                       @if (!empty($item->type) && $item->type == 'digital')
-                         <a class="btn-action-circle"
-                           href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
-                           data-bs-toggle="tooltip" data-bs-placement="top"
-                           title="{{ $keywords['View'] ?? __('View') }}">
-                           <i class="fal fa-shopping-bag"></i>
-                         </a>
-                       @else
-                         <a class="btn-action-circle cart-link"
-                           data-title="{{ $item->title }}" data-current_price="{{ $current_price }}"
-                           data-item_id="{{ $item->item_id }}" data-language_id="{{ $uLang }}"
-                           data-totalVari="{{ check_variation($item->item_id) }}"
-                           data-variations="{{ check_variation($item->item_id) > 0 ? 'yes' : null }}"
-                           data-href="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
-                           data-bs-toggle="tooltip" data-bs-placement="top"
-                           title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}" href="javascript:void(0)">
-                           <i class="fal fa-shopping-bag"></i>
-                         </a>
-                       @endif
-                     @endif
                    </div>
                  </div>
 
@@ -157,12 +136,32 @@
                  </div>
 
                  @if ($shop_settings->item_rating_system == 1)
-                   <div class="fashion-v2-prod-rating">
+                   <div class="fashion-v2-prod-rating mb-10">
                      <div class="product-ratings rate text-xsm">
                        <div class="rating" style="width:{{ $item->rating * 20 }}%"></div>
                      </div>
                      <span class="ratings-total">({{ reviewCount($item->item_id) }})</span>
                    </div>
+                 @endif
+                 @if ($shop_settings->catalog_mode != 1)
+                   @if (!empty($item->type) && $item->type == 'digital')
+                     <a class="fashion-card-add-cart-btn"
+                       href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}">
+                       <i class="fas fa-shopping-bag"></i>
+                       <span>{{ $keywords['View'] ?? __('View') }}</span>
+                     </a>
+                   @else
+                     <a class="fashion-card-add-cart-btn cart-link cursor-pointer"
+                       data-title="{{ $item->title }}" data-current_price="{{ $current_price }}"
+                       data-item_id="{{ $item->item_id }}" data-language_id="{{ $uLang }}"
+                       data-totalVari="{{ check_variation($item->item_id) }}"
+                       data-variations="{{ check_variation($item->item_id) > 0 ? 'yes' : null }}"
+                       data-href="{{ route('front.user.add.cart', ['id' => $item->item_id, getParam()]) }}"
+                       href="javascript:void(0)">
+                       <i class="fas fa-shopping-cart"></i>
+                       <span>{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}</span>
+                     </a>
+                   @endif
                  @endif
                </div>
              </div>
