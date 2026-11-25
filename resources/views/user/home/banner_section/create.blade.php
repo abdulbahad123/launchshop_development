@@ -66,6 +66,9 @@
                     <option value='bottom_middle'>{{ __('Bottom Middle') }} </option>
                   @endif
                 </select>
+                @if ($userBs->theme === 'fashion')
+                  <small class="form-text text-info mt-1">{{ __('Choose "Middle (6 Collection Tiles)" for the 6 top tiles strip, or "Below Category Banner (Wide)" for the full-width banner below Categories.') }}</small>
+                @endif
                 <p id="errbanner_position" class="mt-2 mb-0 text-danger em"></p>
               </div>
             </div>

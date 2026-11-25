@@ -17,6 +17,13 @@
 @endphp
 
 <style>
+  @if ($isFashionTheme)
+    body.theme-fashion .header.header-fixed {
+      background: #ffffff !important;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
+    }
+  @endif
+
   /* Theme-specific Breadcrumb Top Clearance for Laptop / Desktop (min-width: 992px) */
   @media (min-width: 992px) {
     .theme-pet .page-title-area.header-next {
@@ -24,8 +31,9 @@
       padding-bottom: 50px !important;
     }
     .theme-fashion .page-title-area.header-next {
-      padding-top: 175px !important;
-      padding-bottom: 55px !important;
+      margin-top: 112px !important;
+      padding-top: 48px !important;
+      padding-bottom: 48px !important;
     }
     .theme-furniture .page-title-area.header-next {
       padding-top: 145px !important;
@@ -77,8 +85,9 @@
       padding-bottom: 25px !important;
     }
     .theme-fashion .page-title-area.header-next {
-      padding-top: 115px !important;
-      padding-bottom: 25px !important;
+      margin-top: 56px !important;
+      padding-top: 30px !important;
+      padding-bottom: 30px !important;
     }
     .theme-furniture .page-title-area.header-next {
       padding-top: 105px !important;
@@ -159,3 +168,28 @@
     </div>
   </div>
 </div>
+@if ($isFashionTheme)
+<script>
+  (function() {
+    function adjustFashionBreadcrumbOffset() {
+      var banner = document.querySelector('.theme-fashion .page-title-area.header-next');
+      var header = document.querySelector('header.header');
+      var mobileNav = document.querySelector('.mobile-navbar');
+      if (!banner) return;
+      var headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
+      var mobileH = mobileNav ? Math.round(mobileNav.getBoundingClientRect().height) : 0;
+      var offset = Math.max(headerH, mobileH);
+      if (offset > 0) {
+        banner.style.setProperty('margin-top', offset + 'px', 'important');
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', adjustFashionBreadcrumbOffset);
+    } else {
+      adjustFashionBreadcrumbOffset();
+    }
+    window.addEventListener('load', adjustFashionBreadcrumbOffset);
+    window.addEventListener('resize', adjustFashionBreadcrumbOffset);
+  })();
+</script>
+@endif

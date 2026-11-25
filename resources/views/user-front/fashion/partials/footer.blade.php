@@ -86,23 +86,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    text-align: center;
     gap: 12px;
-  }
-  .fashion-v2-copy-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  .fashion-v2-copy-links a {
-    color: #4f4a44;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .fashion-v2-copy-links a:hover {
-    color: #c59b5f;
-    text-decoration: underline;
   }
   body.theme-fashion .go-top {
     background: #c59b5f !important;
@@ -179,21 +165,74 @@
 
         <div class="col-xl-2 col-lg-2 col-md-6 col-6">
           <div class="fashion-v2-footer-widget">
-            <h4>{{ @$footer->useful_links_title ?? ($keywords['Customer Service'] ?? __('Customer Service')) }}</h4>
+            <h4>{{ @$footer->useful_links_title ?? ($keywords['Useful Links'] ?? __('Useful Links')) }}</h4>
+            @php
+              $fashionPolicyDefs = [
+                  'privacy-policy' => [
+                      'label' => $keywords['Privacy Policy'] ?? __('Privacy Policy'),
+                      'url'   => route('front.user.privacy_policy', getParam()),
+                  ],
+                  'terms-and-conditions' => [
+                      'label' => $keywords['Terms & Conditions'] ?? __('Terms & Conditions'),
+                      'url'   => route('front.user.terms_conditions', getParam()),
+                  ],
+                  'refund-policy' => [
+                      'label' => $keywords['Cancellation & Refund Policy'] ?? __('Cancellation & Refund Policy'),
+                      'url'   => route('front.user.refund_policy', getParam()),
+                  ],
+                  'shipping-policy' => [
+                      'label' => $keywords['Shipping & Delivery Policy'] ?? __('Shipping & Delivery Policy'),
+                      'url'   => route('front.user.shipping_policy', getParam()),
+                  ],
+              ];
+
+              $dbActivePages = collect([]);
+              if (!empty($user) && !empty($userCurrentLang)) {
+                  $dbActivePages = \App\Models\User\UserPage::join('user_page_contents', 'user_page_contents.page_id', '=', 'user_pages.id')
+                      ->where('user_pages.user_id', $user->id)
+                      ->where('user_pages.status', 1)
+                      ->where('user_page_contents.language_id', $userCurrentLang->id)
+                      ->select('user_page_contents.title', 'user_page_contents.slug')
+                      ->orderBy('user_pages.serial_number', 'asc')
+                      ->get();
+              }
+
+              $fashionUsefulLinks = collect([]);
+              $matchedSlugs = [];
+
+              foreach ($fashionPolicyDefs as $pSlug => $pDef) {
+                  $matchedPage = $dbActivePages->first(function ($pg) use ($pSlug) {
+                      return strtolower((string) $pg->slug) === $pSlug || \Illuminate\Support\Str::contains(strtolower((string) $pg->slug), $pSlug);
+                  });
+                  if ($matchedPage) {
+                      $matchedSlugs[] = $matchedPage->slug;
+                      $fashionUsefulLinks->push((object)[
+                          'name' => $matchedPage->title,
+                          'url'  => $pDef['url'],
+                      ]);
+                  } else {
+                      $fashionUsefulLinks->push((object)[
+                          'name' => $pDef['label'],
+                          'url'  => $pDef['url'],
+                      ]);
+                  }
+              }
+
+              foreach ($dbActivePages as $extraPage) {
+                  if (!in_array($extraPage->slug, $matchedSlugs, true)) {
+                      $fashionUsefulLinks->push((object)[
+                          'name' => $extraPage->title,
+                          'url'  => route('front.user.custom.page', [getParam(), $extraPage->slug]),
+                      ]);
+                  }
+              }
+            @endphp
             <ul class="fashion-v2-footer-list">
-              @if (count($ulinks) > 0)
-                @foreach ($ulinks->take(5) as $link)
-                  <li>
-                    <a href="{{ $link->url }}">{{ $link->name }}</a>
-                  </li>
-                @endforeach
-              @else
-                <li><a href="{{ route('front.user.faq', getParam()) }}">{{ $keywords['FAQ'] ?? __('FAQs') }}</a></li>
-                <li><a href="{{ route('front.user.shipping_policy', getParam()) }}">{{ $keywords['Shipping Policy'] ?? __('Shipping Policy') }}</a></li>
-                <li><a href="{{ route('front.user.refund_policy', getParam()) }}">{{ $keywords['Return Policy'] ?? __('Return Policy') }}</a></li>
-                <li><a href="{{ route('customer.orders', getParam()) }}">{{ $keywords['Track Order'] ?? __('Track Order') }}</a></li>
-                <li><a href="{{ route('front.user.contact', getParam()) }}">{{ $keywords['Contact Us'] ?? __('Contact Us') }}</a></li>
-              @endif
+              @foreach ($fashionUsefulLinks->take(6) as $fUsefulLink)
+                <li>
+                  <a href="{{ $fUsefulLink->url }}">{{ $fUsefulLink->name }}</a>
+                </li>
+              @endforeach
             </ul>
           </div>
         </div>
@@ -228,11 +267,6 @@
             {!! replaceBaseUrl($footer->copyright_text ?? null) ?: ('&copy; ' . date('Y') . ' ' . ($userBs->website_title ?? 'FASHCLO') . '. All rights reserved.') !!}
             <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span>
           </span>
-        </div>
-        <div class="fashion-v2-copy-links">
-          <a href="{{ route('front.user.privacy_policy', getParam()) }}">{{ $keywords['Privacy Policy'] ?? __('Privacy Policy') }}</a>
-          <span>|</span>
-          <a href="{{ route('front.user.terms_conditions', getParam()) }}">{{ $keywords['Terms & Conditions'] ?? __('Terms & Conditions') }}</a>
         </div>
       </div>
     </div>

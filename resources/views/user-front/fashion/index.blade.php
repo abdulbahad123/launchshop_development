@@ -25,6 +25,12 @@
     box-shadow: 0 2px 14px rgba(15, 23, 42, 0.06);
   }
 
+  /* Keep Fashclo fixed header cleanly white so banner never bleeds behind top bar */
+  body.theme-fashion .header.header-fixed {
+    background: #ffffff !important;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+  }
+
   /* Hero Section (Reference Image 1) */
   .fashion-v2-hero {
     position: relative;
@@ -35,9 +41,12 @@
     border: 0 !important;
     margin-top: 112px;
   }
+  .fashion-v2-hero-slider {
+    touch-action: pan-y;
+  }
   @media (max-width: 1199.98px) {
     .fashion-v2-hero {
-      margin-top: 68px;
+      margin-top: 56px !important;
     }
   }
   .fashion-v2-hero-slider,
@@ -223,14 +232,14 @@
     transform: scale(1.22);
   }
   @media (max-width: 991.98px) {
-    .fashion-v2-hero-slide { min-height: 440px; }
+    .fashion-v2-hero-slide { min-height: 410px; }
     .fashion-v2-hero-slider .slick-prev { left: 12px !important; }
     .fashion-v2-hero-slider .slick-next { right: 12px !important; }
   }
   @media (max-width: 575.98px) {
-    .fashion-v2-hero-slide { min-height: 390px; }
-    .fashion-v2-hero-inner { padding: 48px 0 64px; }
-    .fashion-v2-hero-slider .slick-arrow { width: 36px !important; height: 36px !important; }
+    .fashion-v2-hero-slide { min-height: 290px; }
+    .fashion-v2-hero-inner { padding: 36px 0 54px; }
+    .fashion-v2-hero-slider .slick-arrow { width: 34px !important; height: 34px !important; }
   }
 
   /* Section 2: 6-Tile Banner Strip (Reference Image 3 replacing Image 2) */
@@ -288,19 +297,35 @@
     color: #1f1f1f;
   }
   @media (max-width: 1199.98px) {
-    .fashion-v2-coll-grid,
-    .fashion-v2-coll-grid.is-fewer-tiles {
+    .fashion-v2-coll-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  @media (max-width: 575.98px) {
-    .fashion-v2-collections { padding: 28px 0 18px; }
-    .fashion-v2-coll-grid,
-    .fashion-v2-coll-grid.is-fewer-tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 767.98px) {
+    .fashion-v2-collections { padding: 22px 0 16px; }
+    .fashion-v2-coll-grid {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      scroll-behavior: smooth;
+      scroll-snap-type: x proximity;
       gap: 12px;
+      padding-bottom: 6px;
+      scrollbar-width: none;
     }
-    .fashion-v2-coll-img { height: 92px; }
+    .fashion-v2-coll-grid::-webkit-scrollbar {
+      display: none;
+    }
+    .fashion-v2-coll-card {
+      flex: 0 0 142px !important;
+      min-width: 142px !important;
+      scroll-snap-align: start;
+      padding: 14px 10px 12px;
+    }
+    .fashion-v2-coll-img { height: 84px; margin-bottom: 8px; }
+    .fashion-v2-coll-title { font-size: 13px; }
   }
 
   /* Shared Centered Heading with Flanking Lines (Reference Images 4 & 6) */
@@ -409,6 +434,42 @@
   .fashion-v2-cat-card:hover .fashion-v2-cat-cta i {
     transform: translateX(3px);
   }
+  .fashion-v2-cat-slider {
+    position: relative;
+  }
+  .fashion-v2-cat-slider .slick-arrow {
+    position: absolute !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    z-index: 6 !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    color: #1f1f1f !important;
+    border: 1px solid rgba(22, 20, 17, 0.14) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .fashion-v2-cat-slider .slick-arrow:hover {
+    background: #c59b5f !important;
+    border-color: #c59b5f !important;
+    color: #ffffff !important;
+  }
+  .fashion-v2-cat-slider .slick-prev { left: -12px !important; right: auto !important; }
+  .fashion-v2-cat-slider .slick-next { right: -12px !important; left: auto !important; }
+  .fashion-v2-cat-slider .slick-prev::before,
+  .fashion-v2-cat-slider .slick-next::before {
+    display: none !important;
+    content: none !important;
+  }
   .fashion-v2-cat-slider .slick-dots {
     display: flex !important;
     justify-content: center;
@@ -430,6 +491,21 @@
     background: #c59b5f;
     width: 22px;
     border-radius: 99px;
+  }
+  @media (max-width: 767.98px) {
+    .fashion-v2-cat-slider .slick-prev,
+    .fashion-v2-cat-slider .slick-next,
+    .fashion-v2-cat-slider .slick-arrow {
+      display: inline-flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      width: 32px !important;
+      height: 32px !important;
+      font-size: 12px !important;
+    }
+    .fashion-v2-cat-slider .slick-prev { left: 4px !important; }
+    .fashion-v2-cat-slider .slick-next { right: 4px !important; }
   }
   @media (max-width: 575.98px) {
     .fashion-v2-categories { padding: 26px 0 44px; }
@@ -786,20 +862,12 @@
   }
   .fashion-v2-newsletter-bg {
     position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 56%;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: center;
     z-index: 0;
-  }
-  .fashion-v2-newsletter-fade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, #1d1c1a 0%, #1d1c1a 46%, rgba(29, 28, 26, 0.55) 72%, rgba(29, 28, 26, 0.08) 100%);
-    z-index: 1;
-    pointer-events: none;
   }
   .fashion-v2-newsletter-content {
     position: relative;
@@ -1070,9 +1138,14 @@
     @php
       $collectionTiles = collect();
       foreach ($banners as $bItem) {
+          $rawColor = !empty($bItem->title_color) ? format_color($bItem->title_color) : '';
+          $normalizedColor = strtolower(str_replace(' ', '', $rawColor));
+          if (in_array($normalizedColor, ['#fff', '#ffffff', 'white', 'rgb(255,255,255)'], true)) {
+              $rawColor = '';
+          }
           $collectionTiles->push((object)[
               'title' => $bItem->title ?: ($bItem->subtitle ?: ''),
-              'color' => !empty($bItem->title_color) ? format_color($bItem->title_color) : '',
+              'color' => $rawColor,
               'url'   => !empty($bItem->banner_url) ? $bItem->banner_url : route('front.user.shop', getParam()),
               'img'   => asset('assets/front/img/user/banners/' . $bItem->banner_img),
           ]);
@@ -1093,6 +1166,7 @@
               }
           }
       }
+      $collectionTiles = $collectionTiles->take(6);
     @endphp
     @if ($collectionTiles->count() > 0)
       <section class="fashion-v2-collections">
@@ -1348,7 +1422,6 @@
     <section class="fashion-v2-newsletter-banner">
       <img class="fashion-v2-newsletter-bg lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
         data-src="{{ $newsletterBannerBg }}" alt="Newsletter Banner">
-      <div class="fashion-v2-newsletter-fade"></div>
       <div class="container position-relative" style="z-index: 2;">
         <div class="fashion-v2-newsletter-content">
           <span class="fashion-v2-newsletter-kicker">{{ @$footer->subscriber_title ?? ($keywords['Join Our Newsletter'] ?? __('JOIN OUR NEWSLETTER')) }}</span>
@@ -1444,17 +1517,20 @@
     function adjustFashionHeroOffset() {
       var hero = document.querySelector('.fashion-v2-hero');
       var header = document.querySelector('header.header');
-      if (hero && header) {
-        var h = Math.round(header.getBoundingClientRect().height);
+      var mobileNav = document.querySelector('.mobile-navbar');
+      if (hero) {
+        var headerH = header ? Math.round(header.getBoundingClientRect().height) : 0;
+        var mobileH = mobileNav ? Math.round(mobileNav.getBoundingClientRect().height) : 0;
+        var h = Math.max(headerH, mobileH);
         if (h > 0) {
-          hero.style.marginTop = h + 'px';
+          hero.style.setProperty('margin-top', h + 'px', 'important');
         }
       }
     }
     adjustFashionHeroOffset();
     $(window).on('load resize', adjustFashionHeroOffset);
 
-    // Task 1: Hero Slider
+    // Task 1: Hero Slider (smooth horizontal slide on mobile & desktop)
     var $hero = $('#fashion-v2-hero-slider');
     if ($hero.length && !$hero.hasClass('slick-initialized')) {
       var slideCount = $hero.children().length;
@@ -1465,32 +1541,46 @@
         dots: slideCount > 1,
         autoplay: slideCount > 1,
         autoplaySpeed: 5500,
-        speed: 650,
-        fade: true,
-        cssEase: 'ease-in-out',
+        speed: 550,
+        fade: false,
+        cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
+        swipe: true,
+        touchMove: true,
+        draggable: true,
+        touchThreshold: 12,
+        waitForAnimate: false,
         rtl: isRtl,
         prevArrow: '<button type="button" class="slick-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>',
         nextArrow: '<button type="button" class="slick-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>'
       });
     }
 
-    // Shop by Category Slider (4 columns desktop matching Reference Image 4)
+    // Shop by Category Slider (smooth scroll + left/right chevron buttons on desktop & mobile)
     var $catSlider = $('#fashion-v2-cat-slider');
     if ($catSlider.length && !$catSlider.hasClass('slick-initialized')) {
       var catCount = $catSlider.children().length;
       $catSlider.slick({
         slidesToShow: 4,
         slidesToScroll: 1,
-        arrows: false,
-        dots: catCount > 4,
+        arrows: catCount > 4,
+        dots: false,
         autoplay: catCount > 4,
         autoplaySpeed: 3500,
+        speed: 550,
+        cssEase: 'cubic-bezier(0.25, 1, 0.5, 1)',
         infinite: catCount > 4,
+        swipe: true,
+        touchMove: true,
+        draggable: true,
         swipeToSlide: true,
+        touchThreshold: 20,
+        waitForAnimate: false,
         rtl: isRtl,
+        prevArrow: '<button type="button" class="slick-prev" aria-label="Previous Category"><i class="fas fa-chevron-left"></i></button>',
+        nextArrow: '<button type="button" class="slick-next" aria-label="Next Category"><i class="fas fa-chevron-right"></i></button>',
         responsive: [
-          { breakpoint: 1200, settings: { slidesToShow: 3, dots: catCount > 3, infinite: catCount > 3 } },
-          { breakpoint: 768, settings: { slidesToShow: 2, dots: catCount > 2, infinite: catCount > 2 } }
+          { breakpoint: 1200, settings: { slidesToShow: 3, arrows: catCount > 3, dots: false, infinite: catCount > 3 } },
+          { breakpoint: 768, settings: { slidesToShow: 2, arrows: catCount > 2, dots: false, infinite: catCount > 2 } }
         ]
       });
     }
