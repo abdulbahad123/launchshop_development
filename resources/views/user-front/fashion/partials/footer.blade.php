@@ -1,155 +1,244 @@
-<!-- Footer Start -->
-<footer class="footer-area footer-fashion">
-  <!-- Background Image -->
-  <div class="bg-overlay">
-    <img class=" bg-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-      data-src="{{ asset('assets/front/img/footer/' . @$footer->background_image) }}" alt="Bg-img">
-  </div>
-  <div class="footer-top pt-100 pb-70">
-    <div class="container">
-      <div class="row gx-xl-5">
-        <div class="col-xl-3 col-lg-6 col-md-6 col-12">
-          <div class="footer-widget">
-            <div class="navbar-brand">
-              <a href="{{ route('front.user.detail.view', getParam()) }}">
-                <img src="{{ !empty($footer->footer_logo) ? asset('assets/front/img/footer/' . $footer->footer_logo) : (!empty($userBs->dark_logo) ? asset('assets/front/img/user/' . $userBs->dark_logo) : (!empty($userBs->logo) ? asset('assets/front/img/user/' . $userBs->logo) : asset('assets/front/img/logo.png'))) }}"
-                  alt="{{ $userBs->website_title ?? 'Logo' }}"
-                  style="max-height: 60px; max-width: 220px; width: auto; height: auto; object-fit: contain; display: block !important;">
-              </a>
-            </div>
-            <p class="text footer_description">{{ @$footer->footer_text ?? '' }}</p>
-            @if (strlen(@$footer->footer_text) > 250)
-              <span class="show-more-footer">{{ $keywords['Show More'] ?? __('Show More') }} +</span>
-            @endif
+<!-- Fashion (Fashclo) Theme Footer Start (Reference Image 5 Scoped Design) -->
+<style>
+  .fashion-v2-footer {
+    background: #ffffff !important;
+    border-top: 1px solid #f0ebe3;
+    padding-top: 56px;
+    color: #55504a;
+  }
+  .fashion-v2-footer .fashion-v2-footer-top {
+    padding-bottom: 44px;
+  }
+  .fashion-v2-footer-brand img {
+    max-height: 62px;
+    max-width: 200px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .fashion-v2-footer-tagline {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #6e6860;
+    max-width: 240px;
+  }
+  .fashion-v2-footer-widget h4 {
+    margin: 0 0 16px;
+    font-family: var(--font-family-body, 'Mulish', sans-serif);
+    font-size: 15px;
+    font-weight: 800;
+    color: #161411;
+  }
+  .fashion-v2-footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fashion-v2-footer-list a {
+    color: #57524c;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+    display: inline-block;
+  }
+  .fashion-v2-footer-list a:hover {
+    color: #c59b5f;
+    transform: translateX(2px);
+  }
+  .fashion-v2-social-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .fashion-v2-social-links a {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #2b2723;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .fashion-v2-social-links a:hover {
+    background: #c59b5f;
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+  .fashion-v2-copy-bar {
+    background: #faf3ea;
+    border-top: 1px solid rgba(197, 155, 95, 0.14);
+    padding: 16px 0;
+    font-size: 13px;
+    color: #5e5952;
+  }
+  .fashion-v2-copy-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .fashion-v2-copy-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .fashion-v2-copy-links a {
+    color: #4f4a44;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .fashion-v2-copy-links a:hover {
+    color: #c59b5f;
+    text-decoration: underline;
+  }
+  body.theme-fashion .go-top {
+    background: #c59b5f !important;
+    color: #ffffff !important;
+    border-radius: 6px !important;
+    width: 38px !important;
+    height: 38px !important;
+    box-shadow: 0 4px 12px rgba(197, 155, 95, 0.35);
+  }
+</style>
 
+<footer class="fashion-v2-footer">
+  <div class="fashion-v2-footer-top">
+    <div class="container">
+      @php
+        $quickMenuLinks = json_decode($userMenus ?? '[]', true);
+        if (!is_array($quickMenuLinks)) {
+            $quickMenuLinks = [];
+        }
+        $footerCats = isset($categories) ? collect($categories)->take(5) : collect();
+      @endphp
+      <div class="row gy-4 gx-xl-5 justify-content-between">
+        <div class="col-xl-3 col-lg-3 col-md-6 col-12">
+          <div class="fashion-v2-footer-brand">
+            <a href="{{ route('front.user.detail.view', getParam()) }}">
+              <img src="{{ !empty($footer->footer_logo) ? asset('assets/front/img/footer/' . $footer->footer_logo) : (!empty($userBs->dark_logo) ? asset('assets/front/img/user/' . $userBs->dark_logo) : (!empty($userBs->logo) ? asset('assets/front/img/user/' . $userBs->logo) : asset('assets/front/img/logo.png'))) }}"
+                alt="{{ $userBs->website_title ?? 'Logo' }}">
+            </a>
+            @if (!empty(@$footer->footer_text))
+              <p class="fashion-v2-footer-tagline">{{ $footer->footer_text }}</p>
+            @endif
           </div>
         </div>
 
-        <div class=" {{ count($ulinks) <= 5 ? 'col-lg-2 col-md-3 col-6' : 'col-lg-3 col-md-4 col-6' }} ">
-          <div class="footer-widget">
-            <h3>{{ @$footer->useful_links_title ?? __('Useful Links') }}</h3>
-            <ul class="footer-links">
+        <div class="col-xl-2 col-lg-2 col-md-3 col-6">
+          <div class="fashion-v2-footer-widget">
+            <h4>{{ $keywords['Quick Links'] ?? __('Quick Links') }}</h4>
+            <ul class="fashion-v2-footer-list">
+              @if (count($quickMenuLinks) > 0)
+                @foreach (array_slice($quickMenuLinks, 0, 5) as $qLink)
+                  @php
+                    $qHref = getUserHref($qLink, $userCurrentLang->id);
+                  @endphp
+                  <li>
+                    <a href="{{ $qHref }}" target="{{ $qLink['target'] ?? '_self' }}">{{ $qLink['text'] }}</a>
+                  </li>
+                @endforeach
+              @else
+                <li><a href="{{ route('front.user.detail.view', getParam()) }}">{{ $keywords['Home'] ?? __('Home') }}</a></li>
+                <li><a href="{{ route('front.user.shop', getParam()) }}">{{ $keywords['Shop'] ?? __('Shop') }}</a></li>
+                <li><a href="{{ route('front.user.blogs', getParam()) }}">{{ $keywords['Blog'] ?? __('Blog') }}</a></li>
+                <li><a href="{{ route('front.user.contact', getParam()) }}">{{ $keywords['Contact'] ?? __('Contact') }}</a></li>
+              @endif
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-2 col-md-3 col-6">
+          <div class="fashion-v2-footer-widget">
+            <h4>{{ $keywords['Categories'] ?? __('Categories') }}</h4>
+            <ul class="fashion-v2-footer-list">
+              @if (count($footerCats) > 0)
+                @foreach ($footerCats as $fCat)
+                  <li>
+                    <a href="{{ route('front.user.shop', [getParam(), 'category=' . $fCat->slug]) }}">{{ $fCat->name }}</a>
+                  </li>
+                @endforeach
+              @else
+                <li><a href="{{ route('front.user.shop', getParam()) }}">{{ $keywords['All Products'] ?? __('All Products') }}</a></li>
+              @endif
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-xl-2 col-lg-2 col-md-6 col-6">
+          <div class="fashion-v2-footer-widget">
+            <h4>{{ @$footer->useful_links_title ?? ($keywords['Customer Service'] ?? __('Customer Service')) }}</h4>
+            <ul class="fashion-v2-footer-list">
               @if (count($ulinks) > 0)
-                @foreach ($ulinks as $link)
+                @foreach ($ulinks->take(5) as $link)
                   <li>
                     <a href="{{ $link->url }}">{{ $link->name }}</a>
                   </li>
                 @endforeach
               @else
-                <li><a href="{{ route('front.user.privacy_policy', getParam()) }}">{{ $keywords['Privacy Policy'] ?? __('Privacy Policy') }}</a></li>
-                <li><a href="{{ route('front.user.terms_conditions', getParam()) }}">{{ $keywords['Terms & Conditions'] ?? __('Terms & Conditions') }}</a></li>
-                <li><a href="{{ route('front.user.refund_policy', getParam()) }}">{{ $keywords['Refund Policy'] ?? __('Refund Policy') }}</a></li>
+                <li><a href="{{ route('front.user.faq', getParam()) }}">{{ $keywords['FAQ'] ?? __('FAQs') }}</a></li>
                 <li><a href="{{ route('front.user.shipping_policy', getParam()) }}">{{ $keywords['Shipping Policy'] ?? __('Shipping Policy') }}</a></li>
+                <li><a href="{{ route('front.user.refund_policy', getParam()) }}">{{ $keywords['Return Policy'] ?? __('Return Policy') }}</a></li>
+                <li><a href="{{ route('customer.orders', getParam()) }}">{{ $keywords['Track Order'] ?? __('Track Order') }}</a></li>
+                <li><a href="{{ route('front.user.contact', getParam()) }}">{{ $keywords['Contact Us'] ?? __('Contact Us') }}</a></li>
               @endif
             </ul>
           </div>
         </div>
 
-        <div class="col-xl-3 col-md-6 col-6">
-          <div class="footer-widget">
-            <h3>{{ $keywords['Contact Us'] ?? __('Contact Us') }}</h3>
-            @php
-              $phoneRaw = !empty(@$userContact->contact_numbers) ? $userContact->contact_numbers : (!empty(@$user->phone) ? $user->phone : @$userBs->contact_number);
-              $mailRaw = !empty(@$userContact->contact_mails) ? $userContact->contact_mails : (!empty(@$user->email) ? $user->email : @$userBs->email);
-              $addrRaw = !empty(@$userContact->contact_addresses) ? $userContact->contact_addresses : (!empty(@$user->address) ? $user->address : @$userBs->address);
-              $phone_numbers = !empty($phoneRaw) ? explode(',', $phoneRaw) : [];
-              $emails = !empty($mailRaw) ? explode(',', $mailRaw) : [];
-              $addresses = !empty($addrRaw) ? preg_split('/\r\n|\r|\n/', $addrRaw) : [];
-            @endphp
-
-            <ul class="footer-links">
-
-              @if (count($phone_numbers) > 0)
-                <li><i class="far fa-phone mr-0"></i>
-                  <div class="footer-widget-number" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px;">
-                    @php
-                      $cleanPhones = array_values(array_filter(array_map('trim', $phone_numbers)));
-                    @endphp
-                    @foreach ($cleanPhones as $phone)
-                      <span class="phone-item" style="display: inline-flex; align-items: center; white-space: nowrap;">
-                        <a href="tel:{{ $phone }}">{{ $phone }}</a>@if(!$loop->last)<span class="mr-1">,</span>@endif
-                      </span>
-                    @endforeach
-                  </div>
-                </li>
-              @endif
-              @if (count($emails) > 0)
-                <li><i class="far fa-envelope-open mr-0"></i>
-                  <div class="footer-widget-email">
-                    @foreach ($emails as $email)
-                      @php $eTrim = trim($email); @endphp
-                      @if (!empty($eTrim))
-                        <a href="mailto:{{ $eTrim }}" style="display: block; word-break: break-all;">{{ $eTrim }}</a>
-                      @endif
-                    @endforeach
-                  </div>
-                </li>
-              @endif
-              @if (count($addresses) > 0)
-
-                @foreach ($addresses as $address)
-                  <li>
-                    <i class="far fa-map-marker-alt mr-0"></i> {{ $address }}
-                  </li>
+        <div class="col-xl-3 col-lg-3 col-md-6 col-6">
+          <div class="fashion-v2-footer-widget">
+            <h4>{{ $keywords['Follow Us'] ?? __('Follow Us') }}</h4>
+            @if (count($social_medias) > 0)
+              <div class="fashion-v2-social-links mb-3">
+                @foreach ($social_medias as $social)
+                  @php
+                    $url = preg_match('/^https?:\/\//', $social->url) ? $social->url : 'http://' . $social->url;
+                  @endphp
+                  <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">
+                    <i class="{{ $social->icon }}"></i>
+                  </a>
                 @endforeach
-
-              @endif
-              @if (count($social_medias) > 0)
-                <li>
-                  <div class="social-link">
-                    @foreach ($social_medias as $social)
-                      @php
-                        $url = preg_match('/^https?:\/\//', $social->url) ? $social->url : 'http://' . $social->url;
-                      @endphp
-                      <a href="{{ $url }}" target="_blank">
-                        <i class="{{ $social->icon }}"></i>
-                      </a>
-                    @endforeach
-                  </div>
-                </li>
-              @endif
-            </ul>
-          </div>
-        </div>
-
-        <div class="col-xl-4 col-lg-6 col-md-6 col-12">
-          <div class="footer-widget">
-            <h3>{{ @$footer->subscriber_title ?? ($keywords['Subscribe'] ?? __('Subscribe')) }}</h3>
-            <p>
-              {{ @$footer->subscriber_text }}
-            </p>
-            <form class="newsletter-form form-inline w-100" action="{{ route('front.user.subscribe', getParam()) }}">
-              @csrf
-              <div class="input-group p-0 rounded-pill">
-                <input class="form-control"
-                  placeholder="{{ $keywords['Enter_Email_Address'] ?? __('Enter Your Email') }}" type="text"
-                  name="email" autocomplete="off">
-                <button class="btn btn-lg btn-primary rounded-pill icon-end shadow" type="submit">
-                  {{ $keywords['Subscribe'] ?? __('Subscribe') }} <i class="fal fa-paper-plane"></i>
-                </button>
               </div>
-            </form>
+            @endif
             @includeIf('user-front.partials.pwa-app-button')
           </div>
         </div>
-
-
       </div>
     </div>
   </div>
-  <div class="copy-right-area border-top">
+
+  <div class="fashion-v2-copy-bar">
     <div class="container">
-      <div class="copy-right-content">
-        <span>
-          {!! replaceBaseUrl($footer->copyright_text ?? null) ?: ('Copyright &copy; ' . date('Y') . ' ' . ($userBs->website_title ?? 'Metroshop') . '. All Rights Reserved.') !!}
-              <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600; font-size: 13.5px;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span>
-          
-        </span>
+      <div class="fashion-v2-copy-inner">
+        <div>
+          <span>
+            {!! replaceBaseUrl($footer->copyright_text ?? null) ?: ('&copy; ' . date('Y') . ' ' . ($userBs->website_title ?? 'FASHCLO') . '. All rights reserved.') !!}
+            <span class="powered-by-link"> | Powered by <a href="https://launchshop.in/" target="_blank" rel="noopener noreferrer" style="color: inherit; text-decoration: underline; font-weight: 600;">launchshop.in</a> | <a href="javascript:void(0)" class="launchshop-disclaimer-trigger" style="color: inherit; text-decoration: underline; font-weight: 600;"><i class="fal fa-shield-alt mr-1"></i> Disclaimer</a></span>
+          </span>
+        </div>
+        <div class="fashion-v2-copy-links">
+          <a href="{{ route('front.user.privacy_policy', getParam()) }}">{{ $keywords['Privacy Policy'] ?? __('Privacy Policy') }}</a>
+          <span>|</span>
+          <a href="{{ route('front.user.terms_conditions', getParam()) }}">{{ $keywords['Terms & Conditions'] ?? __('Terms & Conditions') }}</a>
+        </div>
       </div>
     </div>
   </div>
 </footer>
-<!-- Footer End -->
+<!-- Fashion (Fashclo) Theme Footer End -->
 
 
 <div class="mobile-menu-overlay"></div>

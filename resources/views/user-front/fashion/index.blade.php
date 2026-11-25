@@ -58,13 +58,6 @@
     object-position: center top;
     z-index: 0;
   }
-  .fashion-v2-hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(18, 17, 14, 0.90) 0%, rgba(18, 17, 14, 0.68) 46%, rgba(18, 17, 14, 0.14) 100%);
-    z-index: 1;
-    pointer-events: none;
-  }
   .fashion-v2-hero-inner {
     position: relative;
     z-index: 2;
@@ -126,69 +119,97 @@
     transform: translateY(-2px);
     filter: brightness(1.05);
   }
+  .fashion-v2-hero-slider .slick-prev::before,
+  .fashion-v2-hero-slider .slick-next::before,
+  .fashion-v2-hero-slider .slick-dots li button::before,
+  .fashion-v2-cat-slider .slick-dots li button::before,
+  .fashion-v2-flash-slider .slick-prev::before,
+  .fashion-v2-flash-slider .slick-next::before {
+    content: none !important;
+    display: none !important;
+  }
   .fashion-v2-hero-slider .slick-arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 4;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(0, 0, 0, 0.45);
-    color: #ffffff;
+    z-index: 5;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    background: rgba(0, 0, 0, 0.5) !important;
+    color: #ffffff !important;
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    font-size: 16px;
+    font-size: 0 !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease;
   }
-  .fashion-v2-hero-slider .slick-arrow:hover {
-    background: #dfb261;
-    border-color: #dfb261;
-    color: #161411;
+  .fashion-v2-hero-slider .slick-arrow i {
+    font-size: 16px !important;
+    line-height: 1 !important;
+    color: inherit !important;
   }
-  .fashion-v2-hero-slider .slick-prev { left: 22px; }
-  .fashion-v2-hero-slider .slick-next { right: 22px; }
+  .fashion-v2-hero-slider .slick-arrow:hover {
+    background: #dfb261 !important;
+    border-color: #dfb261 !important;
+    color: #161411 !important;
+  }
+  .fashion-v2-hero-slider .slick-prev { left: 22px !important; right: auto !important; }
+  .fashion-v2-hero-slider .slick-next { right: 22px !important; left: auto !important; }
   .fashion-v2-hero-slider .slick-dots {
-    position: absolute;
-    bottom: 22px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 4;
+    position: absolute !important;
+    bottom: 22px !important;
+    left: 50% !important;
+    right: auto !important;
+    width: auto !important;
+    transform: translateX(-50%) !important;
+    z-index: 5;
     display: flex !important;
     align-items: center;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
+  .fashion-v2-hero-slider .slick-dots li {
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
   }
   .fashion-v2-hero-slider .slick-dots li button {
-    width: 11px;
-    height: 11px;
-    padding: 0;
-    border-radius: 50%;
-    border: 0;
-    font-size: 0;
-    background: rgba(255, 255, 255, 0.72);
+    width: 11px !important;
+    height: 11px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 0 !important;
+    font-size: 0 !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+    cursor: pointer;
     transition: all 0.25s ease;
   }
   .fashion-v2-hero-slider .slick-dots li.slick-active button {
-    background: #dfb261;
-    transform: scale(1.18);
+    background: #dfb261 !important;
+    transform: scale(1.22);
   }
   @media (max-width: 991.98px) {
     .fashion-v2-hero-slide { min-height: 440px; }
-    .fashion-v2-hero-slider .slick-prev { left: 12px; }
-    .fashion-v2-hero-slider .slick-next { right: 12px; }
+    .fashion-v2-hero-slider .slick-prev { left: 12px !important; }
+    .fashion-v2-hero-slider .slick-next { right: 12px !important; }
   }
   @media (max-width: 575.98px) {
     .fashion-v2-hero-slide { min-height: 390px; }
-    .fashion-v2-hero-overlay {
-      background: linear-gradient(180deg, rgba(18, 17, 14, 0.55) 0%, rgba(18, 17, 14, 0.85) 100%);
-    }
     .fashion-v2-hero-inner { padding: 48px 0 64px; }
-    .fashion-v2-hero-slider .slick-arrow { width: 36px; height: 36px; font-size: 13px; }
+    .fashion-v2-hero-slider .slick-arrow { width: 36px !important; height: 36px !important; }
   }
 
   /* Section 2: 6-Tile Banner Strip (Reference Image 3 replacing Image 2) */
@@ -200,9 +221,6 @@
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 18px;
-  }
-  .fashion-v2-coll-grid.is-fewer-tiles {
-    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
   }
   .fashion-v2-coll-card {
     background: #faf3ea;
@@ -639,32 +657,202 @@
     top: 42%;
     transform: translateY(-50%);
     z-index: 5;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid #e2dbd0;
-    background: rgba(255, 255, 255, 0.96);
-    color: #23180d;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    border: 1px solid #e2dbd0 !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #23180d !important;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 0 !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    cursor: pointer;
     transition: all 0.2s ease;
   }
-  .fashion-v2-flash-slider .slick-arrow:hover {
-    background: #23180d;
-    border-color: #23180d;
-    color: #ffffff;
+  .fashion-v2-flash-slider .slick-arrow i {
+    font-size: 15px !important;
+    line-height: 1 !important;
+    color: inherit !important;
   }
-  .fashion-v2-flash-slider .slick-prev { left: -10px; }
-  .fashion-v2-flash-slider .slick-next { right: -10px; }
+  .fashion-v2-flash-slider .slick-arrow:hover,
+  .fashion-v2-flash-slider .slick-arrow:focus {
+    background: #23180d !important;
+    border-color: #23180d !important;
+    color: #ffffff !important;
+  }
+  .fashion-v2-flash-slider .slick-prev { left: -10px !important; right: auto !important; }
+  .fashion-v2-flash-slider .slick-next { right: -10px !important; left: auto !important; }
   @media (max-width: 575.98px) {
     .fashion-v2-flash { padding: 36px 0 46px; }
     .fashion-v2-flash-slide { padding: 0 6px; }
     .fashion-v2-prod-img-box { height: 160px; }
-    .fashion-v2-flash-slider .slick-prev { left: 2px; }
-    .fashion-v2-flash-slider .slick-next { right: 2px; }
+    .fashion-v2-flash-slider .slick-prev { left: 2px !important; }
+    .fashion-v2-flash-slider .slick-next { right: 2px !important; }
+  }
+
+  /* Section 5: Ref Image 5 Trust Strip + Dark Newsletter Banner */
+  .fashion-v2-trust-bar {
+    background: #faf3ea;
+    border-top: 1px solid rgba(197, 155, 95, 0.14);
+    padding: 28px 0;
+  }
+  .fashion-v2-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+  }
+  .fashion-v2-trust-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 8px 18px;
+    position: relative;
+  }
+  .fashion-v2-trust-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 18%;
+    height: 64%;
+    width: 1px;
+    background: rgba(140, 127, 112, 0.22);
+  }
+  .fashion-v2-trust-icon {
+    font-size: 28px;
+    color: #2b2723;
+    margin-bottom: 10px;
+    line-height: 1;
+  }
+  .fashion-v2-trust-item h5 {
+    margin: 0 0 4px;
+    font-family: var(--font-family-body, 'Mulish', sans-serif);
+    font-size: 16px;
+    font-weight: 800;
+    color: #161411;
+  }
+  .fashion-v2-trust-item p {
+    margin: 0;
+    font-size: 13px;
+    color: #6b6660;
+    line-height: 1.4;
+  }
+  @media (max-width: 991.98px) {
+    .fashion-v2-trust-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 18px;
+    }
+    .fashion-v2-trust-item:nth-child(2)::after { display: none; }
+  }
+  @media (max-width: 575.98px) {
+    .fashion-v2-trust-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .fashion-v2-trust-item { padding: 6px 8px; }
+    .fashion-v2-trust-item::after { display: none !important; }
+  }
+
+  .fashion-v2-newsletter-banner {
+    position: relative;
+    background: #1d1c1a;
+    overflow: hidden;
+    padding: 52px 0;
+  }
+  .fashion-v2-newsletter-bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 56%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+  }
+  .fashion-v2-newsletter-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #1d1c1a 0%, #1d1c1a 46%, rgba(29, 28, 26, 0.55) 72%, rgba(29, 28, 26, 0.08) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .fashion-v2-newsletter-content {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+  }
+  .fashion-v2-newsletter-kicker {
+    display: block;
+    color: #dfb261;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .fashion-v2-newsletter-title {
+    color: #ffffff;
+    font-family: var(--font-family-body, 'Mulish', sans-serif);
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1.18;
+    margin: 0 0 10px;
+  }
+  .fashion-v2-newsletter-sub {
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 15px;
+    line-height: 1.5;
+    margin: 0 0 24px;
+  }
+  .fashion-v2-newsletter-pill {
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 50px;
+    padding: 4px;
+    max-width: 470px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  }
+  .fashion-v2-newsletter-pill input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 10px 18px !important;
+    font-size: 14px;
+    color: #161411;
+    outline: none;
+  }
+  .fashion-v2-newsletter-pill button {
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50px;
+    background: #dfb261;
+    color: #161411;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: filter 0.2s ease, transform 0.2s ease;
+  }
+  .fashion-v2-newsletter-pill button:hover {
+    filter: brightness(1.06);
+  }
+  @media (max-width: 991.98px) {
+    .fashion-v2-newsletter-bg { width: 100%; opacity: 0.35; }
+    .fashion-v2-newsletter-fade { background: rgba(29, 28, 26, 0.72); }
+  }
+  @media (max-width: 575.98px) {
+    .fashion-v2-newsletter-banner { padding: 36px 0; }
+    .fashion-v2-newsletter-pill button { padding: 10px 16px; font-size: 13px; }
   }
 </style>
 @endsection
@@ -687,11 +875,15 @@
               $slideTextColor = !empty($heroSlide->text_color) ? format_color($heroSlide->text_color) : $slideSubColor;
               $slideBtnBg = !empty($heroSlide->btn_bg_color) ? format_color($heroSlide->btn_bg_color) : '';
               $slideBtnFont = !empty($heroSlide->btn_font_color) ? format_color($heroSlide->btn_font_color) : '';
+              if (in_array(strtolower((string)$slideBtnBg), ['#ffffff', '#fff']) && (empty($slideBtnFont) || in_array(strtolower((string)$slideBtnFont), ['#ffffff', '#fff']))) {
+                  $slideBtnBg = '';
+                  $slideBtnFont = '';
+              }
               $slideBtnHref = !empty($heroSlide->btn_url) ? $heroSlide->btn_url : route('front.user.shop', getParam());
+              $slideBtnLabel = !empty($heroSlide->btn_name) ? $heroSlide->btn_name : (!empty($heroSlide->btn_url) ? ($keywords['Shop Now'] ?? __('Shop Now')) : '');
             @endphp
             <div class="fashion-v2-hero-slide">
               <img class="fashion-v2-hero-bg" src="{{ $slideImgUrl }}" alt="{{ $heroSlide->title ?? ($userBs->website_title ?? 'Hero Banner') }}">
-              <div class="fashion-v2-hero-overlay"></div>
               <div class="fashion-v2-hero-inner">
                 <div class="container">
                   <div class="fashion-v2-hero-copy">
@@ -704,10 +896,10 @@
                     @if (!empty($heroSlide->text))
                       <p class="fashion-v2-hero-text" @if($slideTextColor) style="color: {{ $slideTextColor }};" @endif>{{ $heroSlide->text }}</p>
                     @endif
-                    @if (!empty($heroSlide->btn_name) || !empty($heroSlide->btn_url))
+                    @if (!empty($slideBtnLabel))
                       <a href="{{ $slideBtnHref }}" class="fashion-v2-hero-btn"
                         style="{{ $slideBtnBg ? 'background:' . $slideBtnBg . ';' : '' }}{{ $slideBtnFont ? 'color:' . $slideBtnFont . ';' : '' }}">
-                        <span>{{ !empty($heroSlide->btn_name) ? $heroSlide->btn_name : ($keywords['Shop Now'] ?? __('Shop Now')) }}</span>
+                        <span>{{ $slideBtnLabel }}</span>
                         <i class="fal fa-arrow-right"></i>
                       </a>
                     @endif
@@ -725,7 +917,6 @@
         @endphp
         <div class="fashion-v2-hero-slide">
           <img class="fashion-v2-hero-bg" src="{{ $fallbackHeroBg }}" alt="{{ $userBs->website_title ?? 'Hero Banner' }}">
-          <div class="fashion-v2-hero-overlay"></div>
           <div class="fashion-v2-hero-inner">
             <div class="container">
               <div class="fashion-v2-hero-copy">
@@ -763,30 +954,55 @@
     @endforeach
   @endif
 
-  @if ($ubs->middle_banner_section == 1 && count($banners) > 0)
-    <!-- Collection Tiles Start (Reference Image 3, Dynamic User Dashboard Banners) -->
-    <section class="fashion-v2-collections">
-      <div class="container">
-        <div class="fashion-v2-coll-grid {{ count($banners) < 6 ? 'is-fewer-tiles' : '' }}">
-          @foreach ($banners as $banner)
-            @php
-              $tileTitle = $banner->title ?: ($banner->subtitle ?: '');
-              $tileColor = !empty($banner->title_color) ? format_color($banner->title_color) : '';
-            @endphp
-            <a href="{{ !empty($banner->banner_url) ? $banner->banner_url : route('front.user.shop', getParam()) }}" class="fashion-v2-coll-card">
-              <div class="fashion-v2-coll-img">
-                <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
-                  data-src="{{ asset('assets/front/img/user/banners/' . $banner->banner_img) }}"
-                  alt="{{ $tileTitle ?: 'Collection Banner' }}">
-              </div>
-              @if (!empty($tileTitle))
-                <h3 class="fashion-v2-coll-title" @if($tileColor) style="color: {{ $tileColor }};" @endif>{{ $tileTitle }}</h3>
-              @endif
-            </a>
-          @endforeach
+  @if ($ubs->middle_banner_section == 1 && (count($banners) > 0 || count($item_categories) > 0))
+    <!-- Collection Tiles Start (Reference Image 3: 6 Dynamic Tiles from Banners + Category Fallback) -->
+    @php
+      $collectionTiles = collect();
+      foreach ($banners as $bItem) {
+          $collectionTiles->push((object)[
+              'title' => $bItem->title ?: ($bItem->subtitle ?: ''),
+              'color' => !empty($bItem->title_color) ? format_color($bItem->title_color) : '',
+              'url'   => !empty($bItem->banner_url) ? $bItem->banner_url : route('front.user.shop', getParam()),
+              'img'   => asset('assets/front/img/user/banners/' . $bItem->banner_img),
+          ]);
+      }
+      if ($collectionTiles->count() < 6 && count($item_categories) > 0) {
+          foreach ($item_categories as $catTile) {
+              if ($collectionTiles->count() >= 6) break;
+              $alreadyListed = $collectionTiles->contains(function ($tile) use ($catTile) {
+                  return strtolower(trim($tile->title)) === strtolower(trim($catTile->name));
+              });
+              if (!$alreadyListed) {
+                  $collectionTiles->push((object)[
+                      'title' => $catTile->name,
+                      'color' => '',
+                      'url'   => route('front.user.shop', [getParam(), 'category=' . $catTile->slug]),
+                      'img'   => !empty($catTile->image) ? asset('assets/front/img/user/items/categories/' . $catTile->image) : asset('assets/front/images/placeholder.png'),
+                  ]);
+              }
+          }
+      }
+    @endphp
+    @if ($collectionTiles->count() > 0)
+      <section class="fashion-v2-collections">
+        <div class="container">
+          <div class="fashion-v2-coll-grid">
+            @foreach ($collectionTiles as $tile)
+              <a href="{{ $tile->url }}" class="fashion-v2-coll-card">
+                <div class="fashion-v2-coll-img">
+                  <img class="lazyload blur-up" src="{{ asset('assets/front/images/placeholder.png') }}"
+                    data-src="{{ $tile->img }}"
+                    alt="{{ $tile->title ?: 'Collection Banner' }}">
+                </div>
+                @if (!empty($tile->title))
+                  <h3 class="fashion-v2-coll-title" @if($tile->color) style="color: {{ $tile->color }};" @endif>{{ $tile->title }}</h3>
+                @endif
+              </a>
+            @endforeach
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    @endif
     <!-- Collection Tiles End -->
   @endif
 
@@ -914,38 +1130,60 @@
     @endforeach
   @endif
 
-  @if ($ubs->video_banner_section == 1)
-    <!-- Video Banner Start -->
-    <section class="video-banner video-banner-2 pt-100 pb-70">
-      <!-- Background Image -->
-      <div class="bg-overlay">
-        <img class="bg-img" src="{{ asset('assets/front/images/placeholder.png') }}"
-          data-src="{{ $userSec ? asset('assets/front/img/hero_slider/' . $userSec->video_background_image) : asset('assets/user-front/images/fashion/banner/video-banner.jpg') }}"
-          alt="Bg-img">
-      </div>
+  @if ($ubs->featuers_section == 1 && isset($how_work_steps) && count($how_work_steps) > 0)
+    <!-- Features / Trust Bar Start (Reference Image 5 Top Strip) -->
+    <section class="fashion-v2-trust-bar">
       <div class="container">
-        <div class="row">
-          <div class="col-lg-5">
-            <div class="content mb-30">
-              <h2 class="title text-white mb-10">
-                {{ $userSec->video_section_title ?? __('Your Favorite Fashionable Collection Brand') }}</h2>
-              <span class="line line-2 mb-40"></span>
-              <a href="{{ $userSec->video_section_button_url ?? route('front.user.shop', getParam()) }}"
-                class="btn btn-lg btn-primary rounded-pill">
-                {{ $userSec->video_section_button_name ?? ($keywords['All Collection'] ?? __('All Collection')) }}</a>
+        <div class="fashion-v2-trust-grid">
+          @foreach ($how_work_steps->take(4) as $how_work_step)
+            <div class="fashion-v2-trust-item">
+              <div class="fashion-v2-trust-icon">
+                <i class="{{ $how_work_step->icon }}"></i>
+              </div>
+              <h5>{{ $how_work_step->title }}</h5>
+              <p>{{ $how_work_step->text }}</p>
             </div>
-          </div>
-          <div class="col-lg-7">
-            <div class="text-end h-100 position-relative video-btn-area">
-              <a href="{{ $userSec->video_url ?? '' }}" class="btn video-btn youtube-popup p-absolute">
-                <i class="fas fa-play"></i>
-              </a>
-            </div>
-          </div>
+          @endforeach
         </div>
       </div>
     </section>
-    <!-- Video Banner End -->
+    <!-- Features / Trust Bar End -->
+  @endif
+
+  @if ($ubs->video_banner_section == 1)
+    <!-- Dark Newsletter Promo Banner Start (Reference Image 5 Middle Banner) -->
+    @php
+      $newsletterBannerBg = !empty($userSec->video_background_image)
+          ? asset('assets/front/img/hero_slider/' . $userSec->video_background_image)
+          : (!empty($footer->background_image)
+              ? asset('assets/front/img/footer/' . $footer->background_image)
+              : asset('assets/user-front/images/fashion/banner/video-banner.jpg'));
+    @endphp
+    <section class="fashion-v2-newsletter-banner">
+      <img class="fashion-v2-newsletter-bg lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
+        data-src="{{ $newsletterBannerBg }}" alt="Newsletter Banner">
+      <div class="fashion-v2-newsletter-fade"></div>
+      <div class="container position-relative" style="z-index: 2;">
+        <div class="fashion-v2-newsletter-content">
+          <span class="fashion-v2-newsletter-kicker">{{ @$footer->subscriber_title ?? ($keywords['Join Our Newsletter'] ?? __('JOIN OUR NEWSLETTER')) }}</span>
+          <h2 class="fashion-v2-newsletter-title">{{ $userSec->video_section_title ?? ($keywords['Get 10% OFF Today!'] ?? __('Get 10% OFF Today!')) }}</h2>
+          @if (!empty(@$footer->subscriber_text))
+            <p class="fashion-v2-newsletter-sub">{{ $footer->subscriber_text }}</p>
+          @endif
+          <form class="newsletter-form" action="{{ route('front.user.subscribe', getParam()) }}" method="POST">
+            @csrf
+            <div class="fashion-v2-newsletter-pill">
+              <input type="email" name="email" placeholder="{{ $keywords['Enter_Email_Address'] ?? __('Enter your email address') }}" autocomplete="off" required>
+              <button type="submit">
+                <span>{{ $keywords['Subscribe'] ?? __('Subscribe') }}</span>
+                <i class="fal fa-arrow-right"></i>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+    <!-- Dark Newsletter Promo Banner End -->
   @endif
 
   @if (count($after_video) > 0)
@@ -966,30 +1204,6 @@
       @endif
     @endforeach
   @endif
-
-  <!-- Featured Start -->
-  @if ($ubs->featuers_section == 1)
-    <section class="featured featured-2 pb-70">
-      <div class="container">
-        <div class="row align-items-center gx-xl-5">
-          @foreach ($how_work_steps as $how_work_step)
-            <div class="col-xxl-1-5 col-xl-4 col-lg-4 col-sm-6 mb-30">
-              <div class="featured-item">
-                <div class="icon color-primary">
-                  <i class="{{ $how_work_step->icon }}"></i>
-                </div>
-                <div class="content">
-                  <h5>{{ $how_work_step->title }}</h5>
-                  <p class="text-sm">{{ $how_work_step->text }}</p>
-                </div>
-              </div>
-            </div>
-          @endforeach
-        </div>
-      </div>
-    </section>
-  @endif
-  <!-- Featured End -->
 
   @if (count($after_featuers) > 0)
     @foreach ($after_featuers as $cusFeatuers)
@@ -1069,8 +1283,8 @@
         fade: true,
         cssEase: 'ease-in-out',
         rtl: isRtl,
-        prevArrow: '<button type="button" class="slick-prev" aria-label="Previous"><i class="fal fa-angle-left"></i></button>',
-        nextArrow: '<button type="button" class="slick-next" aria-label="Next"><i class="fal fa-angle-right"></i></button>'
+        prevArrow: '<button type="button" class="slick-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>',
+        nextArrow: '<button type="button" class="slick-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>'
       });
     }
 
@@ -1108,8 +1322,8 @@
         infinite: flashCount > 4,
         swipeToSlide: true,
         rtl: isRtl,
-        prevArrow: '<button type="button" class="slick-prev" aria-label="Previous"><i class="fal fa-angle-left"></i></button>',
-        nextArrow: '<button type="button" class="slick-next" aria-label="Next"><i class="fal fa-angle-right"></i></button>',
+        prevArrow: '<button type="button" class="slick-prev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>',
+        nextArrow: '<button type="button" class="slick-next" aria-label="Next"><i class="fas fa-chevron-right"></i></button>',
         responsive: [
           { breakpoint: 1200, settings: { slidesToShow: 3, arrows: flashCount > 3, infinite: flashCount > 3 } },
           { breakpoint: 992, settings: { slidesToShow: 2, arrows: flashCount > 2, infinite: flashCount > 2 } },
