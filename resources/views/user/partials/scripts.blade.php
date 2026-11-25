@@ -172,7 +172,7 @@
 <script src="{{ asset('assets/admin/js/plugin/webfont/webfont.min.js') }}"></script>
 
 <!-- Custom JS -->
-<script src="{{ asset('assets/user/js/custom.js') }}"></script>
+<script src="{{ asset('assets/user/js/custom.js?v=' . @filemtime(public_path('assets/user/js/custom.js'))) }}"></script>
 @yield('variables')
 <!-- misc JS -->
 <script>

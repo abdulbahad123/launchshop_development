@@ -3329,8 +3329,67 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
 
 <style>
 
-/* --- Shop Category Pills Horizontal Alignment Fix for Laptop & Mobile --- */
+/* --- Ensure Toastr notifications appear above sticky headers --- */
+#toast-container {
+  z-index: 9999999 !important;
+}
+
+/* --- Shop Sidebar Category Images (All Themes) --- */
+.sidebar-widget-area .widget.widget-categories .list-dropdown > a {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding-inline-start: 24px !important;
+  line-height: 1.35 !important;
+}
+.sidebar-widget-area .widget.widget-categories .shop-sidebar-cat-img {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  flex-shrink: 0 !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #ffffff !important;
+}
+
+/* --- Shop Category Pills Horizontal Alignment, Arrows & Drag Fix for All Themes --- */
+.shop-category-pills-outer {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+.shop-cat-nav-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #1e293b !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 16px !important;
+  cursor: pointer !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  transition: all 0.2s ease !important;
+  flex-shrink: 0 !important;
+  padding: 0 !important;
+  z-index: 3 !important;
+}
+.shop-cat-nav-btn:hover {
+  background: var(--color-primary, #2563eb) !important;
+  border-color: var(--color-primary, #2563eb) !important;
+  color: #ffffff !important;
+}
+.shop-cat-nav-btn.is-disabled {
+  opacity: 0.45 !important;
+}
 .shop-category-pills {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
   width: 100% !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
@@ -3338,6 +3397,13 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
   -webkit-overflow-scrolling: touch !important;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
+  cursor: grab !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+.shop-category-pills.is-dragging {
+  cursor: grabbing !important;
+  scroll-behavior: auto !important;
 }
 .shop-category-pills::-webkit-scrollbar {
   display: none !important;
@@ -3358,8 +3424,8 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
   flex-direction: column !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  width: 78px !important;
-  min-width: 78px !important;
+  width: 84px !important;
+  min-width: 84px !important;
   flex-shrink: 0 !important;
   text-align: center !important;
   text-decoration: none !important;
@@ -3379,6 +3445,7 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
+  pointer-events: none !important;
 }
 .shop-category-pills .pill-icon {
   font-size: 24px !important;
@@ -3389,8 +3456,9 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
   line-height: 1.25 !important;
   text-align: center !important;
   white-space: normal !important;
-  word-break: break-word !important;
-  max-width: 76px !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+  max-width: 84px !important;
   min-height: 32px !important;
   display: -webkit-box !important;
   -webkit-line-clamp: 2 !important;

@@ -761,15 +761,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 0);
     });
 
-    $('body').on('submit', '.newsletter-form', function (e) {
-        $('.request-loader').addClass('show');
+    $('body').on('submit', '.newsletter-form, .g2-news-form', function (e) {
         e.preventDefault();
-        let formURL = $(this).attr('action');
-        var formMethod = $(this).attr('method');
-        let formData = new FormData($(this)[0]);
-        if (typeof formMethod == 'undefined') {
-            var formMethod = 'POST';
-        }
+        var $form = $(this);
+        var $submitBtn = $form.find('button[type="submit"], input[type="submit"]');
+        var formURL = $form.attr('action');
+        var formMethod = $form.attr('method') || 'POST';
+        var formData = new FormData($form[0]);
+        var csrfToken = $('meta[name="csrf-token"]').attr('content') || $form.find('input[name="_token"]').val() || '';
+
+        $('.request-loader').addClass('show');
+        $submitBtn.prop('disabled', true);
 
         $.ajax({
             url: formURL,
@@ -778,17 +780,40 @@ document.addEventListener("DOMContentLoaded", () => {
             processData: false,
             contentType: false,
             dataType: 'json',
+            headers: csrfToken ? { 'X-CSRF-TOKEN': csrfToken, 'X-Requested-With': 'XMLHttpRequest' } : { 'X-Requested-With': 'XMLHttpRequest' },
             success: function (response) {
-                $('.request-loader').removeClass('show');
-                $('input[name="email"]').val('');
-                toastr['success'](response.success);
+                $form.find('input[name="email"]').val('');
+                var msg = (response && response.success) ? response.success : 'You have successfully subscribed to our newsletter';
+                if (typeof toastr !== 'undefined') {
+                    toastr['success'](msg);
+                } else {
+                    alert(msg);
+                }
             },
             error: function (errorData) {
+                var errMsg = 'Something went wrong. Please try again.';
+                if (errorData && errorData.responseJSON) {
+                    var res = errorData.responseJSON;
+                    if (res.error && res.error.email && res.error.email.length) {
+                        errMsg = res.error.email[0];
+                    } else if (res.errors && res.errors.email && res.errors.email.length) {
+                        errMsg = res.errors.email[0];
+                    } else if (res.message) {
+                        errMsg = res.message;
+                    }
+                }
+                if (typeof toastr !== 'undefined') {
+                    toastr['error'](errMsg);
+                } else {
+                    alert(errMsg);
+                }
+            },
+            complete: function () {
                 $('.request-loader').removeClass('show');
-                toastr['error'](errorData.responseJSON.error.email[0]);
+                $submitBtn.prop('disabled', false);
             }
         });
-    })
+    });
 
     // product Slider
     if ($('.product-slider').length > 0) {

@@ -16,10 +16,13 @@ function cloneInput(fromId, toId, event) {
             let val = $(this).val();
             let $toInput = $('#' + toId + ' .form-control').eq(index);
 
-            if ($toInput.hasClass('summernote')) {
-                let editorContent = tinyMCE.get($(this).attr('id')).getContent();
+            if ($toInput.hasClass('summernote') && typeof tinyMCE !== 'undefined') {
+                let srcEditor = $(this).attr('id') ? tinyMCE.get($(this).attr('id')) : null;
                 let tmcId = $toInput.attr('id');
-                tinyMCE.get(tmcId).setContent(editorContent);
+                let dstEditor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (srcEditor && dstEditor) {
+                    dstEditor.setContent(srcEditor.getContent());
+                }
             } else if ($(this).data('role') == 'tagsinput') {
                 if (val.length > 0) {
                     let tags = val.split(',');
@@ -251,7 +254,7 @@ $(function ($) {
     });
 
     // =========================================================================
-    // User Dashboard Sidebar Scroll Persistence, Centering & AJAX Navigation
+    // User Dashboard Sidebar Scroll Persistence & Active Item Centering
     // =========================================================================
     $(function () {
         const $sidebarWrapper = $('.sidebar-wrapper');
@@ -285,216 +288,10 @@ $(function ($) {
             }
         }
 
-        function reinitializePlugins($container) {
-            // 1. Tagsinput
-            if ($.fn.tagsinput) {
-                $container.find('input[data-role="tagsinput"]').each(function () {
-                    if (!$(this).data('tagsinput')) {
-                        $(this).tagsinput();
-                    }
-                });
-            }
-
-            // 2. Select2 & NiceSelect
-            if ($.fn.select2) {
-                $container.find('.select2').each(function () {
-                    $(this).select2();
-                });
-            }
-            if ($.fn.niceSelect) {
-                $container.find('select.nice-select, select.header-nice-select').each(function () {
-                    $(this).niceSelect();
-                });
-            }
-
-            // 3. Flatpickr / Datepicker
-            if (window.flatpickr) {
-                $container.find('.datepicker, .flatpickr').each(function () {
-                    flatpickr(this);
-                });
-            }
-
-            // 4. JSColor
-            if (typeof jscolor !== 'undefined' && jscolor.installByClassName) {
-                jscolor.installByClassName("jscolor");
-            }
-
-            // 5. Iconpicker
-            if ($.fn.iconpicker) {
-                $container.find('.icp-dd').each(function () {
-                    $(this).iconpicker();
-                });
-            }
-
-            // 6. DataTables
-            if ($.fn.DataTable) {
-                $container.find('#basic-datatables').each(function () {
-                    if (!$.fn.DataTable.isDataTable(this)) {
-                        $(this).DataTable({
-                            responsive: true
-                        });
-                    }
-                });
-            }
-
-            // 7. Re-execute inline scripts within the loaded content
-            $container.find('script').each(function () {
-                const scriptSrc = $(this).attr('src');
-                if (!scriptSrc) {
-                    try {
-                        $.globalEval($(this).text() || this.textContent || this.innerHTML || '');
-                    } catch (e) {
-                        console.warn('AJAX script eval warning:', e);
-                    }
-                }
-            });
-        }
-
-        function loadDashboardPage(url, pushState = true) {
-            if (!url || url.indexOf('javascript:') === 0 || url === '#') return;
-
-            $('.request-loader').addClass('show');
-
-            $.ajax({
-                url: url,
-                method: 'GET',
-                dataType: 'html',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                success: function (response) {
-                    try {
-                        const parser = new DOMParser();
-                        const doc = parser.parseFromString(response, 'text/html');
-
-                        const newTitle = doc.querySelector('title') ? doc.querySelector('title').innerText : '';
-                        if (newTitle) {
-                            document.title = newTitle;
-                        }
-
-                        // Remove previous AJAX injected styles
-                        $('head .ajax-page-style').remove();
-
-                        // Extract and inject page <style> tags from <head>
-                        doc.querySelectorAll('head style, style').forEach(function (styleEl) {
-                            const newStyle = document.createElement('style');
-                            newStyle.className = 'ajax-page-style';
-                            newStyle.textContent = styleEl.textContent;
-                            document.head.appendChild(newStyle);
-                        });
-
-                        // Extract and inject page <link rel="stylesheet"> tags if not already in <head>
-                        doc.querySelectorAll('link[rel="stylesheet"]').forEach(function (linkEl) {
-                            const href = linkEl.getAttribute('href');
-                            if (href && !document.querySelector('head link[href="' + href + '"]')) {
-                                const newLink = document.createElement('link');
-                                newLink.rel = 'stylesheet';
-                                newLink.className = 'ajax-page-style';
-                                newLink.href = href;
-                                document.head.appendChild(newLink);
-                            }
-                        });
-
-                        // Extract main content
-                        const newContentEl = doc.querySelector('.main-panel .content');
-                        if (newContentEl) {
-                            const $newContent = $(newContentEl);
-                            $('.main-panel .content').replaceWith($newContent);
-                            if (pushState) {
-                                window.history.pushState({ dashboardAjaxUrl: url }, '', url);
-                            }
-
-                            // Smooth scroll content to top
-                            $('html, body').animate({ scrollTop: 0 }, 150);
-
-                            // Re-initialize dynamic components
-                            reinitializePlugins($('.main-panel .content'));
-                        } else {
-                            // Fallback if structural layout differs
-                            window.location.href = url;
-                            return;
-                        }
-                    } catch (err) {
-                        console.error('AJAX page parse error, falling back to full load:', err);
-                        window.location.href = url;
-                        return;
-                    }
-                },
-                error: function (xhr) {
-                    console.warn('AJAX page fetch error, falling back to full reload:', xhr.status);
-                    window.location.href = url;
-                },
-                complete: function () {
-                    $('.request-loader').removeClass('show');
-                }
-            });
-        }
-
-        // Intercept sidebar navigation clicks
-        $(document).on('click', '.sidebar a[href]', function (e) {
-            const href = $(this).attr('href');
-            const target = $(this).attr('target');
-            const hasDataToggle = $(this).attr('data-toggle') === 'collapse';
-
-            // Skip dropdown toggles, external links, anchor hashes, or non-GET links
-            if (hasDataToggle || target === '_blank' || !href || href === '#' || href.indexOf('javascript:') === 0) {
-                return;
-            }
-
-            // Check if internal user dashboard URL
-            try {
-                const targetUrl = new URL(href, window.location.origin);
-                if (targetUrl.origin !== window.location.origin) {
-                    return; // External URL -> normal navigation
-                }
-                if (targetUrl.pathname.indexOf('/user/logout') > -1) {
-                    return; // Logout -> normal navigation
-                }
-            } catch (err) {
-                return;
-            }
-
-            e.preventDefault();
-
-            // Set active states on sidebar
-            $('.sidebar li, .sidebar .nav-item').removeClass('active');
-            const $clickedLi = $(this).closest('li').addClass('active');
-            const $parentNavItem = $(this).closest('.nav-item').addClass('active');
-
-            // Keep parent collapse open
-            $(this).closest('.collapse').addClass('show');
-
-            // Center active item in sidebar
-            restoreSidebarScroll($clickedLi);
-
-            // Load page via AJAX
-            loadDashboardPage(href, true);
-        });
-
-        // Handle Browser Back / Forward buttons
-        window.addEventListener('popstate', function (e) {
-            if (e.state && e.state.dashboardAjaxUrl) {
-                loadDashboardPage(e.state.dashboardAjaxUrl, false);
-                // Also update sidebar active link
-                const currentPath = window.location.pathname;
-                $('.sidebar a[href]').each(function () {
-                    const linkHref = $(this).attr('href');
-                    if (linkHref && linkHref.indexOf(currentPath) > -1) {
-                        $('.sidebar li, .sidebar .nav-item').removeClass('active');
-                        $(this).closest('li').addClass('active');
-                        $(this).closest('.nav-item').addClass('active');
-                        $(this).closest('.collapse').addClass('show');
-                        restoreSidebarScroll($(this).closest('li'));
-                        return false;
-                    }
-                });
-            }
-        });
-
         let isInitialScroll = true;
         setTimeout(function() { isInitialScroll = false; }, 1000);
 
-        $('.sidebar a').on('click', function () {
+        $(document).on('click', '.sidebar a', function () {
             const $scrollElem = $sidebarWrapper.find('.scroll-content').length ? $sidebarWrapper.find('.scroll-content') : $sidebarWrapper;
             sessionStorage.setItem('userSidebarScroll', $scrollElem.scrollTop() || $sidebarWrapper.scrollTop());
         });
@@ -598,9 +395,10 @@ $(function ($) {
     ==========Form Submit with AJAX Request Start==========
     ******************************************************/
 
-    $("#submitBtn").on('click', function (e) {
+    $(document).on('click', '#submitBtn', function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        $(e.target).attr('disabled', true);
+        var $btn = $(this);
+        $btn.attr('disabled', true);
 
         $(".request-loader").addClass("show");
 
@@ -609,16 +407,14 @@ $(function ($) {
         let url = $("#ajaxForm").attr('action');
         let method = $("#ajaxForm").attr('method');
 
-        if ($("#ajaxForm .summernote").length > 0) {
-            $("#ajaxForm .summernote").each(function (i) {
-                let index = i;
-                let $toInput = $('.summernote').eq(index);
-
-                let tmcId = $toInput.attr('id');
-                let content = tinyMCE.get(tmcId).getContent();
-
-                fd.delete($(this).attr('name'));
-                fd.append($(this).attr('name'), content);
+        if ($("#ajaxForm .summernote").length > 0 && typeof tinyMCE !== 'undefined') {
+            $("#ajaxForm .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    fd.delete($(this).attr('name'));
+                    fd.append($(this).attr('name'), editor.getContent());
+                }
             });
         }
 
@@ -636,18 +432,13 @@ $(function ($) {
             contentType: false,
             processData: false,
             success: function (data) {
-                $(e.target).attr('disabled', false);
+                $btn.attr('disabled', false);
                 $(".request-loader").removeClass("show");
 
                 $(".em").each(function () {
                     $(this).html('');
                 })
 
-                if (data.status == 'fail' || data.status == 'warning') {
-                    $('.modal').modal('hide');
-                    bootnotify(data.message, 'Warning', 'warning');
-                    return;
-                }
                 if (data && (data.status == 'fail' || data.status == 'warning')) {
                     $('.modal').modal('hide');
                     bootnotify(data.message, 'Warning', 'warning');
@@ -686,31 +477,38 @@ $(function ($) {
                 }
 
                 // if error occurs
-                else if (typeof data.error != 'undefined') {
+                else if (data && typeof data.error != 'undefined') {
                     for (let x in data) {
                         if (x == 'error') {
                             continue;
                         }
-                        document.getElementById('err' + x).innerHTML = data[x][0];
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = data[x][0];
                     }
                 }
             },
             error: function (error) {
+                $(".request-loader").removeClass("show");
+                $btn.attr('disabled', false);
                 $(".em").each(function () {
                     $(this).html('');
-                })
-                for (let x in error.responseJSON.errors) {
-                    document.getElementById('err' + x).innerHTML = error.responseJSON.errors[x][0];
+                });
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = error.responseJSON.errors[x][0];
+                    }
+                } else if (error && error.responseJSON && error.responseJSON.message) {
+                    bootnotify(error.responseJSON.message, 'Error', 'danger');
                 }
-                $(".request-loader").removeClass("show");
-                $(e.target).attr('disabled', false);
             }
         });
     });
 
-    $("#submitBtn2").on('click', function (e) {
+    $(document).on('click', '#submitBtn2', function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        $(e.target).attr('disabled', true);
+        var $btn = $(this);
+        $btn.attr('disabled', true);
 
         $(".request-loader").addClass("show");
 
@@ -719,16 +517,14 @@ $(function ($) {
         let url = $("#ajaxForm2").attr('action');
         let method = $("#ajaxForm2").attr('method');
 
-        if ($("#ajaxForm2 .summernote").length > 0) {
-            $("#ajaxForm2 .summernote").each(function (i) {
-                let index = i;
-                let $toInput = $('.summernote').eq(index);
-
-                let tmcId = $toInput.attr('id');
-                let content = tinyMCE.get(tmcId).getContent();
-
-                fd.delete($(this).attr('name'));
-                fd.append($(this).attr('name'), content);
+        if ($("#ajaxForm2 .summernote").length > 0 && typeof tinyMCE !== 'undefined') {
+            $("#ajaxForm2 .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    fd.delete($(this).attr('name'));
+                    fd.append($(this).attr('name'), editor.getContent());
+                }
             });
         }
 
@@ -739,7 +535,7 @@ $(function ($) {
             contentType: false,
             processData: false,
             success: function (data) {
-                $(e.target).attr('disabled', false);
+                $btn.attr('disabled', false);
                 $(".request-loader").removeClass("show");
 
                 $(".em").each(function () {
@@ -764,31 +560,36 @@ $(function ($) {
                 }
 
                 // if error occurs
-                else if (typeof data.error != 'undefined') {
+                else if (data && typeof data.error != 'undefined') {
                     for (let x in data) {
                         if (x == 'error') {
                             continue;
                         }
-                        document.getElementById('err' + x).innerHTML = data[x][0];
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = data[x][0];
                     }
                 }
             },
             error: function (error) {
-
+                $(".request-loader").removeClass("show");
+                $btn.attr('disabled', false);
                 $(".em").each(function () {
                     $(this).html('');
-                })
-                for (let x in error.responseJSON.errors) {
-                    document.getElementById('err' + x).innerHTML = error.responseJSON.errors[x][0];
+                });
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errEl = document.getElementById('err' + x);
+                        if (errEl) errEl.innerHTML = error.responseJSON.errors[x][0];
+                    }
+                } else if (error && error.responseJSON && error.responseJSON.message) {
+                    bootnotify(error.responseJSON.message, 'Error', 'danger');
                 }
-                $(".request-loader").removeClass("show");
-                $(e.target).attr('disabled', false);
             }
         });
     });
 
 
-    $(".modal-form").on('submit', function (e) {
+    $(document).on('submit', '.modal-form', function (e) {
         e.preventDefault();
 
         var $form = $(this);
@@ -870,11 +671,20 @@ $(function ($) {
 
 
     // insertitem
-    $('#itemForm').on('submit', function (e) {
+    $(document).on('submit', '#itemForm', function (e) {
         $('.request-loader').addClass('show');
         e.preventDefault();
 
         let action = $('#itemForm').attr('action');
+        if ($("#itemForm .summernote").length > 0 && typeof tinyMCE !== 'undefined') {
+            $("#itemForm .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    $(this).val(editor.getContent());
+                }
+            });
+        }
         let fd = new FormData(document.querySelector('#itemForm'));
 
         let blob_image_url = $('#blob_image').text().trim();
@@ -1043,7 +853,7 @@ $(function ($) {
     /* ***************************************************
     ==========Form Update with AJAX Request Start==========
     ******************************************************/
-    $("#updateBtn").on('click', function (e) {
+    $(document).on('click', '#updateBtn', function (e) {
         if (e && e.preventDefault) e.preventDefault();
 
         $(".request-loader").addClass("show");
@@ -1058,17 +868,16 @@ $(function ($) {
         let url = $("#ajaxEditForm").attr('action');
         let method = $("#ajaxEditForm").attr('method');
 
-        $('.form-control').each(function (i) {
-            let index = i;
-            let $toInput = $('.form-control').eq(index);
-
-            if ($(this).hasClass('summernote')) {
-                let tmcId = $toInput.attr('id');
-                let content = tinyMCE.get(tmcId).getContent();
-                fd.delete($(this).attr('name'));
-                fd.append($(this).attr('name'), content);
-            }
-        });
+        if (typeof tinyMCE !== 'undefined') {
+            $('#ajaxEditForm .summernote').each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
+                    fd.delete($(this).attr('name'));
+                    fd.append($(this).attr('name'), editor.getContent());
+                }
+            });
+        }
 
         $.ajax({
             url: url,
@@ -1102,80 +911,101 @@ $(function ($) {
                 }
 
                 // if error occurs
-                else if (typeof data.error != 'undefined') {
+                else if (data && typeof data.error != 'undefined') {
                     for (let x in data) {
                         if (x == 'error') {
                             continue;
                         }
-                        document.getElementById('eerr' + x).innerHTML = data[x][0];
+                        let errEl = document.getElementById('eerr' + x);
+                        if (errEl) errEl.innerHTML = data[x][0];
                     }
+                }
+            },
+            error: function (error) {
+                $(".request-loader").removeClass("show");
+                $(".em").each(function () {
+                    $(this).html('');
+                });
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    for (let x in error.responseJSON.errors) {
+                        let errEl = document.getElementById('eerr' + x);
+                        if (errEl) errEl.innerHTML = error.responseJSON.errors[x][0];
+                    }
+                } else if (error && error.responseJSON && error.responseJSON.message) {
+                    bootnotify(error.responseJSON.message, 'Error', 'danger');
                 }
             }
         });
     });
 
-    $(".update-btn").each(function () {
-        $(this).on('click', function (e) {
-            let $this = $(this);
+    $(document).on('click', '.update-btn', function (e) {
+        let $this = $(this);
 
-            $(".request-loader").addClass("show");
+        $(".request-loader").addClass("show");
 
-            let formId = $(this).data('form_id');
-            let ajaxEditForm = document.getElementById(formId);
-            let fd = new FormData(ajaxEditForm);
-            let url = $("#" + formId).attr('action');
-            let method = $("#" + formId).attr('method');
+        let formId = $(this).data('form_id');
+        let ajaxEditForm = document.getElementById(formId);
+        let fd = new FormData(ajaxEditForm);
+        let url = $("#" + formId).attr('action');
+        let method = $("#" + formId).attr('method');
 
-            $("#" + formId + " .form-control").each(function (i) {
-                let index = i;
-                let $toInput = $('.form-control').eq(index);
-                if ($(this).hasClass('summernote')) {
-                    let tmcId = $toInput.attr('id');
-                    let content = tinyMCE.get(tmcId).getContent();
-
+        if (typeof tinyMCE !== 'undefined') {
+            $("#" + formId + " .summernote").each(function () {
+                let tmcId = $(this).attr('id');
+                let editor = tmcId ? tinyMCE.get(tmcId) : null;
+                if (editor) {
                     fd.delete($(this).attr('name'));
-                    fd.append($(this).attr('name'), content);
+                    fd.append($(this).attr('name'), editor.getContent());
                 }
             });
+        }
 
-            $.ajax({
-                url: url,
-                method: method,
-                data: fd,
-                contentType: false,
-                processData: false,
-                success: function (data) {
-                    let parentCount = $this.parents('.modal').length;
-                    let parentId;
-                    // if the form is in modal
-                    if (parentCount > 0) {
-                        parentId = $this.parents('.modal').attr('id');
-                    }
-                    // if the form is not in modal
-                    else {
-                        parentId = formId;
-                    }
-                    $(".request-loader").removeClass("show");
+        $.ajax({
+            url: url,
+            method: method,
+            data: fd,
+            contentType: false,
+            processData: false,
+            success: function (data) {
+                let parentCount = $this.parents('.modal').length;
+                let parentId;
+                // if the form is in modal
+                if (parentCount > 0) {
+                    parentId = $this.parents('.modal').attr('id');
+                }
+                // if the form is not in modal
+                else {
+                    parentId = formId;
+                }
+                $(".request-loader").removeClass("show");
 
-                    $("#" + parentId).children(".em").each(function () {
-                        $(this).html('');
-                    })
+                $("#" + parentId).children(".em").each(function () {
+                    $(this).html('');
+                })
 
-                    if (data == "success") {
-                        location.reload();
-                    }
+                if (data == "success" || (data && data.status == "success")) {
+                    location.reload();
+                }
 
-                    // if error occurs
-                    else if (typeof data.error != 'undefined') {
-                        for (let x in data) {
-                            if (x == 'error') {
-                                continue;
-                            }
-                            $("#" + parentId + " .eerr" + x).html(data[x][0]);
+                // if error occurs
+                else if (data && typeof data.error != 'undefined') {
+                    for (let x in data) {
+                        if (x == 'error') {
+                            continue;
                         }
+                        $("#" + parentId + " .eerr" + x).html(data[x][0]);
                     }
                 }
-            });
+            },
+            error: function (error) {
+                $(".request-loader").removeClass("show");
+                if (error && error.responseJSON && error.responseJSON.errors) {
+                    let parentId = $this.parents('.modal').length > 0 ? $this.parents('.modal').attr('id') : formId;
+                    for (let x in error.responseJSON.errors) {
+                        $("#" + parentId + " .eerr" + x).html(error.responseJSON.errors[x][0]);
+                    }
+                }
+            }
         });
     });
     /* ***************************************************
@@ -1187,7 +1017,7 @@ $(function ($) {
     /* ***************************************************
     ==========Delete Using AJAX Request Start==========
     ******************************************************/
-    $('.deletebtn').on('click', function (e) {
+    $(document).on('click', '.deletebtn', function (e) {
         e.preventDefault();
 
         $(".request-loader").addClass("show");
@@ -1223,7 +1053,7 @@ $(function ($) {
     /* ***************************************************
     ========== Set Currency Default Alert ==========
     ******************************************************/
-    $('.DefaultBtn').on('click', function (e) {
+    $(document).on('click', '.DefaultBtn', function (e) {
         e.preventDefault();
 
         $(".request-loader").addClass("show");
@@ -1539,7 +1369,7 @@ $(function ($) {
 });
 
 // Delete Using AJAX Request Start
-$('.deleteBtn').on('click', function (e) {
+$(document).on('click', '.deleteBtn', function (e) {
     e.preventDefault();
     $(".request-loader").addClass("show");
 

@@ -391,7 +391,7 @@
           <div class="{{ !empty($ctaSideImg) ? 'col-lg-6 col-md-12' : 'col-lg-8 col-md-12' }} g2-news-left-content">
             <h2 class="g2-news-title">{{ html_entity_decode($ctaTitle, ENT_QUOTES, 'UTF-8') }}</h2>
             <p class="g2-news-subtitle">{{ html_entity_decode($ctaSubtitle, ENT_QUOTES, 'UTF-8') }}</p>
-            <form action="{{ route('front.user.subscribe', getParam()) }}" method="POST" class="g2-news-form">
+            <form action="{{ route('front.user.subscribe', getParam()) }}" method="POST" class="g2-news-form newsletter-form">
               @csrf
               <input type="email" name="email" class="g2-news-input" placeholder="{{ __('Your email address') }}" required>
               <button type="submit" class="btn g2-news-btn">{{ $ctaBtnText }}</button>

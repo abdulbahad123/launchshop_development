@@ -16,27 +16,35 @@
 @section('breadcrumb_right')
   <!-- Horizontal Scrollable Category Pills -->
   @if(count($categories) > 0)
-    <div class="shop-category-pills">
-      <div class="pills-wrapper justify-content-start">
-        <a href="#" class="category pill-item {{ Route::current()->getName() == 'front.user.shop' && empty(request()->input('category')) ? 'active' : '' }}" data-category-slug-="all">
-          <div class="pill-img-wrap">
-            <div class="pill-icon"><i class="fal fa-th-large"></i></div>
-          </div>
-          <span class="pill-name">{{ $keywords['All'] ?? __('All') }}</span>
-        </a>
-        @foreach ($categories as $category)
-          <a href="#" class="category pill-item {{ request()->input('category') == $category->slug ? 'active' : '' }}" data-slug="{{ $category->slug }}">
+    <div class="shop-category-pills-outer">
+      <button type="button" class="shop-cat-nav-btn shop-cat-prev" aria-label="Previous categories" title="Previous">
+        <i class="fal fa-angle-left"></i>
+      </button>
+      <div class="shop-category-pills">
+        <div class="pills-wrapper justify-content-start">
+          <a href="#" draggable="false" class="category pill-item {{ Route::current()->getName() == 'front.user.shop' && empty(request()->input('category')) ? 'active' : '' }}" data-category-slug-="all">
             <div class="pill-img-wrap">
-              @if(!empty($category->image))
-                <img class="pill-img" src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}" alt="{{ $category->name }}">
-              @else
-                <div class="pill-icon"><i class="fal fa-tags"></i></div>
-              @endif
+              <div class="pill-icon"><i class="fal fa-th-large"></i></div>
             </div>
-            <span class="pill-name">{{ $category->name }}</span>
+            <span class="pill-name">{{ $keywords['All'] ?? __('All') }}</span>
           </a>
-        @endforeach
+          @foreach ($categories as $category)
+            <a href="#" draggable="false" class="category pill-item {{ request()->input('category') == $category->slug ? 'active' : '' }}" data-slug="{{ $category->slug }}">
+              <div class="pill-img-wrap">
+                @if(!empty($category->image))
+                  <img class="pill-img" draggable="false" src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}" alt="{{ $category->name }}">
+                @else
+                  <div class="pill-icon"><i class="fal fa-tags"></i></div>
+                @endif
+              </div>
+              <span class="pill-name">{{ $category->name }}</span>
+            </a>
+          @endforeach
+        </div>
       </div>
+      <button type="button" class="shop-cat-nav-btn shop-cat-next" aria-label="Next categories" title="Next">
+        <i class="fal fa-angle-right"></i>
+      </button>
     </div>
   @endif
 @endsection
@@ -104,7 +112,7 @@
                         <li class="list-dropdown {{ request()->input('category') == $category->slug ? 'open' : '' }}">
                           <a class="category d-inline-flex align-items-center gap-2" href="#" data-slug="{{ $category->slug }}">
                             @if(!empty($category->image))
-                              <img src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}" alt="{{ $category->name }}" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                              <img class="shop-sidebar-cat-img" src="{{ asset('assets/front/img/user/items/categories/' . $category->image) }}" alt="{{ $category->name }}" style="width:40px;height:40px;min-width:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
                             @endif
                             <span>{{ $category->name }}</span>
                             <span class="qty">({{ $category_count }})</span>
@@ -541,15 +549,91 @@
         }
       });
 
-      // Mousewheel horizontal scroll on category pills
+      // Category pills: arrow navigation, mouse drag & mousewheel horizontal scroll
       var pillsContainer = document.querySelector('.shop-category-pills');
+      var prevBtn = document.querySelector('.shop-cat-prev');
+      var nextBtn = document.querySelector('.shop-cat-next');
+
       if (pillsContainer) {
+        var updateArrowStates = function() {
+          if (!prevBtn || !nextBtn) return;
+          var maxScroll = Math.max(0, pillsContainer.scrollWidth - pillsContainer.clientWidth);
+          prevBtn.classList.toggle('is-disabled', pillsContainer.scrollLeft <= 2);
+          nextBtn.classList.toggle('is-disabled', maxScroll <= 2 || pillsContainer.scrollLeft >= maxScroll - 2);
+        };
+
+        if (prevBtn) {
+          prevBtn.addEventListener('click', function() {
+            pillsContainer.scrollBy({ left: -240, behavior: 'smooth' });
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', function() {
+            pillsContainer.scrollBy({ left: 240, behavior: 'smooth' });
+          });
+        }
+
+        pillsContainer.addEventListener('scroll', updateArrowStates, { passive: true });
+        window.addEventListener('resize', updateArrowStates);
+        setTimeout(updateArrowStates, 100);
+
+        // Mousewheel vertical-to-horizontal scroll
         pillsContainer.addEventListener('wheel', function(e) {
           if (e.deltaY !== 0) {
             e.preventDefault();
             pillsContainer.scrollLeft += e.deltaY;
           }
         }, { passive: false });
+
+        // Mouse cursor drag-to-scroll
+        var isMouseDown = false;
+        var hasDragged = false;
+        var dragStartX = 0;
+        var scrollStartLeft = 0;
+
+        pillsContainer.addEventListener('mousedown', function(e) {
+          if (e.button !== 0) return;
+          isMouseDown = true;
+          hasDragged = false;
+          dragStartX = e.pageX - pillsContainer.offsetLeft;
+          scrollStartLeft = pillsContainer.scrollLeft;
+          pillsContainer.classList.add('is-dragging');
+        });
+
+        window.addEventListener('mousemove', function(e) {
+          if (!isMouseDown) return;
+          var x = e.pageX - pillsContainer.offsetLeft;
+          var walk = x - dragStartX;
+          if (Math.abs(walk) > 5) {
+            hasDragged = true;
+          }
+          pillsContainer.scrollLeft = scrollStartLeft - walk;
+        });
+
+        var stopDragging = function() {
+          if (!isMouseDown) return;
+          isMouseDown = false;
+          pillsContainer.classList.remove('is-dragging');
+          if (hasDragged) {
+            setTimeout(function() {
+              hasDragged = false;
+            }, 50);
+          }
+        };
+
+        window.addEventListener('mouseup', stopDragging);
+        pillsContainer.addEventListener('mouseleave', function(e) {
+          if (isMouseDown && (!e.relatedTarget || !pillsContainer.contains(e.relatedTarget))) {
+            // Keep dragging smoothly until mouseup on window
+          }
+        });
+
+        pillsContainer.addEventListener('click', function(e) {
+          if (hasDragged) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+        }, true);
       }
 
       // Auto smooth scroll to products list when redirected from category click

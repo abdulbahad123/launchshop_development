@@ -68,17 +68,23 @@ class SubscriberController extends Controller
 
     //Usersubscribe
 
-    public function Usersubscribe($domain, Request $request)
+    public function Usersubscribe(Request $request, $domain = null)
     {
-        $user = app('user');
+        $user = app()->bound('user') ? app('user') : getUser();
         $keywords = Common::get_keywords();
         if ($user) {
             $user_id = $user->id;
         } else {
-            return response()->json([
-                'success' => __('Something went wrong')
-            ], 200);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'error' => ['email' => [__('Something went wrong')]]
+                ], 400);
+            }
+            return back()->with('error', __('Something went wrong'));
         }
+
+        $email = trim((string) $request->input('email'));
+        $request->merge(['email' => $email]);
 
         $rules = [
             'email' => [
@@ -95,17 +101,23 @@ class SubscriberController extends Controller
 
         $validator = Validator::make($request->all(), $rules);
         if ($validator->fails()) {
-            return response()->json(['error' => $validator->getMessageBag()], 400);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['error' => $validator->getMessageBag()], 400);
+            }
+            return back()->withErrors($validator)->withInput();
         }
-        $user = getUser();
-        $id = $user->id;
         $subsc = new UserNewsletterSubscriber();
-        $subsc->email = $request->email;
-        $subsc->user_id = $id;
+        $subsc->email = $email;
+        $subsc->user_id = $user_id;
         $subsc->save();
-        return response()->json([
-            'success' => $keywords['You have successfully subscribed to our newsletter'] ?? __('You have successfully subscribed to our newsletter')
-        ], 200);
+
+        $successMsg = $keywords['You have successfully subscribed to our newsletter'] ?? __('You have successfully subscribed to our newsletter');
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => $successMsg
+            ], 200);
+        }
+        return back()->with('success', $successMsg);
     }
 
     public function mailsubscriber()

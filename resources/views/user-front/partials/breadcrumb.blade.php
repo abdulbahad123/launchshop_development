@@ -55,6 +55,13 @@
     }
   }
 
+  /* Electronics theme large screen (1600px+) header clearance only */
+  @media (min-width: 1600px) {
+    .theme-electronics .page-title-area.header-next {
+      margin-top: 288px !important;
+    }
+  }
+
   @media (max-width: 1199.98px) {
     .theme-manti .page-title-area.header-next,
     .theme-electronics .page-title-area.header-next,
