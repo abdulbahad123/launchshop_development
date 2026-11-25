@@ -156,6 +156,11 @@ class HomeController extends Controller
                 ->where([['user_id', $user->id], ['position', 'middle']])
                 ->orderBy('serial_number', 'asc')
                 ->get();
+
+            $data['below_category_banners'] = Banner::where('language_id', $userCurrentLang->id)
+                ->where([['user_id', $user->id], ['position', 'below_category']])
+                ->orderBy('serial_number', 'asc')
+                ->get();
         } elseif ($data['ubs']->theme == 'pet' || $data['ubs']->theme == 'clothing') {
             $data['static_hero_section'] = StaticHeroSection::where('language_id', $userCurrentLang->id)
                 ->where('user_id', $user->id)

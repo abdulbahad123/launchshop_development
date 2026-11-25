@@ -10,8 +10,8 @@
             {{ $userSec->tab_section_title ?? ($keywords['Tab Section'] ?? __('Tab Section')) }}
           </h2>
           <span class="line line-2 mx-auto mb-30"></span>
-          <div class="tabs-navigation tabs-navigation-scroll d-flex">
-            <ul class="nav nav-tabs" data-hover="fancyHover">
+          <div class="tabs-navigation tabs-navigation-scroll d-flex justify-content-center w-100">
+            <ul class="nav nav-tabs justify-content-center" data-hover="fancyHover">
 
               @foreach ($tabs as $key => $tab)
                 <li class="nav-item">
@@ -65,8 +65,8 @@
             {{ $userSec->tab_section_title ?? ($keywords['Tab Section'] ?? __('Tab Section')) }}
           </h2>
           <span class="line line-2 mx-auto mb-30"></span>
-          <div class="tabs-navigation tabs-navigation-scroll d-flex">
-            <ul class="nav nav-tabs" data-hover="fancyHover">
+          <div class="tabs-navigation tabs-navigation-scroll d-flex justify-content-center w-100">
+            <ul class="nav nav-tabs justify-content-center" data-hover="fancyHover">
 
               @foreach ($tabs as $key => $tab)
                 <li class="nav-item">

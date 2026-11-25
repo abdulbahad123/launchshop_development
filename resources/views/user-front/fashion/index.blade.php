@@ -30,7 +30,9 @@
     position: relative;
     width: 100%;
     overflow: hidden;
-    background: #1b1814;
+    background: transparent !important;
+    padding: 0 !important;
+    border: 0 !important;
     margin-top: 112px;
   }
   @media (max-width: 1199.98px) {
@@ -38,24 +40,43 @@
       margin-top: 68px;
     }
   }
-  .fashion-v2-hero-slider {
+  .fashion-v2-hero-slider,
+  .fashion-v2-hero-slider.slick-dotted.slick-slider {
     margin-bottom: 0 !important;
+    padding: 0 !important;
+  }
+  .fashion-v2-hero-slider .slick-slide {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
   }
   .fashion-v2-hero-slide {
     position: relative;
     min-height: 540px;
     display: flex !important;
     align-items: center;
-    background: #1b1814;
+    background: transparent !important;
+    padding: 0 !important;
+    border: 0 !important;
     overflow: hidden;
   }
   .fashion-v2-hero-bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    transform: scale(1.04);
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    display: block !important;
     z-index: 0;
   }
   .fashion-v2-hero-inner {
@@ -854,6 +875,96 @@
     .fashion-v2-newsletter-banner { padding: 36px 0; }
     .fashion-v2-newsletter-pill button { padding: 10px 16px; font-size: 13px; }
   }
+
+  /* Task 2: Center Popular/Featured Collection Tabs on Fashion Theme Only */
+  body.theme-fashion .popular-product .tabs-navigation {
+    justify-content: center !important;
+    width: 100% !important;
+  }
+  body.theme-fashion .popular-product .tabs-navigation .nav-tabs {
+    justify-content: center !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* Task 3: Below Category Wide Banner (Travel in Style reference style) */
+  .fashion-v2-promo-banner-sec {
+    padding: 8px 0 56px;
+    background: #ffffff;
+  }
+  .fashion-v2-promo-banner-card {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    min-height: 270px;
+    display: flex;
+    align-items: center;
+    background: #f5efe6;
+    box-shadow: 0 12px 32px rgba(17, 17, 17, 0.08);
+  }
+  .fashion-v2-promo-banner-img {
+    position: absolute !important;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center right !important;
+    z-index: 0;
+  }
+  .fashion-v2-promo-banner-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(248, 244, 238, 0.88) 0%, rgba(248, 244, 238, 0.55) 36%, rgba(248, 244, 238, 0) 64%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .fashion-v2-promo-banner-body {
+    position: relative;
+    z-index: 2;
+    padding: 42px 52px;
+    max-width: 520px;
+  }
+  .fashion-v2-promo-banner-title {
+    margin: 0 0 10px;
+    font-family: var(--font-family-body, 'Mulish', sans-serif);
+    font-size: clamp(1.7rem, 2.7vw, 2.45rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #161411;
+  }
+  .fashion-v2-promo-banner-sub {
+    margin: 0 0 22px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #3f3a34;
+  }
+  .fashion-v2-promo-banner-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 26px;
+    border-radius: 50px;
+    background: #dfb261;
+    color: #161411;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .fashion-v2-promo-banner-btn:hover {
+    color: #161411;
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
+  @media (max-width: 767.98px) {
+    .fashion-v2-promo-banner-sec { padding: 4px 0 38px; }
+    .fashion-v2-promo-banner-card { min-height: 220px; }
+    .fashion-v2-promo-banner-body { padding: 28px 24px; }
+    .fashion-v2-promo-banner-fade {
+      background: linear-gradient(90deg, rgba(248, 244, 238, 0.92) 0%, rgba(248, 244, 238, 0.72) 65%, rgba(248, 244, 238, 0.25) 100%);
+    }
+  }
 </style>
 @endsection
 
@@ -1063,6 +1174,81 @@
       </div>
     </section>
     <!-- Shop by Category End -->
+  @endif
+
+  @php
+    $widePromoBanners = isset($below_category_banners) && count($below_category_banners) > 0
+        ? $below_category_banners
+        : collect();
+  @endphp
+  @if ($widePromoBanners->count() > 0)
+    <!-- Below Category Wide Promo Banner Start (Dynamic Dashboard Banners: Position Below Category) -->
+    <section class="fashion-v2-promo-banner-sec">
+      <div class="container">
+        @foreach ($widePromoBanners as $wBanner)
+          @php
+            $wTitleColor = !empty($wBanner->title_color) ? format_color($wBanner->title_color) : '';
+            $wSubColor   = !empty($wBanner->subtitle_color) ? format_color($wBanner->subtitle_color) : '';
+            $wBtnBg      = !empty($wBanner->btn_bg_color) ? format_color($wBanner->btn_bg_color) : '';
+            $wBtnFont    = !empty($wBanner->btn_font_color) ? format_color($wBanner->btn_font_color) : '';
+            if (in_array(strtolower((string)$wBtnBg), ['#ffffff', '#fff']) && (empty($wBtnFont) || in_array(strtolower((string)$wBtnFont), ['#ffffff', '#fff']))) {
+                $wBtnBg = '';
+                $wBtnFont = '';
+            }
+          @endphp
+          <div class="fashion-v2-promo-banner-card {{ !$loop->last ? 'mb-4' : '' }}">
+            <img class="fashion-v2-promo-banner-img lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
+              data-src="{{ asset('assets/front/img/user/banners/' . $wBanner->banner_img) }}"
+              alt="{{ $wBanner->title ?? 'Promo Banner' }}">
+            <div class="fashion-v2-promo-banner-fade"></div>
+            <div class="fashion-v2-promo-banner-body">
+              @if (!empty($wBanner->title))
+                <h2 class="fashion-v2-promo-banner-title" @if($wTitleColor) style="color: {{ $wTitleColor }};" @endif>{{ $wBanner->title }}</h2>
+              @endif
+              @if (!empty($wBanner->subtitle))
+                <p class="fashion-v2-promo-banner-sub" @if($wSubColor) style="color: {{ $wSubColor }};" @endif>{{ $wBanner->subtitle }}</p>
+              @endif
+              @if (!empty($wBanner->button_text) || !empty($wBanner->banner_url))
+                <a href="{{ !empty($wBanner->banner_url) ? $wBanner->banner_url : route('front.user.shop', getParam()) }}" class="fashion-v2-promo-banner-btn"
+                  style="{{ $wBtnBg ? 'background:' . $wBtnBg . ';' : '' }}{{ $wBtnFont ? 'color:' . $wBtnFont . ';' : '' }}">
+                  <span>{{ !empty($wBanner->button_text) ? $wBanner->button_text : ($keywords['Explore Collection'] ?? __('Explore Collection')) }}</span>
+                  <i class="fal fa-arrow-right"></i>
+                </a>
+              @endif
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </section>
+    <!-- Below Category Wide Promo Banner End -->
+  @elseif ($ubs->call_to_action_section == 1 && !empty($callToAction) && (!empty($callToAction->background_image) || !empty($callToAction->title)))
+    <!-- Fallback Dynamic Wide Banner from Call to Action if no Below Category Banner uploaded yet -->
+    <section class="fashion-v2-promo-banner-sec">
+      <div class="container">
+        <div class="fashion-v2-promo-banner-card">
+          @if (!empty($callToAction->background_image))
+            <img class="fashion-v2-promo-banner-img lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
+              data-src="{{ asset('assets/front/img/cta/' . $callToAction->background_image) }}"
+              alt="{{ $callToAction->title ?? 'Promo Banner' }}">
+          @endif
+          <div class="fashion-v2-promo-banner-fade"></div>
+          <div class="fashion-v2-promo-banner-body">
+            @if (!empty($callToAction->title))
+              <h2 class="fashion-v2-promo-banner-title">{{ $callToAction->title }}</h2>
+            @endif
+            @if (!empty($callToAction->text))
+              <p class="fashion-v2-promo-banner-sub">{{ $callToAction->text }}</p>
+            @endif
+            @if (!empty($callToAction->button_text) || !empty($callToAction->button_url))
+              <a href="{{ !empty($callToAction->button_url) ? $callToAction->button_url : route('front.user.shop', getParam()) }}" class="fashion-v2-promo-banner-btn">
+                <span>{{ !empty($callToAction->button_text) ? $callToAction->button_text : ($keywords['Explore Collection'] ?? __('Explore Collection')) }}</span>
+                <i class="fal fa-arrow-right"></i>
+              </a>
+            @endif
+          </div>
+        </div>
+      </div>
+    </section>
   @endif
 
   @if (count($after_category) > 0)

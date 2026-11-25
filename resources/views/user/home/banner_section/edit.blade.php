@@ -43,8 +43,11 @@
                   @if (in_array($userBs->theme, $allow_left))
                     <option value='left'>{{ $userBs->theme == 'grocery2' ? __('Left / Vertical Promo') : __('Left') }} </option>
                   @endif
-                  <option value='middle'>{{ $userBs->theme == 'grocery2' ? __('Middle (4 Column Cards)') : __('Middle') }}
+                  <option value='middle'>{{ $userBs->theme == 'grocery2' ? __('Middle (4 Column Cards)') : ($userBs->theme == 'fashion' ? __('Middle (6 Collection Tiles)') : __('Middle')) }}
                   </option>
+                  @if ($userBs->theme === 'fashion')
+                    <option value='below_category'>{{ __('Below Category Banner (Wide)') }}</option>
+                  @endif
                   @if ($userBs->theme === 'electronics' || $userBs->theme === 'vegetables' || $userBs->theme === 'vegetables')
                     <option value='bottom_left'>{{ __('Bottom Left') }}</option>
                   @endif
