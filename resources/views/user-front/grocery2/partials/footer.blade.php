@@ -25,8 +25,8 @@
                   <i class="{{ $feature->icon ?? 'fal fa-paper-plane' }}" style="color: #3b5998;"></i>
                 </div>
                 <div class="g2-feature-text">
-                  <h6 class="mb-0 fw-bold" style="color: #2c3e50; font-size: 14px;">{{ $feature->title }}</h6>
-                  <small class="text-muted" style="font-size: 11px;">{{ $feature->text }}</small>
+                  <h6 class="mb-0 fw-bold" style="color: #2c3e50; font-size: 14px;">{{ preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', $feature->title) }}</h6>
+                  <small class="text-muted" style="font-size: 11px;">{{ preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', $feature->text) }}</small>
                 </div>
               </div>
             </div>
@@ -36,8 +36,8 @@
             <div class="g2-feature-card d-flex align-items-center gap-3 p-3 rounded-3" style="background-color: #f4f6fa; border: 1px solid #e9ecef;">
               <div class="g2-feature-icon text-primary fs-3"><i class="fal fa-paper-plane" style="color: #3b5998;"></i></div>
               <div class="g2-feature-text">
-                <h6 class="mb-0 fw-bold" style="color: #2c3e50; font-size: 14px;">Free Delivery</h6>
-                <small class="text-muted" style="font-size: 11px;">From all orders over $10</small>
+                <h6 class="mb-0 fw-bold" style="color: #2c3e50; font-size: 14px;">{{ __('Free Delivery') }}</h6>
+                <small class="text-muted" style="font-size: 11px;">{{ __('From all orders over ₹1000') }}</small>
               </div>
             </div>
           </div>

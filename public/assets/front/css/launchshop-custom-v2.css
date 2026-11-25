@@ -5523,7 +5523,8 @@ i[id$="EyeIcon"]:hover {
 
 .shops-hero-features {
     display: flex;
-    gap: 24px;
+    gap: 10px 20px;
+    margin-top: 14px;
     color: #64748b;
     font-size: 14px;
     flex-wrap: wrap;
@@ -5641,10 +5642,12 @@ i[id$="EyeIcon"]:hover {
 
     .shops-hero-features {
         justify-content: center;
+        margin-top: 10px !important;
+        gap: 8px 16px !important;
     }
 
     .shops-hero-mockup-wrapper {
-        margin-top: 50px;
+        margin-top: 26px;
         min-height: 270px;
     }
 
@@ -5669,6 +5672,29 @@ i[id$="EyeIcon"]:hover {
 
     .frame-4 {
         display: none;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .shops-hero-btns {
+        margin-bottom: 10px !important;
+        gap: 10px !important;
+    }
+
+    .shops-hero-features {
+        margin-top: 6px !important;
+        gap: 6px 14px !important;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .shops-hero-features span {
+        font-size: 13px !important;
+        line-height: 1.35;
+    }
+
+    .shops-hero-mockup-wrapper {
+        margin-top: 18px !important;
     }
 }
 

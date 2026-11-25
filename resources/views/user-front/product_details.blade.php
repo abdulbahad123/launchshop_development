@@ -1017,24 +1017,22 @@
                         </div>
 
                         {{-- Price & Savings with vertical divider --}}
-                        <div class="buy-now-price-col d-flex align-items-center">
+                        <div class="buy-now-price-col d-flex align-items-center"
+                          data-curr-symbol="{{ $userCurrentCurr->symbol }}"
+                          data-curr-pos="{{ $userCurrentCurr->symbol_position }}">
                           <div class="buy-now-v-divider"></div>
                           <div class="text-end">
                             <div class="d-flex align-items-baseline justify-content-end gap-1">
-                              @if ($buyNowOldPrice > $buyNowCurrentPrice)
-                                <span class="buy-now-old-price text-decoration-line-through">
-                                  {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowOldPrice)) }}
-                                </span>
-                              @endif
-                              <span class="buy-now-current-price">
+                              <span id="buy_now_old_price" class="buy-now-old-price text-decoration-line-through {{ $buyNowOldPrice > $buyNowCurrentPrice ? '' : 'd-none' }}">
+                                {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowOldPrice)) }}
+                              </span>
+                              <span id="buy_now_current_price" class="buy-now-current-price">
                                 {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowCurrentPrice)) }}
                               </span>
                             </div>
-                            @if ($buyNowSavings > 0)
-                              <div class="buy-now-save-tag">
-                                Save {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowSavings)) }}
-                              </div>
-                            @endif
+                            <div id="buy_now_save_tag" class="buy-now-save-tag {{ $buyNowSavings > 0 ? '' : 'd-none' }}">
+                              Save {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($buyNowSavings)) }}
+                            </div>
                           </div>
                         </div>
                       </div>

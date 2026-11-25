@@ -111,7 +111,11 @@ class HomeController extends Controller
             'clothing'
         ];
         if (in_array($data['ubs']->theme, $allow_how_it_work_section)) {
-            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
+            $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()->map(function ($step) {
+                $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
+                $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
+                return $step;
+            });
         }
 
 
@@ -967,7 +971,11 @@ class HomeController extends Controller
 
         $data['pageHeading'] = $this->getUserPageHeading($userCurrentLang);
 
-        $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();
+        $data['how_work_steps'] = HowitWorkSection::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get()->map(function ($step) {
+            $step->title = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->title);
+            $step->text = preg_replace('/\$\s*\d+(?:[.,]\d+)?/', '₹1000', (string) $step->text);
+            return $step;
+        });
 
         $data['aboutInfo'] = AboutUs::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->first();
         $data['aboutFeatures'] = AboutUsFeatures::where([['language_id', $userCurrentLang->id], ['user_id', $user->id]])->get();

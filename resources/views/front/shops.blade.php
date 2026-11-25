@@ -81,23 +81,23 @@
           <div class="shops-hero-content" data-aos="fade-right">
             <span class="shops-hero-badge">{{ __('Customer Stores') }}</span>
             <h1 class="shops-hero-title">
-              Discover Stores <br>Built on <span>Launchshop.in</span>
+              {{ __('Explore Live Stores') }} <br>{{ __('Built on') }} <span>Launchshop.in</span>
             </h1>
             <p class="shops-hero-text">
               Real merchants. Real success. Real stories. <br>
               Explore live stores across every industry and see how entrepreneurs are growing with Launchshop.in.
             </p>
             
-            <div class="shops-hero-btns d-flex align-items-center flex-wrap gap-3 mb-4">
+            <div class="shops-hero-btns d-flex align-items-center flex-wrap gap-3 mb-3">
               <a href="{{ Route::has('front.pricing') ? route('front.pricing') : url('/') }}" class="btn-shops-primary" style="background: #ff5a2c; color: #ffffff; padding: 12px 28px; border-radius: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all 0.25s ease; box-shadow: 0 4px 14px rgba(255, 90, 44, 0.25);" onmouseover="this.style.background='#e0451a';" onmouseout="this.style.background='#ff5a2c';">
                 {{ __('Get Started') }} <i class="fas fa-arrow-right"></i>
               </a>
               <a href="#shops-grid-section" class="btn-shops-outline" onclick="document.getElementById('shops-grid-section').scrollIntoView({behavior: 'smooth'}); return false;">
-                {{ __('Explore Themes') }}
+                {{ __('Check Live Stores') }}
               </a>
             </div>
 
-            <div class="shops-hero-features d-flex align-items-center flex-wrap gap-4" style="margin-top: 24px;">
+            <div class="shops-hero-features d-flex align-items-center flex-wrap">
               <span class="d-inline-flex align-items-center gap-2" style="font-size: 14px; font-weight: 600; color: #334155;">
                 <i class="fas fa-rocket" style="color: #ff5a2c; font-size: 16px;"></i> {{ __('Launch Instantly') }}
               </span>

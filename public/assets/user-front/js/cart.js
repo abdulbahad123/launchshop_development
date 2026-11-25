@@ -835,10 +835,12 @@ $(document).on("click", ".item_quantity .minus", function () {
     }
 });
 
-$(document).on("click", $("input[type=radio]"), function () {
+$(document).on("click change", ".variantUL input[type=radio], input.product-variant", function () {
     let $input = $(".item_quantity input");
-    let currval = parseInt($input.val());
-    totalPriceDetails(currval);
+    if ($input.length > 0 && typeof totalPriceDetails === 'function') {
+        let currval = parseInt($input.val()) || 1;
+        totalPriceDetails(currval);
+    }
 });
 
 
@@ -917,6 +919,9 @@ function totalPriceDetails2(qty) {
     total = total.toFixed(2);
     $('#details_final-price').val(total);
 
+    var totalNum = parseFloat(total);
+    var totalOldPrice = parseFloat((old_total * parseInt(qty)).toFixed(2));
+
     //show total price in as price
     if ($('#details_new-price').length > 0) {
         $('#details_new-price').text(total);
@@ -924,18 +929,49 @@ function totalPriceDetails2(qty) {
 
     //show total old price
     if ($('#details_old-price').length > 0) {
-        var total_old_price = old_total * parseInt(qty);
+        $('#details_old-price').text(totalOldPrice.toFixed(2));
+    }
 
-        $('#details_old-price').text(total_old_price.toFixed(2));
+    // Update Buy Now card prices & savings dynamically
+    var $buyNowCol = $('.buy-now-price-col');
+    if ($buyNowCol.length > 0) {
+        var sym = $buyNowCol.data('curr-symbol') || '';
+        var pos = $buyNowCol.data('curr-pos') || 'left';
+        var formatBuyPrice = function (val) {
+            var formatted = parseFloat(val).toFixed(2);
+            return pos === 'right' ? (formatted + sym) : (sym + formatted);
+        };
+        if ($('#buy_now_current_price').length > 0) {
+            $('#buy_now_current_price').text(formatBuyPrice(totalNum));
+        }
+        if ($('#buy_now_old_price').length > 0) {
+            if (totalOldPrice > totalNum) {
+                $('#buy_now_old_price').text(formatBuyPrice(totalOldPrice)).removeClass('d-none');
+            } else {
+                $('#buy_now_old_price').addClass('d-none');
+            }
+        }
+        if ($('#buy_now_save_tag').length > 0) {
+            if (totalOldPrice > totalNum) {
+                var savings = totalOldPrice - totalNum;
+                $('#buy_now_save_tag').text('Save ' + formatBuyPrice(savings)).removeClass('d-none');
+            } else {
+                $('#buy_now_save_tag').addClass('d-none');
+            }
+        }
     }
 
     return total;
 }
 
 
-$(document).on("click", $("input[type=radio]"), function () {
+$(document).on("click change", "#variantListULDetails input[type=radio], input.product-variant", function () {
     let $input = $(".item_quantity_details input");
-    let currval = parseInt($input.val());
+    let currval = parseInt($input.val()) || 1;
+    totalPriceDetails2(currval);
+});
+$(document).on("input", ".item_quantity_details input", function () {
+    let currval = parseInt($(this).val()) || 1;
     totalPriceDetails2(currval);
 });
 /*************************************
