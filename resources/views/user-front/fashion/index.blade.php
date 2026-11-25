@@ -43,6 +43,20 @@
   }
   .fashion-v2-hero-slider {
     touch-action: pan-y;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .fashion-v2-hero-slider .slick-list {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .fashion-v2-hero-slider .slick-track,
+  .fashion-v2-flash-slider .slick-track {
+    left: 0 !important;
+  }
+  .fashion-v2-flash-slider .slick-list {
+    margin: 0 -10px !important;
+    padding: 4px 0 8px !important;
   }
   @media (max-width: 1199.98px) {
     .fashion-v2-hero {
@@ -239,7 +253,19 @@
   @media (max-width: 767.98px) {
     .fashion-v2-hero {
       background: #ffffff !important;
-      padding: 14px 16px 8px !important;
+      padding: 12px 12px 8px !important;
+      box-sizing: border-box !important;
+    }
+    .fashion-v2-hero-slider,
+    .fashion-v2-hero-slider .slick-list,
+    .fashion-v2-hero-slider .slick-track {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .fashion-v2-hero-slider .slick-slide {
+      padding: 0 !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
     }
     .fashion-v2-hero-slide {
       display: block !important;
@@ -251,7 +277,7 @@
       display: none !important;
     }
     .fashion-v2-hero-inner {
-      padding: 4px 0 18px !important;
+      padding: 4px 0 16px !important;
       background: transparent !important;
       border: 0 !important;
       border-radius: 0 !important;
@@ -292,7 +318,8 @@
       box-shadow: 0 4px 12px rgba(223, 178, 97, 0.28);
     }
     .fashion-v2-hero-mobile-img {
-      margin-top: 2px;
+      width: 100%;
+      margin: 2px 0 0 !important;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
@@ -310,6 +337,8 @@
     }
     .fashion-v2-hero-slider .slick-dots {
       position: static !important;
+      left: auto !important;
+      width: 100% !important;
       transform: none !important;
       margin-top: 14px !important;
       margin-bottom: 4px !important;
