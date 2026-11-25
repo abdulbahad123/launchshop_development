@@ -52,11 +52,6 @@ class BannerSectionController extends Controller
                 return response()->json(['status' => 'fail', 'message' => __('The bottom middle position allows a maximum of 1 banners')]);
             }
         }
-        if ($theme === 'fashion') {
-            if ($request->position == 'middle' && $totalBanners >= 3) {
-                return response()->json(['status' => 'fail', 'message' => __('The bottom middle position allows a maximum of 3 banners')]);
-            }
-        }
         if ($theme === 'electronics') {
             if ($request->position == 'top_right' && $totalBanners >= 3) {
                 return response()->json(['status' => 'fail', 'message' => __('The bottom middle position allows a maximum of 3 banners')]);

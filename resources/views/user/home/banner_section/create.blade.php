@@ -79,7 +79,7 @@
                   @elseif ($userBs->theme === 'electronics')
                     {{ __('Recommended Image size : 445X195') }}
                   @elseif($userBs->theme === 'fashion')
-                    {{ __('Recommended Image size : 700X365') }}
+                    {{ __('Recommended Image size : 400X400') }}
                   @elseif($userBs->theme === 'furniture')
                     {{ __('Recommended Image size : 700X280') }}
                   @elseif($userBs->theme === 'vegetables')

@@ -133,7 +133,7 @@ class HeroSliderController extends Controller
                 'btn_name' => 'nullable|max:255',
                 'btn_url' => 'nullable|max:255',
                 'serial_number' => 'required',
-                'slider_img' => in_array($userBs->theme, ['vegetables', 'electronics', 'clothing', 'grocery2', 'jewellery']) ? 'required_without:ai_generated_slider_img|mimes:jpeg,jpg,png,webp,gif|max:10240' : 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
+                'slider_img' => in_array($userBs->theme, ['vegetables', 'electronics', 'clothing', 'grocery2', 'jewellery', 'fashion']) ? 'required_without:ai_generated_slider_img|mimes:jpeg,jpg,png,webp,gif|max:10240' : 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
                 'ai_generated_slider_img' => 'nullable|string',
                 'user_language_id' => 'required',
             ]

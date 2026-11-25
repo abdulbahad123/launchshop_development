@@ -116,6 +116,12 @@ class HomeController extends Controller
 
 
         if ($data['ubs']->theme == 'fashion') {
+            $data['sliders'] = HeroSlider::where('language_id', $userCurrentLang->id)
+                ->where('user_id', $user->id)
+                ->where('is_static', 0)
+                ->orderBy('serial_number', 'asc')
+                ->get();
+
             $product_sliders = ProductHeroSlider::where('user_id', $user->id)->select('products')->first();
             $added_products = [];
             if ($product_sliders) {
@@ -149,7 +155,6 @@ class HomeController extends Controller
             $data['banners'] = Banner::where('language_id', $userCurrentLang->id)
                 ->where([['user_id', $user->id], ['position', 'middle']])
                 ->orderBy('serial_number', 'asc')
-                ->limit(3)
                 ->get();
         } elseif ($data['ubs']->theme == 'pet' || $data['ubs']->theme == 'clothing') {
             $data['static_hero_section'] = StaticHeroSection::where('language_id', $userCurrentLang->id)
