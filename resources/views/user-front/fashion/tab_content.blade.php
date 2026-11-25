@@ -187,11 +187,6 @@
                                   data-bs-toggle="tooltip" data-bs-placement="top"
                                   title="{{ $keywords['Add to wishlist'] ?? __('Add to wishlist') }}"><i
                                     class="fal fa-heart"></i></a>
-
-                                <a class="btn btn-icon rounded-pill hover-show" data-bs-toggle="tooltip"
-                                  data-bs-placement="top"
-                                  onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product_details->id, getParam()]) }}')"
-                                  title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i></a>
                               </div>
 
                             </figure>

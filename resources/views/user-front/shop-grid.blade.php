@@ -70,11 +70,6 @@
             data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->product_slug, getParam()]) }}">
             <i class="fal fa-eye"></i>
           </button>
-
-          <a class="btn btn-icon radius-sm"
-            onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-            data-bs-toggle="tooltip" data-bs-placement="top" title="{{ $keywords['Compare'] ?? __('Compare') }}"><i
-              class="fal fa-random"></i></a>
           @php
             $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
             $checkWishList = $customer_id ? checkWishList($item->item_id, $customer_id) : false;

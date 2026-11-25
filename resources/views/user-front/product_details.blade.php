@@ -966,12 +966,6 @@
                     </button>
 
                     <div class="action-extra-btns d-flex align-items-center gap-2">
-                      <a class="btn btn-icon radius-sm border"
-                        onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->item_id, getParam()]) }}')"
-                        data-bs-toggle="tooltip" data-bs-placement="top"
-                        title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
-                      </a>
-
                       <a href="javascript:void(0)"
                         class="btn btn-icon radius-sm border {{ $checkWishList ? 'remove-wish active' : 'add-to-wish' }}"
                         data-bs-toggle="tooltip" data-bs-placement="top"
@@ -1459,7 +1453,6 @@
                         @endif
                         <a href="javascript:void(0)" class="btn-icon quick-view-link" data-url="{{ route('front.user.productDetails.quickview', ['slug' => $itemContent->slug, getParam()]) }}" data-slug="{{ $itemContent->slug }}" title="Quick View"><i class="fal fa-eye"></i></a>
                         <a href="javascript:void(0)" data-url="{{ route('front.user.add.wishlist', ['id' => $product->id, getParam()]) }}" class="btn-icon btn-wishlist" title="Wishlist"><i class="fal fa-heart"></i></a>
-                        <a href="javascript:void(0)" onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->id, getParam()]) }}')" class="btn-icon" title="Compare"><i class="fal fa-random"></i></a>
                       </div>
                     </div>
                   @else
@@ -1553,11 +1546,6 @@
                           data-bs-placement="top" data-item_id="{{ $item->item_id }}"
                           data-url="{{ route('front.user.productDetails.quickview', ['slug' => $item->slug, getParam()]) }}"
                           title="{{ $keywords['Quick View'] ?? __('Quick View') }}"><i class="fal fa-eye"></i>
-                        </a>
-
-                        <a onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $item->item_id, getParam()]) }}')"
-                          class="btn btn-icon radius-sm" data-bs-toggle="tooltip" data-bs-placement="top"
-                          title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i>
                         </a>
                       </div>
                     </div>

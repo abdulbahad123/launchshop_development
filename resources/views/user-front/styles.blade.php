@@ -14,41 +14,12 @@
 <link rel="stylesheet" href="{{ asset('assets/user-front/css/common/zoom-fix.css?v=' . time()) }}">
 <link rel="stylesheet" href="{{ asset('assets/user-front/css/tinymce-content.css?v=' . time()) }}">
 <style>
-  /* Force hide frontend language & currency switchers and compare icons across all themes */
+  /* Force hide frontend language & currency switchers across all themes */
   .menu-action-item:has(a[href*="changeUserLanguage"]),
   .menu-action-item:has(a[href*="changeUserCurrency"]),
   .menu-item:has(a[href*="changeUserLanguage"]),
-  .menu-item:has(a[href*="changeUserCurrency"]),
-  .menu-item:has(> a[href*="/compare"]),
-  .menu-action-item:has(> a[href*="/compare"]),
-  li:has(> a[href*="/compare"]),
-  a[href*="/compare"],
-  a[onclick*="addToCompare"],
-  button[onclick*="addToCompare"],
-  a:has(> i.fa-random),
-  button:has(> i.fa-random) {
+  .menu-item:has(a[href*="changeUserCurrency"]) {
     display: none !important;
-  }
-
-  /* Fashclo-only warm sandal/cream product image background across Home & Shop cards */
-  body.theme-fashion .product-default .product-img,
-  body.theme-fashion .product-default .product-img .ratio,
-  body.theme-fashion .product-grid-card .product-grid-card-image,
-  body.theme-fashion .product-list-card .product-img,
-  body.theme-fashion .product-list-card .lazy-container,
-  body.theme-fashion .fashion-v2-prod-img-box {
-    background: #f5efe6 !important;
-    border-radius: 12px !important;
-  }
-  body.theme-fashion .product-default .product-img img,
-  body.theme-fashion .product-grid-card .product-grid-card-image img,
-  body.theme-fashion .product-list-card .product-img img,
-  body.theme-fashion .fashion-v2-prod-img-box img {
-    mix-blend-mode: multiply;
-  }
-  body.theme-fashion .product-default .btn-icon-group,
-  body.theme-fashion .product-grid-card .btn-icon-group {
-    justify-content: center !important;
   }
 </style>
 
@@ -3954,6 +3925,119 @@ input.custom-variant-radio {
 .product-card .product-img img,
 .product-item .product-img img {
   border-radius: 14px 14px 0 0 !important;
+}
+
+/* =========================================================
+   GLOBAL COMPARE ICON HIDE (All Themes, Headers, Shop, Product Page)
+   Placed last with max specificity to override theme CSS & mobile rules
+   ========================================================= */
+html body .menu-item:has(> a[href*="/compare"]),
+html body .menu-action-item:has(> a[href*="/compare"]),
+html body .grocery2-action-item:has(> a[href*="/compare"]),
+html body li:has(> a[href*="/compare"]),
+html body a[href*="/compare"],
+html body a[onclick*="addToCompare"],
+html body button[onclick*="addToCompare"],
+html body .product-default .btn-icon-group a[onclick*="addToCompare"],
+html body .product-default .btn-icon-group button[onclick*="addToCompare"],
+html body .product-default:not(.product-list-card) .btn-icon-group .hover-show[onclick*="addToCompare"],
+html body .product-grid-card .btn-icon-group a[onclick*="addToCompare"],
+html body .btn-icon-group a.btn-icon[onclick*="addToCompare"],
+html body .btn-icon-group a[title="Compare"],
+html body .btn-icon-group button[title="Compare"],
+html body .action-extra-btns a[onclick*="addToCompare"],
+html body a:has(i.fa-random),
+html body button:has(i.fa-random),
+html body a:has(> i.fa-random),
+html body button:has(> i.fa-random),
+html body i.fa-random {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  pointer-events: none !important;
+}
+
+/* =========================================================
+   FASHCLO ONLY: 10px Whitespace Product Card Frame + Sandal Image Box
+   + Remove Mobile & Desktop White Arch/Background Inside Image
+   ========================================================= */
+html body.theme-fashion .product-default.product-default-3,
+html body.theme-fashion .product-default.product-grid-card,
+html body.theme-fashion .product-default.product-center,
+html body.theme-fashion .product-default.product-list-card {
+  background: #ffffff !important;
+  border: 1px solid #ece6dd !important;
+  border-radius: 16px !important;
+  padding: 10px !important;
+  overflow: hidden !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-img,
+html body.theme-fashion .product-default.product-grid-card .product-grid-card-image,
+html body.theme-fashion .product-default.product-center .product-img,
+html body.theme-fashion .product-default.product-list-card .product-img,
+html body.theme-fashion .product-default.product-default-3 .product-img .ratio,
+html body.theme-fashion .product-default.product-center .product-img .ratio,
+html body.theme-fashion .product-default.product-list-card .lazy-container,
+html body.theme-fashion .fashion-v2-prod-img-box {
+  background: #f5efe6 !important;
+  background-color: #f5efe6 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border-bottom: none !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-img,
+html body.theme-fashion .product-default.product-grid-card .product-grid-card-image,
+html body.theme-fashion .product-default.product-center .product-img {
+  margin-bottom: 10px !important;
+}
+
+html body.theme-fashion .product-default.product-default-3 .product-details,
+html body.theme-fashion .product-default.product-grid-card .product-details,
+html body.theme-fashion .product-default.product-center .product-details {
+  padding: 4px 6px 6px !important;
+  border-top: none !important;
+}
+
+/* Remove white oval ::before / ::after inside product-img on mobile & desktop (keep .ratio::before intact!) */
+html body.theme-fashion .product-default .product-img::before,
+html body.theme-fashion .product-default .product-img::after,
+html body.theme-fashion .product-grid-card .product-grid-card-image::before,
+html body.theme-fashion .product-grid-card .product-grid-card-image::after {
+  display: none !important;
+  content: none !important;
+  background: transparent !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Keep product images blended cleanly on #f5efe6 with no white box */
+html body.theme-fashion .product-default .product-img img,
+html body.theme-fashion .product-grid-card .product-grid-card-image img,
+html body.theme-fashion .product-list-card .product-img img,
+html body.theme-fashion .fashion-v2-prod-img-box img {
+  background: transparent !important;
+  mix-blend-mode: multiply !important;
+  border-radius: 12px !important;
+}
+
+html body.theme-fashion .product-default .btn-icon-group,
+html body.theme-fashion .product-grid-card .btn-icon-group {
+  justify-content: center !important;
+  gap: 8px !important;
+}
+
+html body.theme-fashion .product-default-3 .product-img .btn-icon-group {
+  background: transparent !important;
+  border-top: none !important;
 }
 
 </style>

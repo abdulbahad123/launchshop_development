@@ -350,12 +350,6 @@
             </div>
 
             <div class="btn-icon-group btn-inline">
-              <a class="btn btn-icon radius-sm"
-                onclick="addToCompare('{{ route('front.user.add.compare', ['id' => $product->item_id, getParam()]) }}')"
-                data-bs-toggle="tooltip" data-bs-placement="top"
-                title="{{ $keywords['Compare'] ?? __('Compare') }}">
-                <i class="fal fa-random"></i>
-              </a>
               @php
                 $customer_id = Auth::guard('customer')->check() ? Auth::guard('customer')->user()->id : null;
                 $checkWishList = $customer_id ? checkWishList($product->item_id, $customer_id) : false;

@@ -48,8 +48,6 @@
           </button>
           <a href="#" class="btn btn-icon radius-sm" data-bs-toggle="tooltip" data-bs-placement="top"
             title="{{ $keywords['Add_to_Cart'] ?? __('Add to Cart') }}"><i class="fal fa-shopping-bag"></i></a>
-          <a href="#" class="btn btn-icon hover-show radius-sm" data-bs-toggle="tooltip" data-bs-placement="top"
-            title="{{ $keywords['Compare'] ?? __('Compare') }}"><i class="fal fa-random"></i></a>
         </div>
         <span class="label label-green">{{ $keywords['New'] ?? __('New') }}</span>
         <a href="#" class="btn btn-icon radius-sm btn-wishlist" data-bs-toggle="tooltip" data-bs-placement="top"
