@@ -102,15 +102,14 @@
                   @endif
                   <div class="{{ in_array($userBs->theme, $allow_background_image_theme) ? 'col-md-6' : 'col-md-12' }} mb-4">
                     <div class="form-group p-0">
-                      @php
-                        $userBs = App\Models\User\BasicSetting::where('user_id', Auth::guard('web')->user()->id)->first();
-                        $catRecW = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 220 : 100);
-                        $catRecH = ($userBs && $userBs->theme == 'pet') ? 210 : (($userBs && $userBs->theme == 'jewellery') ? 340 : 100);
-                      @endphp
                       <p class="text-info mb-2 mt-0" style="font-size: 14px; font-weight: 700;">
                         <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
                       </p>
                       <label class="font-weight-bold mb-2 d-block" style="font-size: 14px;">{{ __('Category Image') }} <span class="text-danger">*</span></label>
+                      <p class="recommended-size-highlight">
+                        <i class="fas fa-info-circle"></i>
+                        {{ __('Recommended Image size : 100 x 100 or 200 x 200') }}
+                      </p>
                       <div class="p-3 text-center d-inline-block" style="border: 1px dashed rgba(13, 110, 253, 0.3); border-radius: 12px; background: rgba(13, 110, 253, 0.02); position: relative;">
                         <div class="showImage mb-2">
                           <img src="{{ $data->image ? asset('assets/front/img/user/items/categories/' . $data->image) : asset('assets/admin/img/noimage.jpg') }}"
@@ -130,10 +129,7 @@
                         </div>
                         <input type="hidden" name="ai_generated_image" id="ai_generated_image" value="">
                       </div>
-                      <p class="text-warning mt-2 mb-1" style="font-size: 13px; font-weight: 600;">
-                        <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image size : :w x :h', ['w' => $catRecW, 'h' => $catRecH]) }}
-                      </p>
-                      <p id="errimage" class="mb-0 text-danger em" style="font-weight: 600;"></p>
+                      <p id="errimage" class="mt-2 mb-0 text-danger em" style="font-weight: 600;"></p>
                     </div>
                   </div>
 
@@ -230,41 +226,15 @@
   <script>
     "use strict";
     function previewCategoryImg(input) {
-      var recW = {{ $catRecW ?? 100 }};
-      var recH = {{ $catRecH ?? 100 }};
       var errEl = document.getElementById('errimage');
       if (errEl) errEl.innerHTML = '';
 
       if (input.files && input.files[0]) {
-        var file = input.files[0];
         var reader = new FileReader();
         reader.onload = function(e) {
-          var dataUrl = e.target.result;
-          if (file.type === 'image/svg+xml') {
-            $('.showImage img').attr('src', dataUrl);
-            return;
-          }
-
-          var img = new Image();
-          img.onload = function() {
-            var actualW = this.naturalWidth;
-            var actualH = this.naturalHeight;
-
-            if (actualW !== recW || actualH !== recH) {
-              var relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
-              var msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
-              if (errEl) {
-                errEl.innerHTML = msg;
-              }
-              input.value = '';
-              return;
-            }
-
-            $('.showImage img').attr('src', dataUrl);
-          };
-          img.src = dataUrl;
+          $('.showImage img').attr('src', e.target.result);
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(input.files[0]);
       }
     }
     function previewCategoryBgImg(input) {

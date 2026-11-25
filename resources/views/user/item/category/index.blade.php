@@ -277,10 +277,6 @@
                             @endif
                             <div class="{{ in_array($userBs->theme, $allow_background_image_theme) ? 'col-md-6' : 'col-md-12' }}">
                                 <div class="form-group">
-                                    @php
-                                        $catRecW = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 220 : 100);
-                                        $catRecH = ($userBs->theme == 'pet') ? 210 : (($userBs->theme == 'jewellery') ? 340 : 100);
-                                    @endphp
                                     <p class="text-info p-0 mb-2" style="font-size: 14px; font-weight: 700;">
                                         <i class="fas fa-lightbulb mr-1"></i> {{ __('Upload transparent image for recommended best appearance.') }}
                                     </p>
@@ -288,6 +284,10 @@
                                         <label for="image"><strong>{{ __('Category Image') }} <span
                                                     class="text-danger">*</span></strong></label>
                                     </div>
+                                    <p class="recommended-size-highlight">
+                                        <i class="fas fa-info-circle"></i>
+                                        {{ __('Recommended Image size : 100 x 100 or 200 x 200') }}
+                                    </p>
                                     <div class="col-md-12 showImage2 mb-3 pl-0 pr-0">
                                         <img src="{{ asset('assets/admin/img/noimage.jpg') }}" alt="..."
                                             class="img-thumbnail main-preview-img">
@@ -312,10 +312,7 @@
                                         </button>
                                     </div>
 
-                                    <p class="text-warning p-0 mb-1 mt-2" style="font-size: 13px; font-weight: 600;">
-                                        <i class="fas fa-info-circle mr-1"></i> {{ __('Recommended Image size : :w x :h', ['w' => $catRecW, 'h' => $catRecH]) }}
-                                    </p>
-                                    <p id="errimage" class="mb-0 text-danger em" style="font-weight: 600;"></p>
+                                    <p id="errimage" class="mt-2 mb-0 text-danger em" style="font-weight: 600;"></p>
                                 </div>
                             </div>
                         </div>
@@ -432,42 +429,15 @@
         });
 
         function previewAddCatImg(input) {
-            var recW = {{ $catRecW ?? 100 }};
-            var recH = {{ $catRecH ?? 100 }};
             var errEl = document.getElementById('errimage');
             if (errEl) errEl.innerHTML = '';
 
             if (input.files && input.files[0]) {
-                var file = input.files[0];
                 var reader = new FileReader();
                 reader.onload = function(e) {
-                    var dataUrl = e.target.result;
-                    if (file.type === 'image/svg+xml') {
-                        $('.showImage2 img').attr('src', dataUrl);
-                        return;
-                    }
-
-                    var img = new Image();
-                    img.onload = function() {
-                        var actualW = this.naturalWidth;
-                        var actualH = this.naturalHeight;
-
-                        if (actualW !== recW || actualH !== recH) {
-                            var relation = (actualW > recW || actualH > recH) ? 'larger' : 'smaller';
-                            var msg = 'Image size is ' + relation + ' than recommended size. Recommended size is ' + recW + 'x' + recH + ' (Uploaded: ' + actualW + 'x' + actualH + ').';
-                            if (errEl) {
-                                errEl.innerHTML = msg;
-                            }
-                            input.value = '';
-                            $('.showImage2 img').attr('src', '{{ asset("assets/admin/img/noimage.jpg") }}');
-                            return;
-                        }
-
-                        $('.showImage2 img').attr('src', dataUrl);
-                    };
-                    img.src = dataUrl;
+                    $('.showImage2 img').attr('src', e.target.result);
                 };
-                reader.readAsDataURL(file);
+                reader.readAsDataURL(input.files[0]);
             }
         }
 
