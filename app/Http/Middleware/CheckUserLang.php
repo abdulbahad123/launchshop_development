@@ -21,7 +21,29 @@ class CheckUserLang
         $username = $user->username;
         $userId = $user->id;
 
+        $fallbackLang = UserLanguage::where('user_id', $userId)->where('is_default', 1)->first()
+            ?? UserLanguage::where('user_id', $userId)->where('code', 'en')->first()
+            ?? UserLanguage::where('user_id', $userId)->first();
+
+        // Normalize any legacy/bookmarked ?language=ar query param to non-Arabic default
+        if ($request->has('language')) {
+            $reqLangCode = $request->query('language');
+            $validReqLang = (!empty($reqLangCode) && $reqLangCode !== 'ar')
+                ? UserLanguage::where('user_id', $userId)->where('code', $reqLangCode)->exists()
+                : false;
+            if (!$validReqLang && $fallbackLang) {
+                $request->merge(['language' => $fallbackLang->code]);
+            }
+        }
+
         $cookieName = 'userDashboardLang_' . $userId;
+
+        if (session()->get('user_lang_' . $username) === 'ar' && $fallbackLang) {
+            session()->put('user_lang_' . $username, $fallbackLang->code);
+        }
+        if (session()->get('userDashboardLang') === 'ar' && $fallbackLang) {
+            session()->put('userDashboardLang', $fallbackLang->code);
+        }
 
         if (session()->has('user_lang_' . $username)) {
 
@@ -36,7 +58,7 @@ class CheckUserLang
 
                     $cookieLangCode = Cookie::get($cookieName);
 
-                    $isLang = UserLanguage::where([
+                    $isLang = ($cookieLangCode !== 'ar') && UserLanguage::where([
                         ['code', $cookieLangCode],
                         ['user_id', $userId]
                     ])->exists();
@@ -49,15 +71,19 @@ class CheckUserLang
                         ])->first();
                     } else {
 
-                        $userDashboardLang = UserLanguage::where('user_id', $userId)->first();
+                        $userDashboardLang = $fallbackLang;
 
-                        Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
+                        if ($userDashboardLang) {
+                            Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
+                        }
                     }
                 } else {
 
-                    $userDashboardLang = UserLanguage::where('user_id', $userId)->first();
+                    $userDashboardLang = $fallbackLang;
 
-                    Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
+                    if ($userDashboardLang) {
+                        Cookie::queue($cookieName, $userDashboardLang->code, 60 * 24 * 30);
+                    }
                 }
 
                 if (!empty($userDashboardLang)) {
@@ -66,7 +92,9 @@ class CheckUserLang
             }
         } else {
 
-            $default = Language::where('is_default', 1)->first();
+            $default = Language::where('is_default', 1)->where('code', '!=', 'ar')->first()
+                ?? Language::where('code', 'en')->first()
+                ?? Language::where('code', '!=', 'ar')->first();
 
             if (!empty($default)) {
                 app()->setLocale('user_' . $default->code);

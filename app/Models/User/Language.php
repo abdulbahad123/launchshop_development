@@ -9,6 +9,19 @@ class Language extends Model
 {
     public $table = "user_languages";
 
+    protected static function booted()
+    {
+        static::addGlobalScope('hide_arabic', function (\Illuminate\Database\Eloquent\Builder $builder) {
+            if (!app()->runningInConsole() && !request()->is('admin') && !request()->is('admin/*')) {
+                $builder->where('user_languages.code', '!=', 'ar')
+                    ->where(function ($q) {
+                        $q->where('user_languages.rtl', '!=', 1)
+                            ->orWhereNull('user_languages.rtl');
+                    });
+            }
+        });
+    }
+
     protected $fillable = [
         'id',
         'name',

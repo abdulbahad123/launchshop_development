@@ -68,12 +68,16 @@ class AppServiceProvider extends ServiceProvider
             if (empty($user) || !is_object($user) || !isset($user->id)) {
                 return null;
             }
-            if (session()->has('user_lang_' . $user->username)) {
-                $userCurrentLang = UserLanguage::where('code', session()->get('user_lang_' . $user->username))->where('user_id', $user->id)->first();
+            if (session()->has('user_lang_' . $user->username) && session()->get('user_lang_' . $user->username) !== 'ar') {
+                $userCurrentLang = UserLanguage::where('code', session()->get('user_lang_' . $user->username))
+                    ->where('user_id', $user->id)
+                    ->where('code', '!=', 'ar')
+                    ->where('rtl', '!=', 1)
+                    ->first();
                 if (empty($userCurrentLang)) {
-                    $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->first();
+                    $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
                     if (empty($userCurrentLang)) {
-                        $userCurrentLang = UserLanguage::where('user_id', $user->id)->orderBy('id', 'asc')->first();
+                        $userCurrentLang = UserLanguage::where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->orderBy('id', 'asc')->first();
                     }
 
                     if (!empty($userCurrentLang)) {
@@ -81,9 +85,9 @@ class AppServiceProvider extends ServiceProvider
                     }
                 }
             } else {
-                $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->first();
+                $userCurrentLang = UserLanguage::where('is_default', 1)->where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
                 if (empty($userCurrentLang)) {
-                    $userCurrentLang = UserLanguage::where('user_id', $user->id)->orderBy('id', 'asc')->first();
+                    $userCurrentLang = UserLanguage::where('user_id', $user->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->orderBy('id', 'asc')->first();
                 }
 
                 if (!empty($userCurrentLang)) {
@@ -236,7 +240,10 @@ class AppServiceProvider extends ServiceProvider
             if (empty($user) || !is_object($user) || !isset($user->id)) {
                 return collect([]);
             }
-            $userLangs = UserLanguage::where('user_id', $user->id)->get();
+            $userLangs = UserLanguage::where('user_id', $user->id)
+                ->where('code', '!=', 'ar')
+                ->where('rtl', '!=', 1)
+                ->get();
             return $userLangs;
         });
         //user Contact info
@@ -523,11 +530,11 @@ class AppServiceProvider extends ServiceProvider
                     //for translate tenant dashboard start
                     $userDashboardLang = null;
 
-                    if (session()->has('userDashboardLang')) {
-                        $userDashboardLang = UserLanguage::where('code', session()->get('userDashboardLang'))->where('user_id', $userId)->first();
+                    if (session()->has('userDashboardLang') && session()->get('userDashboardLang') !== 'ar') {
+                        $userDashboardLang = UserLanguage::where('code', session()->get('userDashboardLang'))->where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
                     }
-                    if (empty($userDashboardLang) && Cookie::has('userDashboardLang')) {
-                        $userDashboardLang = UserLanguage::where('code', Cookie::get('userDashboardLang'))->where('user_id', $userId)->first();
+                    if (empty($userDashboardLang) && Cookie::has('userDashboardLang') && Cookie::get('userDashboardLang') !== 'ar') {
+                        $userDashboardLang = UserLanguage::where('code', Cookie::get('userDashboardLang'))->where('user_id', $userId)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
                     }
                     if (empty($userDashboardLang)) {
                         $hasDashColUser = \Illuminate\Support\Facades\Schema::hasColumn('user_languages', 'dashboard_default');

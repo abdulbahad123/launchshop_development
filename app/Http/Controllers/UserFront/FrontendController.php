@@ -419,7 +419,8 @@ class FrontendController extends Controller
     }
     public function changeUserLanguage(Request $request, $domain = null)
     {
-        session()->put('user_lang', $request->code);
+        $code = ($request->code === 'ar') ? 'en' : $request->code;
+        session()->put('user_lang', $code);
         return redirect()->route('front.user.detail.view', getParam());
     }
 }

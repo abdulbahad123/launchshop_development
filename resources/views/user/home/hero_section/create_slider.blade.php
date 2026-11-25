@@ -4,7 +4,7 @@
   $userDefaultLang = \App\Models\User\Language::where([
       ['user_id', \Illuminate\Support\Facades\Auth::id()],
       ['is_default', 1],
-  ])->first();
+  ])->first() ?? \App\Models\User\Language::where('user_id', \Illuminate\Support\Facades\Auth::id())->first();
   $userLanguages = \App\Models\User\Language::where('user_id', \Illuminate\Support\Facades\Auth::id())->get();
 @endphp
 

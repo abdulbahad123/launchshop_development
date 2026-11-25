@@ -23,7 +23,8 @@ class HeroSliderController extends Controller
         // first, get the language info from db
         $language = \App\Models\User\Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
         if (!$language) {
-            $language = \App\Models\User\Language::where('user_id', Auth::guard('web')->user()->id)->where('is_default', 1)->first();
+            $language = \App\Models\User\Language::where('user_id', Auth::guard('web')->user()->id)->where('is_default', 1)->first()
+                ?? \App\Models\User\Language::where('user_id', Auth::guard('web')->user()->id)->first();
         }
         $userId = Auth::guard('web')->user()->id;
         $userBs = BasicSetting::where('user_id', $userId)->first();
@@ -113,7 +114,10 @@ class HeroSliderController extends Controller
     public function createSlider(Request $request)
     {
         // get the language info from db
-        $language = \App\Models\User\Language::where('code', $request->language)->where('user_id', Auth::guard('web')->user()->id)->first();
+        $userId = Auth::guard('web')->user()->id;
+        $language = \App\Models\User\Language::where('code', $request->language)->where('user_id', $userId)->first()
+            ?? \App\Models\User\Language::where('user_id', $userId)->where('is_default', 1)->first()
+            ?? \App\Models\User\Language::where('user_id', $userId)->first();
         $information['language'] = $language;
         return view('user.home.hero_section.create_slider', $information);
     }
@@ -242,7 +246,9 @@ class HeroSliderController extends Controller
 
     public function updateStaticSlider(Request $request, $language)
     {
-        $lang = \App\Models\User\Language::where('code', $language)->where('user_id', Auth::guard('web')->user()->id)->first();
+        $lang = \App\Models\User\Language::where('code', $language)->where('user_id', Auth::guard('web')->user()->id)->first()
+            ?? \App\Models\User\Language::where('user_id', Auth::guard('web')->user()->id)->where('is_default', 1)->first()
+            ?? \App\Models\User\Language::where('user_id', Auth::guard('web')->user()->id)->first();
         $data = HeroSlider::where([
             ['user_id', Auth::guard('web')->user()->id],
             ['language_id', $lang->id],

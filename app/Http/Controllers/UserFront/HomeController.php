@@ -568,7 +568,14 @@ class HomeController extends Controller
             $code = $domain;
         }
         $user = getUser();
-        session()->put('user_lang_' . $user->username, $code);
+        $targetLang = ($code !== 'ar')
+            ? \App\Models\User\Language::where('user_id', $user->id)->where('code', $code)->first()
+            : null;
+        if (!$targetLang) {
+            $targetLang = \App\Models\User\Language::where('user_id', $user->id)->where('is_default', 1)->first()
+                ?? \App\Models\User\Language::where('user_id', $user->id)->first();
+        }
+        session()->put('user_lang_' . $user->username, $targetLang ? $targetLang->code : 'en');
         return redirect()->back();
     }
 

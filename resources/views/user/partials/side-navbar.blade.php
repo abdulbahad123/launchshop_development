@@ -1,7 +1,8 @@
 @php
   $default = \App\Models\User\Language::where('is_default', 1)
       ->where('user_id', Auth::user()->id)
-      ->first();
+      ->first()
+      ?? \App\Models\User\Language::where('user_id', Auth::user()->id)->first();
   $user = Auth::guard('web')->user();
   $package = \App\Http\Helpers\UserPermissionHelper::currPackageOrPending($user->id);
   $isExpired = is_null($package);
