@@ -42,12 +42,23 @@
 
     <div class="col-md-6 pl-md-0 pr-md-0">
       <div class="card card-pricing card-pricing-focus card-secondary">
+        @php
+          $defaultPlanPayment = old('payment_method');
+          if (empty($defaultPlanPayment) && isset($payment_methods)) {
+              $rpMethod = collect($payment_methods)->first(function ($m) {
+                  return strtolower((string) ($m->keyword ?? $m->name)) === 'razorpay';
+              });
+              if ($rpMethod) {
+                  $defaultPlanPayment = $rpMethod->name;
+              }
+          }
+        @endphp
         <form id="my-checkout-form" action="{{ route('user.plan.checkout') }}" method="post"
           enctype="multipart/form-data">
           @csrf
           <input type="hidden" name="package_id" value="{{ $checkout_package->id }}">
           <input type="hidden" name="user_id" value="{{ auth()->id() }}">
-          <input type="hidden" name="payment_method" id="payment" value="{{ old('payment_method') }}">
+          <input type="hidden" name="payment_method" id="payment" value="{{ $defaultPlanPayment }}">
           <div class="card-header">
             <h4 class="card-title">{{ __($checkout_package->title) }}</h4>
             <div class="card-price">
@@ -103,12 +114,12 @@
                   <div class="form-group px-0">
                     <label class="text-white">{{ __('Payment Method') }} <span class="text-danger">**</span></label>
                     <select name="payment_method" class="form-control input-solid" id="payment-gateway" required>
-                      <option value="" disabled selected>
+                      <option value="" disabled {{ empty($defaultPlanPayment) ? 'selected' : '' }}>
                         {{ __('Select a Payment Method') }}
                       </option>
                       @foreach ($payment_methods as $payment_method)
                         <option value="{{ $payment_method->name }}"
-                          {{ old('payment_method') == $payment_method->name ? 'selected' : '' }}>
+                          {{ $defaultPlanPayment == $payment_method->name ? 'selected' : '' }}>
                           {{ __($payment_method->name) }}</option>
                       @endforeach
                     </select>

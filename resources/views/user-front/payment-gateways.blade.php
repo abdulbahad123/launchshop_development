@@ -1,8 +1,19 @@
+@php
+  $defaultStorefrontPayment = old('payment_method');
+  if (empty($defaultStorefrontPayment) && isset($payment_gateways)) {
+      $rpStoreGateway = collect($payment_gateways)->first(function ($p) {
+          return strtolower((string) ($p->keyword ?? $p->name)) === 'razorpay';
+      });
+      if ($rpStoreGateway) {
+          $defaultStorefrontPayment = $rpStoreGateway->name;
+      }
+  }
+@endphp
 <select name="payment_method" id="payment-gateway" class="olima_select form-control">
-  <option value="" selected disabled>{{ $keywords['Select a payment gateway'] ?? __('Select a payment gateway') }}
+  <option value="" {{ empty($defaultStorefrontPayment) ? 'selected' : '' }} disabled>{{ $keywords['Select a payment gateway'] ?? __('Select a payment gateway') }}
   </option>
   @foreach ($payment_gateways as $payment)
-    <option value="{{ $payment->name }}" {{ old('payment_method') == $payment->name ? 'selected' : '' }}>
+    <option value="{{ $payment->name }}" {{ $defaultStorefrontPayment == $payment->name ? 'selected' : '' }}>
       @php
         $gateway_name = str_replace('_', ' ', $payment->name);
       @endphp

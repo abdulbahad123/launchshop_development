@@ -727,7 +727,21 @@
       <input type="hidden" name="email"             value="{{ $data['email'] ?? '' }}">
       <input type="hidden" name="price"             value="{{ $data['package']->price ?? 0 }}">
       <input type="hidden" name="package_id"        value="{{ $data['id'] ?? ($data['package']->id ?? '') }}">
-      <input type="hidden" id="payment" value="{{ old('payment_method') }}">
+      @php
+        $paymentMethodsList = collect($data['payment_methods'] ?? [])->unique(function($item) {
+            return strtolower($item->keyword ?? $item->name);
+        });
+        $defaultFrontPayment = old('payment_method');
+        if (empty($defaultFrontPayment)) {
+            $rpFrontMethod = $paymentMethodsList->first(function($item) {
+                return strtolower((string) ($item->keyword ?? $item->name)) === 'razorpay';
+            });
+            if ($rpFrontMethod) {
+                $defaultFrontPayment = $rpFrontMethod->name;
+            }
+        }
+      @endphp
+      <input type="hidden" id="payment" value="{{ $defaultFrontPayment }}">
       <input type="hidden" name="trial_days"        id="trial_days" value="0">
       <input type="hidden" name="start_date"        value="{{ \Carbon\Carbon::today()->format('d-m-Y') }}">
       <input type="hidden" name="product_type"       value="launchshop">
@@ -891,19 +905,13 @@
             </div>
 
             <div class="co-field">
-              @php
-                $paymentMethodsList = collect($data['payment_methods'] ?? [])->unique(function($item) {
-                    return strtolower($item->keyword ?? $item->name);
-                });
-              @endphp
-
               {{-- Visually hide but keep select functional for forms --}}
               <div class="co-select-wrap d-none">
                 <select id="payment-gateway" name="payment_method" class="co-select">
-                  <option value="" selected disabled>{{ __('Choose a payment method') }}</option>
+                  <option value="" {{ empty($defaultFrontPayment) ? 'selected' : '' }} disabled>{{ __('Choose a payment method') }}</option>
                   @foreach ($paymentMethodsList as $payment_method)
                     <option value="{{ $payment_method->name }}"
-                      {{ old('payment_method') == $payment_method->name ? 'selected' : '' }}>
+                      {{ $defaultFrontPayment == $payment_method->name ? 'selected' : '' }}>
                       {{ __($payment_method->name) }}
                     </option>
                   @endforeach
@@ -917,7 +925,7 @@
                   @php
                     $methodName = $payment_method->name;
                     $iconClass = getGatewayIcon($methodName);
-                    $isSelected = old('payment_method') == $methodName;
+                    $isSelected = $defaultFrontPayment == $methodName;
                   @endphp
                   <div class="co-pay-method-card {{ $isSelected ? 'active' : '' }}" data-value="{{ $methodName }}">
                     <div class="co-pay-method-card-check">
