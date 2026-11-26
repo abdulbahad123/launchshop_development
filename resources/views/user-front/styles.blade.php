@@ -2120,9 +2120,7 @@ footer {
         margin-top: 8px !important;
     }
 
-    .shop-cat-nav-btn{
-      display:none !important;
-    }
+  
 }
 
 /* Mobile View Quick View Responsive Layout (< 768px) */
@@ -3414,7 +3412,7 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
 
 
 
-@media (min-width: 768px) {
+@media (max-width: 768px) {
 
 
     .shop-cat-nav-btn{
