@@ -1234,51 +1234,39 @@ class ItemController extends Controller
             ]);
         }
 
-        //  AI URL upload 
+        //  AI URL upload
         $url = trim((string) $request->input('image_url'));
+        $imgData = null;
 
         if (str_starts_with($url, '/storage/')) {
-            $relative = substr($url, strlen('/storage/'));
-            $source = storage_path('app/public/' . $relative);
+            $relative = ltrim(substr($url, strlen('/storage/')), '/\\');
+            $storageRoot = realpath(storage_path('app/public'));
+            $publicRoot = realpath(public_path());
+            $candidateStorage = $storageRoot ? realpath($storageRoot . DIRECTORY_SEPARATOR . $relative) : false;
+            $candidatePublic = $publicRoot ? realpath(public_path(ltrim($url, '/\\'))) : false;
 
-            if (!file_exists($source)) {
-                $source = public_path(ltrim($url, '/'));
+            if ($candidateStorage && $storageRoot && str_starts_with($candidateStorage, $storageRoot . DIRECTORY_SEPARATOR) && is_file($candidateStorage)) {
+                $imgData = @file_get_contents($candidateStorage);
+            } elseif ($candidatePublic && $publicRoot && str_starts_with($candidatePublic, $publicRoot . DIRECTORY_SEPARATOR) && is_file($candidatePublic)) {
+                $imgData = @file_get_contents($candidatePublic);
             }
-
-            $imgData = @file_get_contents($source);
         } else {
-            $imgData = @file_get_contents($url);
+            $imgData = $this->fetchExternalImageBytes($url);
         }
-        if ($imgData === false) {
+
+        if ($imgData === null || $imgData === false || $imgData === '') {
             return response()->json([
                 'status' => 'error',
                 'errors' => ['image_url' => [__('Failed to download image from URL.')]]
             ], 422);
         }
 
-        // detect extension (png/jpg/webp)
-        $ext = 'jpg';
-        try {
-            $mime = null;
-            if (class_exists('\finfo')) {
-                $finfo = new \finfo(FILEINFO_MIME_TYPE);
-                $mime = $finfo->buffer($imgData);
-            }
-            if (!$mime && function_exists('getimagesizefromstring')) {
-                $sz = @getimagesizefromstring($imgData);
-                $mime = $sz['mime'] ?? null;
-            }
-            if ($mime === 'image/png') $ext = 'png';
-            elseif ($mime === 'image/jpeg') $ext = 'jpg';
-            elseif ($mime === 'image/webp') $ext = 'webp';
-            elseif (!empty($mime) && !in_array($mime, ['image/png', 'image/jpeg', 'image/webp'])) {
-                return response()->json([
-                    'status' => 'error',
-                    'errors' => ['image_url' => [__('Only jpg/jpeg/png/webp images are allowed.')]]
-                ], 422);
-            }
-        } catch (\Throwable $e) {
-            $ext = 'jpg';
+        $ext = $this->detectSafeRasterImageExtension($imgData);
+        if ($ext === null) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => ['image_url' => [__('Only jpg/jpeg/png/webp/gif images are allowed.')]]
+            ], 422);
         }
 
         $destWebp = $dir . '/' . uniqid() . '.webp';
@@ -1302,8 +1290,12 @@ class ItemController extends Controller
 
     public function sliderRemove(Request $request)
     {
-        if (file_exists(public_path('assets/front/img/user/items/slider-images/') . $request->value)) {
-            @unlink(public_path('assets/front/img/user/items/slider-images/') . $request->value);
+        $baseDir = realpath(public_path('assets/front/img/user/items/slider-images'));
+        $rawName = basename((string) $request->value);
+        $target = ($baseDir && $rawName !== '') ? realpath($baseDir . DIRECTORY_SEPARATOR . $rawName) : false;
+
+        if ($target && $baseDir && str_starts_with($target, $baseDir . DIRECTORY_SEPARATOR) && is_file($target)) {
+            @unlink($target);
             return response()->json(['status' => 200, 'message' => 'success']);
         } else {
             return response()->json(['status' => 404, 'message' => 'error']);
@@ -2216,42 +2208,104 @@ class ItemController extends Controller
         }
     }
 
+    /**
+     * Fetch image bytes over HTTP(S) while blocking private/loopback SSRF targets.
+     */
+    private function fetchExternalImageBytes(string $url): ?string
+    {
+        $parts = parse_url($url);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if (!in_array($scheme, ['http', 'https'], true) || $host === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+            return null;
+        }
+
+        $resolvedIps = @gethostbynamel($host);
+        if (empty($resolvedIps)) {
+            if (filter_var($host, FILTER_VALIDATE_IP)) {
+                $resolvedIps = [$host];
+            } else {
+                return null;
+            }
+        }
+        foreach ($resolvedIps as $ip) {
+            if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                return null;
+            }
+        }
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 0);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 4);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+        curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
+        $imgData = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($httpCode !== 200 || empty($imgData) || !is_string($imgData)) {
+            return null;
+        }
+
+        return $imgData;
+    }
+
+    /**
+     * Verify downloaded bytes match a safe raster image format and return its canonical extension.
+     */
+    private function detectSafeRasterImageExtension(string $bytes): ?string
+    {
+        $allowed = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+            'image/gif'  => 'gif',
+        ];
+        $mime = null;
+        if (class_exists('\finfo')) {
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $mime = $finfo->buffer($bytes) ?: null;
+        }
+        if ($mime && isset($allowed[$mime])) {
+            return $allowed[$mime];
+        }
+        if (function_exists('getimagesizefromstring')) {
+            $sz = @getimagesizefromstring($bytes);
+            $imgMime = $sz['mime'] ?? null;
+            if ($imgMime && isset($allowed[$imgMime])) {
+                return $allowed[$imgMime];
+            }
+        }
+        return null;
+    }
+
     private function downloadImageFast($url, $destinationDir, $defaultExt = 'jpg')
     {
         try {
-            $ch = curl_init();
-            curl_setopt($ch, CURLOPT_URL, $url);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_FOLLOWLOCATION, 1);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 4);
-            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-            curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
-            curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
-            $imgData = curl_exec($ch);
-            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-
-            if ($httpCode == 200 && !empty($imgData)) {
-                $parsed = parse_url($url, PHP_URL_PATH);
-                $ext = strtolower(pathinfo($parsed, PATHINFO_EXTENSION));
-                if (empty($ext) || strlen($ext) > 4) {
-                    $ext = $defaultExt;
-                }
-
-                $destWebp = $destinationDir . uniqid() . '.webp';
-                $tempSource = tempnam(sys_get_temp_dir(), 'dl_');
-                file_put_contents($tempSource, $imgData);
-                if (Uploader::convertToWebp($tempSource, $destWebp, null, null, 82)) {
-                    @unlink($tempSource);
-                    return basename($destWebp);
-                }
-                @unlink($tempSource);
-
-                $filename = uniqid() . '.' . $ext;
-                file_put_contents($destinationDir . $filename, $imgData);
-                return $filename;
+            $imgData = $this->fetchExternalImageBytes((string) $url);
+            if ($imgData === null) {
+                return null;
             }
+            $safeExt = $this->detectSafeRasterImageExtension($imgData);
+            if ($safeExt === null) {
+                return null;
+            }
+
+            $destWebp = $destinationDir . uniqid() . '.webp';
+            $tempSource = tempnam(sys_get_temp_dir(), 'dl_');
+            file_put_contents($tempSource, $imgData);
+            if (Uploader::convertToWebp($tempSource, $destWebp, null, null, 82)) {
+                @unlink($tempSource);
+                return basename($destWebp);
+            }
+            @unlink($tempSource);
+
+            $filename = uniqid() . '.' . $safeExt;
+            file_put_contents($destinationDir . $filename, $imgData);
+            return $filename;
         } catch (\Exception $e) {
             // ignore exception
         }
@@ -2371,10 +2425,18 @@ class ItemController extends Controller
                 $cleanBase = 'item_' . uniqid();
             }
 
-            $ext = strtolower($file->getClientOriginalExtension());
-            if (in_array($ext, ['svg', 'gif'])) {
-                $cleanName = $cleanBase . '.' . $ext;
+            $mime = strtolower((string) ($file->getMimeType() ?: ''));
+            if ($mime === 'image/gif') {
+                $cleanName = $cleanBase . '.gif';
                 $file->move($thumbDir, $cleanName);
+            } elseif ($mime === 'image/svg+xml') {
+                $svgContent = (string) @file_get_contents($file->getRealPath());
+                if ($svgContent !== '' && !preg_match('/<script\b|<foreignObject\b|javascript:|on[a-z]+\s*=/i', $svgContent)) {
+                    $cleanName = $cleanBase . '.svg';
+                    $file->move($thumbDir, $cleanName);
+                } else {
+                    continue;
+                }
             } else {
                 $cleanName = Uploader::upload_webp($thumbDir, $file, $cleanBase, null, null, 82);
             }

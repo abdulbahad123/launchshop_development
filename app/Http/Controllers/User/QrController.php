@@ -78,8 +78,7 @@ class QrController extends Controller
         if ($type == 'image' && $request->hasFile('image')) {
 
             @unlink($directory . $bs->qr_inserted_image);
-            $mergedImage = uniqid() . '.' . $img->getClientOriginalExtension();
-            $img->move($directory, $mergedImage);
+            $mergedImage = \App\Http\Helpers\Uploader::upload_picture($directory, $img);
         }
 
 

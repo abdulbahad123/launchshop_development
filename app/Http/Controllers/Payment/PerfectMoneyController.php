@@ -66,7 +66,26 @@ class PerfectMoneyController extends Controller
         $final_amount = Session::get('amount');
         $paymentMethod = PaymentGateway::where('keyword', 'perfect_money')->first();
         $perfectMoneyInfo = json_decode($paymentMethod->information, true);
-        if ($request->PAYEE_ACCOUNT == $perfectMoneyInfo['perfect_money_wallet_id']  && $track == $id && $amo == round($final_amount, 2)) {
+        $passphraseHash = strtoupper(md5((string) ($perfectMoneyInfo['perfect_money_passphrase'] ?? $perfectMoneyInfo['passphrase'] ?? '')));
+        $v2String = implode(':', [
+            (string) $request->input('PAYMENT_ID', ''),
+            (string) $request->input('PAYEE_ACCOUNT', ''),
+            (string) $request->input('PAYMENT_AMOUNT', ''),
+            (string) $request->input('PAYMENT_UNITS', ''),
+            (string) $request->input('PAYMENT_BATCH_NUM', ''),
+            (string) $request->input('PAYER_ACCOUNT', ''),
+            $passphraseHash,
+            (string) $request->input('TIMESTAMPGMT', ''),
+        ]);
+        $expectedV2Hash = strtoupper(md5($v2String));
+        $receivedV2Hash = strtoupper((string) $request->input('V2_HASH', ''));
+        if (
+            $receivedV2Hash !== ''
+            && hash_equals($expectedV2Hash, $receivedV2Hash)
+            && $request->PAYEE_ACCOUNT == $perfectMoneyInfo['perfect_money_wallet_id']
+            && $track == $id
+            && $amo == round($final_amount, 2)
+        ) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);

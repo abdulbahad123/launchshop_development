@@ -79,11 +79,10 @@ class ItemController extends Controller
         $data = explode(',,,', $id);
         $id = (int)$data[0];
         $qty = isset($data[1]) ? (int)$data[1] : 1;
-        $total = isset($data[2]) ? (float)$data[2] : 0;
         $variant = (isset($data[3]) && !empty($data[3])) ? json_decode($data[3], true) : [];
 
 
-        $item = UserItem::findOrFail($id);
+        $item = UserItem::where('id', $id)->where('user_id', $user_id)->firstOrFail();
         if ($item->type != 'digital') {
             // validations
             if ($qty < 1) {
@@ -92,7 +91,7 @@ class ItemController extends Controller
 
             $totalVari = check_variation($id);
 
-            if ($totalVari != 0 && ($totalVari > count((array) $variant))) {
+            if ($totalVari != 0 && (!is_array($variant) || $totalVari > count($variant))) {
                 return response()->json(['error' => $keywords['You must select a variant'] ?? __('You must select a variant')]);
             }
             if (!$item) {
@@ -100,22 +99,30 @@ class ItemController extends Controller
             }
         }
         $ckey = uniqid();
-        //check product flash amount
+        // Always calculate authoritative unit price & variant prices from DB (ignore client-supplied $data[2])
         $flash_info = flashAmountStatus($item->id, $item->current_price);
         $product_current_price = $flash_info['amount'];
         $unitPrice = (float) (currency_converter($product_current_price, $item->id));
 
-        if ($total <= 0) {
-            $variantPrice = 0;
-            if (!empty($variant)) {
-                foreach ($variant as $vant) {
-                    $variantPrice += (float) ($vant['price'] ?? 0);
+        $variantPrice = 0;
+        if (!empty($variant) && is_array($variant)) {
+            foreach ($variant as $vKey => $vant) {
+                $optId = isset($vant['option_id']) ? (int) $vant['option_id'] : 0;
+                $dbOption = $optId > 0
+                    ? ProductVariantOption::where('id', $optId)->where('item_id', $item->id)->first()
+                    : null;
+                if (!$dbOption) {
+                    return response()->json(['error' => $keywords['Invalid product variant'] ?? __('Invalid product variant')]);
                 }
+                $serverOptPrice = (float) currency_converter($dbOption->price, $item->id);
+                $variant[$vKey]['price'] = $serverOptPrice;
+                $variant[$vKey]['stock'] = (int) $dbOption->stock;
+                $variantPrice += $serverOptPrice;
             }
-            // Variant price IS the final unit price (not additive on top of base)
-            $effectiveUnitPrice = (!empty($variant) && $variantPrice > 0) ? $variantPrice : $unitPrice;
-            $total = $effectiveUnitPrice * $qty;
         }
+        // Variant price IS the final unit price (not additive on top of base)
+        $effectiveUnitPrice = (!empty($variant) && $variantPrice > 0) ? $variantPrice : $unitPrice;
+        $total = round($effectiveUnitPrice * max(1, $qty), 2);
         //check product flash amount end
         // if cart is empty then this the first product
 

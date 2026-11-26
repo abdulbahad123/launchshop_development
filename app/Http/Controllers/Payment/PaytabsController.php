@@ -39,8 +39,13 @@ class PaytabsController extends Controller
             ]);
 
             $responseData = $response->json();
-            // put some data in session before redirect to paytm url
-            return redirect()->to($responseData['redirect_url']);
+            if (!empty($responseData['tran_ref'])) {
+                Session::put('paytabs_tran_ref', $responseData['tran_ref']);
+            }
+            if (!empty($responseData['redirect_url'])) {
+                return redirect()->to($responseData['redirect_url']);
+            }
+            return redirect($_cancel_url);
         } catch (\Exception $e) {
             return redirect($_cancel_url);
         }
@@ -58,8 +63,28 @@ class PaytabsController extends Controller
         /** clear the session payment ID **/
         $cancel_url = route('membership.cancel');
 
-        $resp = $request->all();
-        if ($resp['respStatus'] == "A" && $resp['respMessage'] == 'Authorised') {
+        $tranRef = Session::get('paytabs_tran_ref');
+        $paytabInfo = paytabInfo('admin', null);
+        $verified = false;
+        if (!empty($tranRef) && is_array($requestData)) {
+            try {
+                $queryUrl = preg_replace('#/payment/request$#', '/payment/query', $paytabInfo['url']);
+                $verifyResponse = Http::withHeaders([
+                    'Authorization' => $paytabInfo['server_key'],
+                    'Content-Type' => 'application/json',
+                ])->post($queryUrl, [
+                    'profile_id' => $paytabInfo['profile_id'],
+                    'tran_ref' => $tranRef,
+                ]);
+                $verifyData = $verifyResponse->json();
+                $verified = $verifyResponse->successful()
+                    && isset($verifyData['payment_result']['response_status'])
+                    && $verifyData['payment_result']['response_status'] === 'A';
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);

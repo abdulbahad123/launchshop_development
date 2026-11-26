@@ -38,7 +38,10 @@ class CheckoutController extends Controller
     public function checkout(CheckoutRequest $request)
     {
         $targetPackage = UserPermissionHelper::applyServerPricingToRequest($request);
-        $offline_payment_gateways = OfflineGateway::all()->pluck('name')->toArray();
+        $offline_payment_gateways = OfflineGateway::where('status', 1)->pluck('name')->toArray();
+        if (round((float) $request->price, 2) > 0 && !UserPermissionHelper::isPaymentMethodEnabled($request->payment_method)) {
+            return redirect()->back()->with('error', __('Selected payment method is unavailable or disabled.'))->withInput($request->except(['receipt', 'password', 'password_confirmation']));
+        }
         $currentLang = session()->has('lang') ?
             (Language::where('code', session()->get('lang'))->first())
             : (Language::where('is_default', 1)->first());

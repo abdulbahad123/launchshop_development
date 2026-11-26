@@ -78,41 +78,38 @@ class ForgotPasswordController extends Controller
             return redirect()->back()->withErrors($validator->errors())->withInput();
         }
 
+        $throttleKey = 'forgot_pw_' . sha1(strtolower((string) $request->email) . '|' . $request->ip());
+        if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            return redirect()->back()->with('error', __('Too many reset requests. Please wait a few minutes before trying again.'));
+        }
+        \Illuminate\Support\Facades\RateLimiter::hit($throttleKey, 300);
+
         $user = User::query()->where('email', '=', $request->email)->first();
 
         if (!$user) {
-            return redirect()->back()->with('error', 'No user found with this email address');
+            // Return generic response to prevent account enumeration
+            Session::flash('success', __('If an account exists for that email, a password reset link has been sent.'));
+            return redirect()->back();
         }
-
-        // store user email in session to use it later
-        $request->session()->put('userEmail', $user->email);
-
-        // get the mail template information from db
-        $mailData['subject'] = "Recover Password of Your Account";
-
-        // get the website title info from db
 
         $info = DB::table('basic_extendeds')
             ->select('is_smtp', 'smtp_host', 'smtp_port', 'encryption', 'smtp_username', 'smtp_password', 'from_mail', 'from_name')
             ->first();
 
+        if (!$info || ($info->is_smtp != 1 && empty(env('MAIL_HOST')))) {
+            Session::flash('warning', 'Mail could not be sent');
+            return redirect()->back();
+        }
+
+        $token = $this->broker()->createToken($user);
+        $resetUrl = route('user.reset.password.form', ['token' => $token, 'email' => $user->email]);
         $name = $user->username;
+        $safeResetUrl = htmlspecialchars($resetUrl, ENT_QUOTES, 'UTF-8');
 
-        // change the password with newly created random password
-        $pass = uniqid();
-        $admin = User::where('email', $request->email)->first();
-        $admin->password = bcrypt($pass);
-        $admin->save();
-
-        $msg    = "<h4>Hello $name,</h4><div><p><strong>Your current username:</strong> $name</p><p><strong>Your new password:</strong>$pass</p></div>";
-
-
-        $mailData['body'] = $msg;
-
+        $mailData['subject'] = "Recover Password of Your Account";
+        $mailData['body'] = "<h4>Hello " . htmlspecialchars((string) $name, ENT_QUOTES, 'UTF-8') . ",</h4><p>Click the link below to reset your password:</p><p><a href=\"{$safeResetUrl}\">{$safeResetUrl}</a></p><p>If you did not request a password reset, you can safely ignore this email.</p>";
         $mailData['recipient'] = $user->email;
-
         $mailData['sessionMessage'] = 'A mail has been sent to your email address';
-
         $mailData['smtp_status'] = $info->is_smtp;
         $mailData['smtp_host'] = $info->smtp_host;
         $mailData['smtp_port'] = $info->smtp_port;
@@ -122,13 +119,9 @@ class ForgotPasswordController extends Controller
         $mailData['from_mail'] = $info->from_mail;
         $mailData['from_name'] = $info->from_name;
 
-        if ($info->is_smtp == 1 || !empty(env('MAIL_HOST'))) {
-            BasicMailer::sendMail($mailData);
-            Session::flash('success', 'A mail has been sent to your email address');
-        } else {
-            Session::flash('warning', 'Mail could not be sent');
-        }
-        
+        BasicMailer::sendMail($mailData);
+        Session::flash('success', 'A mail has been sent to your email address');
+
         return redirect()->back();
     }
 

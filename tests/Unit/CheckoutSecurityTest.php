@@ -58,4 +58,18 @@ class CheckoutSecurityTest extends TestCase
             $this->assertSame($expectedExpire, $terms['expire_date'], "Failed expiry assertion for term {$term}");
         }
     }
+
+    public function testResolveOnlineGatewayKeywordMapsKnownAndUnknownMethods(): void
+    {
+        $this->assertSame('razorpay', UserPermissionHelper::resolveOnlineGatewayKeyword('Razorpay'));
+        $this->assertSame('paytabs', UserPermissionHelper::resolveOnlineGatewayKeyword('Paytabs'));
+        $this->assertSame('phonepe', UserPermissionHelper::resolveOnlineGatewayKeyword('Phonepe'));
+        $this->assertSame('yoco', UserPermissionHelper::resolveOnlineGatewayKeyword('Yoco'));
+        $this->assertSame('xendit', UserPermissionHelper::resolveOnlineGatewayKeyword('Xendit'));
+        $this->assertSame('perfect_money', UserPermissionHelper::resolveOnlineGatewayKeyword('Perfect money'));
+        $this->assertSame('mollie', UserPermissionHelper::resolveOnlineGatewayKeyword('Mollie Payment'));
+        $this->assertNull(UserPermissionHelper::resolveOnlineGatewayKeyword(null));
+        $this->assertNull(UserPermissionHelper::resolveOnlineGatewayKeyword('UnknownFakeGateway'));
+    }
 }
+

@@ -31,7 +31,7 @@ class MidtransBankNotifyController extends Controller
             $cancel_url = route('membership.cancel');
 
             $token = Session::get('token');
-            if ($request->status_code == 200 && $token == $request->order_id) {
+            if ($request->status_code == 200 && $token == $request->order_id && \App\Http\Controllers\Payment\MidtransController::verifyMidtransTransactionPaid($token)) {
                 $paymentFor = Session::get('paymentFor');
                 $package = Package::find($requestData['package_id']);
                 $transaction_id = UserPermissionHelper::uniqidReal(8);

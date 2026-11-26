@@ -572,7 +572,8 @@ class FrontendController extends Controller
         $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
         $cleanSessionPhone = preg_replace('/[^0-9]/', '', $sessionPhone);
 
-        if ($otp == $sessionOtp && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
+        if (hash_equals((string) $sessionOtp, (string) $otp) && strlen($cleanSessionPhone) >= 10 && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
+            Session::forget('otp_verify_attempts');
             Session::put('phone_verified', true);
             Session::put('verified_phone', $phone);
             Session::put('verified_email', Session::get('otp_email'));
@@ -595,6 +596,16 @@ class FrontendController extends Controller
                 'message' => __('Phone number and email verified successfully!')
             ]);
         }
+
+        $attempts = (int) Session::get('otp_verify_attempts', 0) + 1;
+        if ($attempts >= 5) {
+            Session::forget(['otp_code', 'otp_phone', 'otp_expires_at', 'otp_verify_attempts']);
+            return response()->json([
+                'success' => false,
+                'message' => __('Too many failed OTP attempts. Please request a new OTP.')
+            ], 429);
+        }
+        Session::put('otp_verify_attempts', $attempts);
 
         return response()->json([
             'success' => false,

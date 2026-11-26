@@ -62,7 +62,21 @@ class YocoController extends Controller
         $s_key = Session::get('s_key');
         $paymentMethod = PaymentGateway::where('keyword', 'yoco')->first();
         $paydata = $paymentMethod->convertAutoData();
-        if ($id && $paydata['secret_key'] == $s_key) {
+        $verified = false;
+        if ($id && $paydata['secret_key'] == $s_key && is_array($requestData)) {
+            try {
+                $verifyResponse = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $paydata['secret_key'],
+                ])->get('https://payments.yoco.com/api/checkouts/' . urlencode($id));
+                $verifiedData = $verifyResponse->json();
+                $verified = $verifyResponse->successful()
+                    && isset($verifiedData['status'])
+                    && strtolower((string) $verifiedData['status']) === 'completed';
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);

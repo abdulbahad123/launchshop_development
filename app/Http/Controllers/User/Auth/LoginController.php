@@ -193,12 +193,23 @@ class LoginController extends Controller
         $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
         $cleanSessionPhone = preg_replace('/[^0-9]/', '', $sessionPhone);
 
-        if ($otp != $sessionOtp || substr($cleanPhone, -10) !== substr($cleanSessionPhone, -10)) {
+        if (!hash_equals((string) $sessionOtp, (string) $otp) || strlen($cleanSessionPhone) < 10 || substr($cleanPhone, -10) !== substr($cleanSessionPhone, -10)) {
+            $attempts = (int) Session::get('otp_login_attempts', 0) + 1;
+            if ($attempts >= 5) {
+                Session::forget(['otp_code', 'otp_phone', 'otp_expires_at', 'otp_login_attempts']);
+                return response()->json([
+                    'success' => false,
+                    'message' => __('Too many failed OTP attempts. Please request a new OTP.')
+                ], 429);
+            }
+            Session::put('otp_login_attempts', $attempts);
             return response()->json([
                 'success' => false,
                 'message' => __('Invalid OTP. Please try again.')
             ], 400);
         }
+
+        Session::forget('otp_login_attempts');
 
         // Find user by phone number
         $user = User::where('phone', $cleanPhone)

@@ -283,4 +283,61 @@ class UserPermissionHelper
 
         return $package;
     }
+
+    /**
+     * Map checkout payment_method display label to PaymentGateway keyword.
+     */
+    public static function resolveOnlineGatewayKeyword(?string $paymentMethod): ?string
+    {
+        if ($paymentMethod === null) {
+            return null;
+        }
+        $normalized = strtolower(trim($paymentMethod));
+        $map = [
+            'paypal'         => 'paypal',
+            'stripe'         => 'stripe',
+            'paytm'          => 'paytm',
+            'paystack'       => 'paystack',
+            'razorpay'       => 'razorpay',
+            'instamojo'      => 'instamojo',
+            'mercado pago'   => 'mercadopago',
+            'mercadopago'    => 'mercadopago',
+            'flutterwave'    => 'flutterwave',
+            'authorize.net'  => 'authorize.net',
+            'mollie payment' => 'mollie',
+            'mollie'         => 'mollie',
+            'yoco'           => 'yoco',
+            'xendit'         => 'xendit',
+            'perfect money'  => 'perfect_money',
+            'midtrans'       => 'midtrans',
+            'iyzico'         => 'iyzico',
+            'toyyibpay'      => 'toyyibpay',
+            'paytabs'        => 'paytabs',
+            'phonepe'        => 'phonepe',
+            'myfatoorah'     => 'myfatoorah',
+        ];
+        return $map[$normalized] ?? null;
+    }
+
+    /**
+     * Ensure the selected payment gateway is enabled (status = 1) in Admin settings.
+     */
+    public static function isPaymentMethodEnabled(?string $paymentMethod): bool
+    {
+        $method = trim((string) $paymentMethod);
+        if ($method === '') {
+            return false;
+        }
+
+        if (\App\Models\OfflineGateway::where('name', $method)->where('status', 1)->exists()) {
+            return true;
+        }
+
+        $keyword = self::resolveOnlineGatewayKeyword($method);
+        if ($keyword !== null && \App\Models\PaymentGateway::where('keyword', $keyword)->where('status', 1)->exists()) {
+            return true;
+        }
+
+        return \App\Models\PaymentGateway::where('name', $method)->where('status', 1)->exists();
+    }
 }

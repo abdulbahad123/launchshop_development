@@ -75,7 +75,8 @@ class ToyyibpayController extends Controller
         $info = curl_getinfo($curl);
         curl_close($curl);
         $response = json_decode($result, true);
-        if (!empty($response[0])) {
+        if (!empty($response[0]["BillCode"])) {
+            session()->put('toyyibpay_bill_code', $response[0]["BillCode"]);
             return redirect($host . $response[0]["BillCode"]);
         } else {
             return redirect($_cancel_url);
@@ -95,7 +96,27 @@ class ToyyibpayController extends Controller
         $cancel_url = route('membership.cancel');
 
         $ref = session()->get('toyyibpay_ref_id');
-        if ($request['status_id'] == 1 && $request['order_id'] == $ref) {
+        $billCode = session()->get('toyyibpay_bill_code');
+        $paymentMethod = PaymentGateway::where('keyword', 'toyyibpay')->first();
+        $paydata = $paymentMethod ? $paymentMethod->convertAutoData() : [];
+        $verified = false;
+        if ($request['status_id'] == 1 && !empty($ref) && $request['order_id'] == $ref && !empty($billCode) && is_array($requestData)) {
+            $host = (!empty($paydata['sandbox_status']) && $paydata['sandbox_status'] == 1)
+                ? 'https://dev.toyyibpay.com/'
+                : 'https://toyyibpay.com/';
+            try {
+                $txResp = \Illuminate\Support\Facades\Http::asForm()->post($host . 'index.php/api/getBillTransactions', [
+                    'billCode'          => $billCode,
+                    'billpaymentStatus' => '1',
+                ]);
+                $txList = $txResp->json();
+                $verified = $txResp->successful() && is_array($txList) && !empty($txList[0])
+                    && (string) ($txList[0]['billpaymentStatus'] ?? '') === '1';
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);

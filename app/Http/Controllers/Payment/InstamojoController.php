@@ -70,8 +70,25 @@ class InstamojoController extends Controller
         $cancel_url = Session::get('cancel_url');
         /** Get the payment ID before session clear **/
         $payment_id = Session::get('payment_id');
+        $gatewayPaymentId = (string) $request->input('payment_id', '');
+        $verified = false;
+        if (!empty($payment_id) && $request['payment_request_id'] == $payment_id && $gatewayPaymentId !== '' && is_array($requestData)) {
+            try {
+                $gw = PaymentGateway::whereKeyword('instamojo')->first();
+                $paydata = $gw ? $gw->convertAutoData() : [];
+                $api = (!empty($paydata['sandbox_check']) && $paydata['sandbox_check'] == 1)
+                    ? new Instamojo($paydata['key'], $paydata['token'], 'https://test.instamojo.com/api/1.1/')
+                    : new Instamojo($paydata['key'], $paydata['token']);
+                $prStatus = $api->paymentRequestPaymentStatus($payment_id, $gatewayPaymentId);
+                $prState = strtolower((string) ($prStatus['status'] ?? ''));
+                $payState = strtolower((string) ($prStatus['payment']['status'] ?? ''));
+                $verified = ($prState === 'completed' || $payState === 'credit');
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
 
-        if ($request['payment_request_id'] == $payment_id) {
+        if ($verified) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);

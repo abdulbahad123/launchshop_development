@@ -43,7 +43,6 @@ class MidtransController extends Controller
 
         $paymentMethod = PaymentGateway::where('keyword', 'midtrans')->first();
         $paydata = json_decode($paymentMethod->information, true);
-        dd($paydata['server_key']);
         // will come from database
         MidtransConfig::$serverKey = $paydata['server_key'];
         MidtransConfig::$isProduction = $paydata['is_production'] == 0 ? true : false;
@@ -94,7 +93,7 @@ class MidtransController extends Controller
         $cancel_url = route('membership.cancel');
 
         $token = Session::get('token');
-        if ($request->status_code == 200 && $token == $request->order_id) {
+        if ($request->status_code == 200 && $token == $request->order_id && self::verifyMidtransTransactionPaid($token)) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);
@@ -166,5 +165,39 @@ class MidtransController extends Controller
             }
         }
         return redirect($cancel_url);
+    }
+
+    /**
+     * Verify a Midtrans transaction is actually settled/captured via the Midtrans Status API.
+     */
+    public static function verifyMidtransTransactionPaid(?string $orderId): bool
+    {
+        if (empty($orderId)) {
+            return false;
+        }
+        $paymentMethod = PaymentGateway::where('keyword', 'midtrans')->first();
+        $paydata = $paymentMethod ? json_decode($paymentMethod->information, true) : null;
+        if (empty($paydata['server_key'])) {
+            return false;
+        }
+
+        $isProduction = isset($paydata['is_production']) && (int) $paydata['is_production'] === 0;
+        $baseUrl = $isProduction
+            ? 'https://api.midtrans.com/v2/'
+            : 'https://api.sandbox.midtrans.com/v2/';
+
+        try {
+            $resp = \Illuminate\Support\Facades\Http::withHeaders([
+                'Authorization' => 'Basic ' . base64_encode($paydata['server_key'] . ':'),
+                'Accept'        => 'application/json',
+            ])->get($baseUrl . urlencode($orderId) . '/status');
+            $data = $resp->json();
+            $status = strtolower((string) ($data['transaction_status'] ?? ''));
+            return $resp->successful()
+                && ($data['status_code'] ?? '') === '200'
+                && in_array($status, ['settlement', 'capture'], true);
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

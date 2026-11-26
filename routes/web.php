@@ -81,28 +81,8 @@ Route::get('/invoice', 'Front\FrontendController@invoice')->name('front.invoice'
 
 Route::get('/changelanguage/{lang}', 'Front\FrontendController@changeLanguage')->name('changeLanguage');
 
-// Subscription Expiry Testing & Simulator Hub (Global Aliases for Admin Testing)
-Route::group(['middleware' => ['web']], function () {
-    Route::get('/admin/subscription_test', 'Admin\SubscriptionTestController@index');
-    Route::post('/admin/subscription_test', 'Admin\SubscriptionTestController@execute');
-    Route::post('/admin/subscription_test/execute', 'Admin\SubscriptionTestController@execute');
-
-    Route::get('/admin/subscription-test', 'Admin\SubscriptionTestController@index');
-    Route::post('/admin/subscription-test', 'Admin\SubscriptionTestController@execute');
-    Route::post('/admin/subscription-test/execute', 'Admin\SubscriptionTestController@execute');
-
-    Route::get('/subscription_test', 'Admin\SubscriptionTestController@index');
-    Route::post('/subscription_test', 'Admin\SubscriptionTestController@execute');
-    Route::post('/subscription_test/execute', 'Admin\SubscriptionTestController@execute');
-
-    Route::get('/subscription-test', 'Admin\SubscriptionTestController@index');
-    Route::post('/subscription-test', 'Admin\SubscriptionTestController@execute');
-    Route::post('/subscription-test/execute', 'Admin\SubscriptionTestController@execute');
-});
 Route::get('/subcheck', 'CronJobController@expired')->name('cron.expired');
 Route::post('/push', 'Front\PushController@store')->name('push-notification.store_endpoint');
-Route::post('/checkout/client-sync', [\App\Http\Controllers\WebsiteBuilder\FrontendController::class, 'syncCustomerFromClient'])->name('checkout.client-sync.global');
-Route::post('/checkout/launchshop-client-sync', [\App\Http\Controllers\Front\CheckoutController::class, 'syncLaunchshopUserFromClient'])->name('checkout.launchshop-client-sync');
 Route::get('/checkout/whatsappbulk', [\App\Http\Controllers\Payment\RazorpayController::class, 'whatsappBulkCheckout'])->name('checkout.whatsappbulk');
 Route::post('/checkout/whatsappbulk/success', [\App\Http\Controllers\Payment\RazorpayController::class, 'whatsappBulkSuccess'])->name('checkout.whatsappbulk.success');
 
@@ -118,9 +98,6 @@ Route::group(['prefix' => 'X9_AdMiN-Portal_V7', 'middleware' => 'guest:admin'], 
     Route::get('/mail-form', 'Admin\ForgetController@mailForm')->name('admin.forget.form');
     Route::post('/sendmail', 'Admin\ForgetController@sendmail')->name('admin.forget.mail')->middleware('Demo');
 });
-
-Route::get('/sso-agency-login', 'User\Auth\LoginController@ssoAgencyLogin')->name('user.sso_login');
-Route::get('/agency-sso-login', 'User\Auth\LoginController@ssoAgencyLogin');
 
 // Whitelabel Agency Portal Redirects
 Route::get('/whitelabel/login', function () {
@@ -240,7 +217,7 @@ if (!$isWbHost && !$isWaHost && !$isTenantSubdomain && !$isCustomDomain) {
             Route::post('iyzico/success', 'Payment\IyzicoController@successPayment')->name('membership.iyzico.success');
             Route::get('toyyibpay/success', 'Payment\ToyyibpayController@successPayment')->name('membership.toyyibpay.success');
             Route::post('paytabs/success', 'Payment\PaytabsController@successPayment')->name('membership.paytabs.success');
-            Route::post('phonepe/success', 'Payment\PaytabsController@successPayment')->name('membership.phonepe.success');
+            Route::post('phonepe/success', 'Payment\PhonePeController@successPayment')->name('membership.phonepe.success');
 
             Route::get('/offline/success', 'Front\CheckoutController@offlineSuccess')->name('membership.offline.success');
             Route::get('/trial/success', 'Front\CheckoutController@trialSuccess')->name('membership.trial.success');

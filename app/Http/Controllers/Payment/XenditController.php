@@ -64,7 +64,21 @@ class XenditController extends Controller
         $paymentMethod = PaymentGateway::where('keyword', 'xendit')->first();
         $paydata = json_decode($paymentMethod->information, true);
         $p_secret_key = 'Basic ' . base64_encode($paydata['secret_key'] . ':');
-        if (!is_null($xendit_id) && $secret_key == $p_secret_key) {
+        $verified = false;
+        if (!is_null($xendit_id) && $secret_key == $p_secret_key && is_array($requestData)) {
+            try {
+                $verifyResponse = Http::withHeaders([
+                    'Authorization' => $p_secret_key,
+                ])->get('https://api.xendit.co/v2/invoices/' . urlencode($xendit_id));
+                $verifiedData = $verifyResponse->json();
+                $verified = $verifyResponse->successful()
+                    && isset($verifiedData['status'])
+                    && in_array(strtoupper((string) $verifiedData['status']), ['PAID', 'SETTLED'], true);
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $paymentFor = Session::get('paymentFor');
             $package = Package::find($requestData['package_id']);
             $transaction_id = UserPermissionHelper::uniqidReal(8);

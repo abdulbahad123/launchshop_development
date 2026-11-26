@@ -313,6 +313,10 @@ class RazorpayController extends Controller
             \Illuminate\Support\Facades\Log::error('Razorpay order create error: ' . $e->getMessage());
         }
 
+        if (empty($razorpayOrderId)) {
+            return redirect()->away($cancel_url);
+        }
+
         session([
             'wabulk_checkout' => [
                 'uid'            => $uid,
@@ -364,14 +368,50 @@ class RazorpayController extends Controller
     public function whatsappBulkSuccess(\Illuminate\Http\Request $request)
     {
         $sessionData = session('wabulk_checkout', []);
-        $uid = $request->input('uid', $sessionData['uid'] ?? null);
-        $planId = $request->input('plan_id', $sessionData['plan_id'] ?? null);
-        $planName = $request->input('plan_name', $sessionData['plan_name'] ?? 'Whatsappbulk');
-        $price = (float)$request->input('price', $sessionData['price'] ?? 0);
-        $token = $request->input('token', $sessionData['token'] ?? '');
-        $cycle = $request->input('cycle', $sessionData['cycle'] ?? 'yearly');
-        $source = $request->input('source', $sessionData['source'] ?? 'signup');
-        $razorpayPaymentId = $request->input('razorpay_payment_id') ?: ('PAY_' . strtoupper(\Illuminate\Support\Str::random(10)));
+        $expectedOrderId = (string) session('wb_razorpay_order_id', '');
+
+        $reqHost = strtolower(trim((string)(request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? ''))));
+        $reqHost = preg_replace('/:\d+$/', '', $reqHost);
+        $reqHost = preg_replace('/^www\./i', '', $reqHost);
+        $cleanAgencyHost = preg_replace('/^(launchshop|checkout|app|www|websitebuilder|website-builder|whatsappbulk|whatsapp-bulk|whatsapp|wa|ecombuilder|ecom-builder)\./i', '', $reqHost);
+        $scheme = (request()->secure() || str_contains(request()->fullUrl(), 'https://') || (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on')) ? 'https://' : 'http://';
+        if (empty($cleanAgencyHost) || $cleanAgencyHost === 'localhost' || $cleanAgencyHost === '127.0.0.1') {
+            $cleanAgencyHost = env('WEBSITE_HOST', 'saasreselling.com');
+        }
+
+        if (empty($sessionData) || empty($expectedOrderId)) {
+            return redirect()->away("{$scheme}whatsappbulk.{$cleanAgencyHost}/auth/signup");
+        }
+
+        $razorpayPaymentId = (string) $request->input('razorpay_payment_id', '');
+        $razorpaySignature = (string) $request->input('razorpay_signature', '');
+        $uid = $sessionData['uid'] ?? null;
+        $planId = $sessionData['plan_id'] ?? null;
+        $planName = $sessionData['plan_name'] ?? 'Whatsappbulk';
+        $price = (float) ($sessionData['price'] ?? 0);
+        $token = $sessionData['token'] ?? '';
+        $cycle = $sessionData['cycle'] ?? 'yearly';
+        $source = $sessionData['source'] ?? 'signup';
+
+        $verified = false;
+        if ($razorpayPaymentId !== '' && $razorpaySignature !== '') {
+            try {
+                $this->api->utility->verifyPaymentSignature([
+                    'razorpay_order_id'   => $expectedOrderId,
+                    'razorpay_payment_id' => $razorpayPaymentId,
+                    'razorpay_signature'  => $razorpaySignature,
+                ]);
+                $verified = true;
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('WABulk Razorpay signature verification failed: ' . $e->getMessage());
+                $verified = false;
+            }
+        }
+
+        if (!$verified) {
+            $failDest = ($source === 'renewal' || $source === 'profile') ? '/app/profile/plan' : '/auth/signup';
+            return redirect()->away("{$scheme}whatsappbulk.{$cleanAgencyHost}{$failDest}?payment_error=verification_failed");
+        }
 
         if ($uid) {
             try {
