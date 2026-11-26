@@ -48,16 +48,6 @@ class Uploader
             throw new \InvalidArgumentException('Invalid uploaded file.');
         }
 
-        $ext = strtolower((string) $file->getClientOriginalExtension());
-        $allowedMap = self::IMAGE_MIME_MAP + self::RECEIPT_MIME_MAP;
-        if (!empty($allowedExtensions)) {
-            $allowedMap = array_intersect_key($allowedMap, array_flip(array_map('strtolower', $allowedExtensions)));
-        }
-
-        if ($ext === '' || !array_key_exists($ext, $allowedMap)) {
-            throw new \InvalidArgumentException('Unsupported file extension: ' . $ext);
-        }
-
         $realPath = $file->getRealPath();
         if (!$realPath || !is_file($realPath)) {
             throw new \InvalidArgumentException('Uploaded file is missing on disk.');
@@ -66,6 +56,28 @@ class Uploader
         $mime = method_exists($file, 'getMimeType') ? strtolower((string) $file->getMimeType()) : '';
         if ($mime === '' && function_exists('mime_content_type')) {
             $mime = strtolower((string) @mime_content_type($realPath));
+        }
+
+        $ext = strtolower((string) $file->getClientOriginalExtension());
+        if ($ext === '') {
+            // Handle browser-generated raster blobs (e.g. CropperJS canvas FormData without a filename).
+            $blobMimeToExt = [
+                'image/jpeg'  => 'jpg',
+                'image/pjpeg' => 'jpg',
+                'image/png'   => 'png',
+                'image/webp'  => 'webp',
+                'image/gif'   => 'gif',
+            ];
+            $ext = $blobMimeToExt[$mime] ?? '';
+        }
+
+        $allowedMap = self::IMAGE_MIME_MAP + self::RECEIPT_MIME_MAP;
+        if (!empty($allowedExtensions)) {
+            $allowedMap = array_intersect_key($allowedMap, array_flip(array_map('strtolower', $allowedExtensions)));
+        }
+
+        if ($ext === '' || !array_key_exists($ext, $allowedMap)) {
+            throw new \InvalidArgumentException('Unsupported file extension: ' . $ext);
         }
 
         if ($mime === '' || !in_array($mime, $allowedMap[$ext], true)) {

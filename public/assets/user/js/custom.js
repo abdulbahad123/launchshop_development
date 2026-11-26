@@ -418,12 +418,7 @@ $(function ($) {
             });
         }
 
-        let blob_image_url = $('#blob_image').text().trim();
-        if (blob_image_url.length > 0) {
-            var base64ImageContent = blob_image_url.replace(/^data:image\/(png|jpg);base64,/, "");
-            var blob = base64ToBlob(base64ImageContent, 'image/png');
-            fd.append('thumbnail', blob);
-        }
+        appendCroppedThumbnail(fd);
 
         $.ajax({
             url: url,
@@ -647,6 +642,20 @@ $(function ($) {
     });
 
 
+    function appendCroppedThumbnail(fd) {
+        let blob_image_url = $('#blob_image').text().trim();
+        if (blob_image_url.length === 0) {
+            return;
+        }
+        var match = blob_image_url.match(/^data:image\/(png|jpe?g|webp);base64,/i);
+        var subType = match ? match[1].toLowerCase() : 'png';
+        var ext = subType === 'jpeg' ? 'jpg' : subType;
+        var mime = 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
+        var base64ImageContent = blob_image_url.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+        var blob = base64ToBlob(base64ImageContent, mime);
+        fd.append('thumbnail', blob, 'thumbnail.' + ext);
+    }
+
     function base64ToBlob(base64, mime) {
         mime = mime || '';
         var sliceSize = 1024;
@@ -687,12 +696,7 @@ $(function ($) {
         }
         let fd = new FormData(document.querySelector('#itemForm'));
 
-        let blob_image_url = $('#blob_image').text().trim();
-        if (blob_image_url.length > 0) {
-            var base64ImageContent = blob_image_url.replace(/^data:image\/(png|jpg);base64,/, "");
-            var blob = base64ToBlob(base64ImageContent, 'image/png');
-            fd.append('thumbnail', blob);
-        }
+        appendCroppedThumbnail(fd);
 
         $.ajax({
             url: action,

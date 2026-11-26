@@ -118,5 +118,18 @@ class UploaderSecurityTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         Uploader::upload_receipt($outDir, $fakePdf);
     }
+
+    public function test_allows_extensionless_png_blob_and_blocks_unsafe_extensionless_payload(): void
+    {
+        $outDir = $this->tempDir . DIRECTORY_SEPARATOR . 'out_blob';
+        $pngBlob = $this->makeTempFile('blob', $this->makePngBytes(), 'image/png');
+        $saved = Uploader::upload_webp($outDir, $pngBlob);
+        $this->assertTrue(is_file($outDir . DIRECTORY_SEPARATOR . $saved));
+        $this->assertContains(pathinfo($saved, PATHINFO_EXTENSION), ['webp', 'png']);
+
+        $phpBlob = $this->makeTempFile('blob', '<?php phpinfo(); ?>', 'application/x-php');
+        $this->expectException(\InvalidArgumentException::class);
+        Uploader::upload_webp($outDir, $phpBlob);
+    }
 }
 
