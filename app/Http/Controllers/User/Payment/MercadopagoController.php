@@ -114,7 +114,14 @@ class MercadopagoController extends Controller
         $cancel_url = Session::get('user_cancel_url');
 
         $payment = $request->all();
-        if ($request->status == 'approved') {
+        $paymentIdParam = $request->input('payment_id') ?: $request->input('collection_id');
+        $verified = false;
+        if ($request->status == 'approved' && !empty($paymentIdParam) && !empty($this->access_token) && is_array($requestData)) {
+            $paymentJson = $this->curlCalls('https://api.mercadopago.com/v1/payments/' . urlencode((string) $paymentIdParam) . '?access_token=' . urlencode((string) $this->access_token));
+            $paymentObj = json_decode((string) $paymentJson, true);
+            $verified = is_array($paymentObj) && strtolower((string) ($paymentObj['status'] ?? '')) === 'approved';
+        }
+        if ($verified) {
             $txnId = UserPermissionHelper::uniqidReal(8);
             $chargeId = $request->paymentId;
             $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);

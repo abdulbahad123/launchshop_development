@@ -50,13 +50,36 @@ class InstamojoController extends Controller
 
     public function successPayment(Request $request)
     {
-
         $requestData = Session::get('user_request');
         $user = getUser();
-        $cancel_url = Session::get('user_cancel_url');
+        $cancel_url = Session::get('user_cancel_url') ?: route('customer.itemcheckout.cancel', getParam());
+        $payment_id = Session::get('user_payment_id');
+        $gatewayPaymentId = (string) $request->input('payment_id', '');
+        $verified = false;
+
+        if (!empty($payment_id) && $request->input('payment_request_id') == $payment_id && $gatewayPaymentId !== '' && is_array($requestData)) {
+            try {
+                $data = UserPaymentGeteway::where('keyword', 'instamojo')->where('user_id', $user->id)->first();
+                $paydata = $data ? $data->convertAutoData() : [];
+                $api = (!empty($paydata['sandbox_check']) && $paydata['sandbox_check'] == 1)
+                    ? new Instamojo($paydata['key'], $paydata['token'], 'https://test.instamojo.com/api/1.1/')
+                    : new Instamojo($paydata['key'], $paydata['token']);
+                $prStatus = $api->paymentRequestPaymentStatus($payment_id, $gatewayPaymentId);
+                $prState = strtolower((string) ($prStatus['status'] ?? ''));
+                $payState = strtolower((string) ($prStatus['payment']['status'] ?? ''));
+                $verified = ($prState === 'completed' || $payState === 'credit');
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+
+        if (!$verified) {
+            return redirect($cancel_url);
+        }
+
         /** Get the payment ID before session clear **/
         $txnId = UserPermissionHelper::uniqidReal(8);
-        $chargeId = $request->paymentId;
+        $chargeId = $request->paymentId ?? $gatewayPaymentId;
         $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);
         $order_id = $order->id;
 

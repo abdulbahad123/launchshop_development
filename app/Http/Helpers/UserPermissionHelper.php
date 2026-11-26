@@ -340,4 +340,26 @@ class UserPermissionHelper
 
         return \App\Models\PaymentGateway::where('name', $method)->where('status', 1)->exists();
     }
+
+    /**
+     * Ensure the selected storefront payment gateway is enabled by the merchant.
+     */
+    public static function isUserPaymentMethodEnabled(int $userId, ?string $paymentMethod): bool
+    {
+        $method = trim((string) $paymentMethod);
+        if ($method === '') {
+            return false;
+        }
+
+        if (\App\Models\User\UserOfflineGateway::where('user_id', $userId)->where('name', $method)->where('item_checkout_status', 1)->exists()) {
+            return true;
+        }
+
+        $keyword = self::resolveOnlineGatewayKeyword($method);
+        if ($keyword !== null && \App\Models\User\UserPaymentGeteway::where('user_id', $userId)->where('keyword', $keyword)->where('status', 1)->exists()) {
+            return true;
+        }
+
+        return \App\Models\User\UserPaymentGeteway::where('user_id', $userId)->where('name', $method)->where('status', 1)->exists();
+    }
 }

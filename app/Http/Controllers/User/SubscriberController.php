@@ -187,16 +187,20 @@ class SubscriberController extends Controller
 
     public function delete(Request $request)
     {
-        UserNewsletterSubscriber::findOrFail($request->subscriber_id)->delete();
+        UserNewsletterSubscriber::where('id', $request->subscriber_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail()
+            ->delete();
         Session::flash('success', __('Deleted successfully'));
         return back();
     }
 
     public function bulkDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
         foreach ($ids as $id) {
-            UserNewsletterSubscriber::findOrFail($id)->delete();
+            UserNewsletterSubscriber::where('id', $id)->where('user_id', $userId)->firstOrFail()->delete();
         }
         Session::flash('success', __('Deleted successfully'));
         return "success";

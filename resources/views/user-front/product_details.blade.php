@@ -873,7 +873,7 @@
                               $displayHeading = __('Select') . ' ' . $displayHeading;
                           }
                         @endphp
-                        <div class="list-item variant-group-row" data-variant_name="{{ $variantLabel }}" style="display: block !important; width: 100% !important;">
+                        <div class="list-item variant-group-row" data-variant_name="{{ $vName }}" data-variation_id="{{ $product_variation->id }}" style="display: block !important; width: 100% !important;">
                           @if ($variantLabel !== '')
                             <h4 class="list-item-title color-primary mb-2" style="font-weight: 700; font-size: 15px; color: #1e293b;">
                               {{ $displayHeading }}:

@@ -4023,6 +4023,62 @@ html body #show-products > [class*="col-"] > .product-list-card {
   }
 }
 
+/* =========================================================
+   NON-FASHCLO SHOP GRID: Prevent Cart/Eye/Heart Icons Overlapping Price
+   ========================================================= */
+html body:not(.theme-fashion) #show-products .product-default.product-grid-card,
+html body:not(.theme-fashion) .product-default.product-grid-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  height: 100% !important;
+}
+
+html body:not(.theme-fashion) .product-default.product-grid-card > figure.product-grid-card-image {
+  order: 1 !important;
+  flex-shrink: 0 !important;
+}
+
+html body:not(.theme-fashion) .product-default.product-grid-card > .product-details {
+  order: 2 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  padding: 12px 15px 8px !important;
+  margin-bottom: 0 !important;
+}
+
+html body:not(.theme-fashion) .product-default.product-grid-card > .product-details > .product-price {
+  margin-top: auto !important;
+  padding-top: 6px !important;
+  margin-bottom: 4px !important;
+}
+
+html body:not(.theme-fashion) .product-default.product-grid-card:not(.product-list-card) > .btn-icon-group,
+html body:not(.theme-fashion) .product-default.product-grid-card:not(.product-list-card) > .btn-icon-group.btn-inline {
+  order: 3 !important;
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  margin-top: 2px !important;
+  padding: 8px 10px 14px !important;
+  background: transparent !important;
+  border-top: none !important;
+}
+
 /* Keep bottom clearance for themes showing mobile toolbar up to 1199.98px (d-xl-none) */
 @media only screen and (min-width: 992px) and (max-width: 1199.98px) {
   html body.theme-pet .copy-right-area,

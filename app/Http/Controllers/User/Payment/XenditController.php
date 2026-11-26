@@ -56,10 +56,24 @@ class XenditController extends Controller
         $user = getUser();
         $xendit_id = Session::get('xendit_id');
         $secret_key = Session::get('secret_key');
-        $paymentMethod = PaymentGateway::where('keyword', 'xendit')->first();
-        $paydata = json_decode($paymentMethod->information, true);
-        $p_secret_key = 'Basic ' . base64_encode($paydata['secret_key'] . ':');
-        if (!is_null($xendit_id) && $secret_key == $p_secret_key) {
+        $paymentMethod = UserPaymentGeteway::where([['keyword', 'xendit'], ['user_id', $user->id]])->first();
+        $paydata = $paymentMethod ? json_decode($paymentMethod->information, true) : [];
+        $p_secret_key = !empty($paydata['secret_key']) ? ('Basic ' . base64_encode($paydata['secret_key'] . ':')) : '';
+        $verified = false;
+        if (!is_null($xendit_id) && $p_secret_key !== '' && $secret_key == $p_secret_key && is_array($requestData)) {
+            try {
+                $verifyResponse = Http::withHeaders([
+                    'Authorization' => $p_secret_key,
+                ])->get('https://api.xendit.co/v2/invoices/' . urlencode($xendit_id));
+                $verifiedData = $verifyResponse->json();
+                $verified = $verifyResponse->successful()
+                    && isset($verifiedData['status'])
+                    && in_array(strtoupper((string) $verifiedData['status']), ['PAID', 'SETTLED'], true);
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $txnId = UserPermissionHelper::uniqidReal(8);
             $chargeId = $request->paymentId;
             $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);

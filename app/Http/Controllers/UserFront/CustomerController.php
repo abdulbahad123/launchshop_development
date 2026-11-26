@@ -829,7 +829,8 @@ class CustomerController extends Controller
         if (env('DEMO_MODE') == 'active') {
             return response()->json(['message' => 'This is Demo version. You can not change anything.']);
         }
-        $data['wishlist'] = CustomerWishList::findOrFail($id)->delete();
+        $customerId = Auth::guard('customer')->id();
+        $data['wishlist'] = CustomerWishList::where('id', $id)->where('customer_id', $customerId)->firstOrFail()->delete();
         Session::flash('error', $keywords['Item removed successfully'] ?? __('Item removed successfully'));
         return response()->json(['message' => 'remove_from_wishlist']);
     }
@@ -839,10 +840,15 @@ class CustomerController extends Controller
         if (is_null($id)) {
             $id = $domain;
         }
+        $user = getUser();
+        $customerId = Auth::guard('customer')->id();
         $data['currentLanguage'] = app('userCurrentLang');
-        $data['currentCurrency'] = Common::getUserCurrentCurrency(getUser()->id);
+        $data['currentCurrency'] = Common::getUserCurrentCurrency($user->id);
 
-        $data['data'] = UserOrder::findOrFail($id);
+        $data['data'] = UserOrder::where('id', $id)
+            ->where('user_id', $user->id)
+            ->where('customer_id', $customerId)
+            ->firstOrFail();
         return view('user-front.customer.order_details', $data);
     }
 

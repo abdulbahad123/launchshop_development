@@ -168,8 +168,9 @@ class ItemOrderController extends Controller
 
     public function details($id)
     {
-        $itemLang = Language::where([['dashboard_default', 1], ['user_id', Auth::guard('web')->user()->id]])->select('id')->first();
-        $order = UserOrder::findOrFail($id);
+        $userId = Auth::guard('web')->user()->id;
+        $itemLang = Language::where([['dashboard_default', 1], ['user_id', $userId]])->select('id')->first();
+        $order = UserOrder::where('id', $id)->where('user_id', $userId)->firstOrFail();
         return view('user.item.order.details', compact('order', 'itemLang'));
     }
 
@@ -214,10 +215,11 @@ class ItemOrderController extends Controller
 
     public function bulkOrderDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
 
         foreach ($ids as $id) {
-            $order = UserOrder::findOrFail($id);
+            $order = UserOrder::where('id', $id)->where('user_id', $userId)->firstOrFail();
             @unlink(public_path('assets/front/invoices/') . $order->invoice_number);
             @unlink(public_path('assets/front/receipt/') . $order->receipt);
             foreach ($order->orderitems as $item) {
@@ -232,7 +234,8 @@ class ItemOrderController extends Controller
 
     public function orderDelete(Request $request)
     {
-        $order = UserOrder::findOrFail($request->order_id);
+        $userId = Auth::guard('web')->user()->id;
+        $order = UserOrder::where('id', $request->order_id)->where('user_id', $userId)->firstOrFail();
         @unlink(public_path('assets/front/invoices/') . $order->invoice_number);
         @unlink(public_path('assets/front/receipt/') . $order->receipt);
         foreach ($order->orderitems as $item) {

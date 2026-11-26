@@ -671,9 +671,14 @@ function totalPriceDetails(qty) {
 
     var $ul_parent = $('#variantListUL');
     var $li_parent = $ul_parent.find('.list-item');
+    Object.keys(variant).forEach(function (k) { delete variant[k]; });
 
     $li_parent.each(function (i, li) {
         var variant_name = $(this).data('variant_name');
+        if (!variant_name && variant_name !== 0) {
+            variant_name = 'Option_' + ($(this).data('variation_id') || (i + 1));
+        }
+        variant_name = String(variant_name);
         var $ul_child = $(this).find('.variantUL');
         var $li_child_input = $ul_child.find('li input:checked');
 
@@ -878,9 +883,14 @@ function totalPriceDetails2(qty) {
 
     var $ul_parent = $('#variantListULDetails');
     var $li_parent = $ul_parent.find('.list-item');
+    Object.keys(variant).forEach(function (k) { delete variant[k]; });
 
     $li_parent.each(function (i, li) {
         var variant_name = $(this).data('variant_name');
+        if (!variant_name && variant_name !== 0) {
+            variant_name = 'Option_' + ($(this).data('variation_id') || (i + 1));
+        }
+        variant_name = String(variant_name);
         var $ul_child = $(this).find('.variantUL');
         var $li_child_input = $ul_child.find('li input:checked');
 

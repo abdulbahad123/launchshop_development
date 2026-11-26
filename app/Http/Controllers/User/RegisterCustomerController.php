@@ -69,7 +69,9 @@ class RegisterCustomerController extends Controller
 
     public function emailStatus(Request $request)
     {
-        $user = Customer::findOrFail($request->user_id);
+        $user = Customer::where('id', $request->user_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         if ($request->email_verified == 1) {
             $user->update([
                 'email_verified' => $request->email_verified,
@@ -89,7 +91,9 @@ class RegisterCustomerController extends Controller
 
     public function userban(Request $request)
     {
-        $user = Customer::where('id', $request->user_id)->first();
+        $user = Customer::where('id', $request->user_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         $user->status = $request->status;
         $user->save();
         Session::flash('success', __('Updated Successfully'));
@@ -98,7 +102,9 @@ class RegisterCustomerController extends Controller
 
     public function changePass($id)
     {
-        $data['user'] = Customer::findOrFail($id);
+        $data['user'] = Customer::where('id', $id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         return view('user.register_user.password', $data);
     }
 
@@ -116,7 +122,9 @@ class RegisterCustomerController extends Controller
         ], $messages);
 
 
-        $user = Customer::findOrFail($request->user_id);
+        $user = Customer::where('id', $request->user_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         if ($request->npass == $request->cfpass) {
             $input['password'] = Hash::make($request->npass);
         } else {

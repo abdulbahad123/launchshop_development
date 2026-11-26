@@ -112,11 +112,17 @@ class UsercheckoutController extends Controller
         $total = Common::orderTotal($request->shipping_charge, $user->id);
         $total = $total - session()->get('user_coupon_' . $user->username);
 
-        $offline_payment_gateways = UserOfflineGateway::where('user_id', $user->id)->get()->pluck('name')->toArray();
+        $offline_payment_gateways = UserOfflineGateway::where('user_id', $user->id)->where('item_checkout_status', 1)->pluck('name')->toArray();
         if (in_array(@$request->payment_method, $offline_payment_gateways)) {
             $mode = 'offline';
         } else {
             $mode = 'online';
+        }
+
+        if ($total > 0 && !UserPermissionHelper::isUserPaymentMethodEnabled($user->id, $request->payment_method)) {
+            session()->flash('message', __('Selected payment method is unavailable or disabled.'));
+            session()->flash('alert-type', 'error');
+            return redirect()->back()->withInput($request->except(['receipt']));
         }
 
         if (Common::orderValidation($request, $mode, $user->id)) {

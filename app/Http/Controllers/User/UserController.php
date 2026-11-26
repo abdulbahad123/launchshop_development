@@ -410,7 +410,16 @@ class UserController extends Controller
             "billing_address" => 'required',
             "billing_country" => 'required',
         ]);
-        Auth::user()->update($request->all());
+        Auth::user()->update($request->only([
+            'billing_fname',
+            'billing_lname',
+            'billing_email',
+            'billing_number',
+            'billing_city',
+            'billing_state',
+            'billing_address',
+            'billing_country',
+        ]));
         Session::flash('success', __('Updated Successfully'));
         return back();
     }

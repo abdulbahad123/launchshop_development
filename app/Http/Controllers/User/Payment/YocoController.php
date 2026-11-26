@@ -46,9 +46,23 @@ class YocoController extends Controller
         $user = getUser();
         $id = Session::get('yoco_id');
         $s_key = Session::get('s_key');
-        $paymentMethod = UserPaymentGeteway::where([['keyword', 'yoco'], ['user_id', getUser()->id]])->first();
-        $paydata = $paymentMethod->convertAutoData();
-        if ($id && $paydata['secret_key'] == $s_key) {
+        $paymentMethod = UserPaymentGeteway::where([['keyword', 'yoco'], ['user_id', $user->id]])->first();
+        $paydata = $paymentMethod ? $paymentMethod->convertAutoData() : [];
+        $verified = false;
+        if ($id && !empty($paydata['secret_key']) && $paydata['secret_key'] == $s_key && is_array($requestData)) {
+            try {
+                $verifyResponse = Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $paydata['secret_key'],
+                ])->get('https://payments.yoco.com/api/checkouts/' . urlencode($id));
+                $verifiedData = $verifyResponse->json();
+                $verified = $verifyResponse->successful()
+                    && isset($verifiedData['status'])
+                    && strtolower((string) $verifiedData['status']) === 'completed';
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $txnId = UserPermissionHelper::uniqidReal(8);
             $chargeId = $request->paymentId;
             $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);

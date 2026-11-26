@@ -22,9 +22,12 @@ class PhonePeController extends Controller
         $notify_url = $_success_url;
         $random_id = rand(111, 999);
 
+        $merchantTxnId = uniqid('PP');
+        Session::put('user_phonepe_merchant_txn_id', $merchantTxnId);
+
         $data = array(
             'merchantId' => $paydata['merchant_id'], // sandbox merchant id
-            'merchantTransactionId' => uniqid(),
+            'merchantTransactionId' => $merchantTxnId,
             'merchantUserId' => 'MUID' . $random_id, // it will be the ID of tenants / vendors from database
             'amount' => intval($_amount * 100),
             'redirectUrl' => $notify_url,
@@ -71,7 +74,30 @@ class PhonePeController extends Controller
     {
         $requestData = Session::get('user_request');
         $user = getUser();
-        if ($request->code == 'PAYMENT_SUCCESS') {
+        $merchantTxnId = Session::get('user_phonepe_merchant_txn_id');
+        $paymentMethod = UserPaymentGeteway::where([['keyword', 'phonepe'], ['user_id', $user->id]])->first();
+        $paydata = $paymentMethod ? json_decode($paymentMethod->information, true) : null;
+        $verified = false;
+        if (!empty($merchantTxnId) && !empty($paydata) && is_array($requestData)) {
+            try {
+                $statusPath = "/pg/v1/status/{$paydata['merchant_id']}/{$merchantTxnId}";
+                $verifyHeader = hash('sha256', $statusPath . $paydata['salt_key']) . '###' . $paydata['salt_index'];
+                $baseUrl = ($paydata['sandbox_status'] == 1)
+                    ? 'https://api-preprod.phonepe.com/apis/pg-sandbox'
+                    : 'https://api.phonepe.com/apis/pg';
+                $statusResponse = Curl::to($baseUrl . $statusPath)
+                    ->withHeader('Content-Type:application/json')
+                    ->withHeader('X-VERIFY:' . $verifyHeader)
+                    ->withHeader('X-MERCHANT-ID:' . $paydata['merchant_id'])
+                    ->get();
+                $statusData = json_decode($statusResponse, true);
+                $verified = !empty($statusData['success'])
+                    && ($statusData['code'] ?? '') === 'PAYMENT_SUCCESS';
+            } catch (\Throwable $e) {
+                $verified = false;
+            }
+        }
+        if ($verified) {
             $txnId = UserPermissionHelper::uniqidReal(8);
             $chargeId = $request->paymentId;
             $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);

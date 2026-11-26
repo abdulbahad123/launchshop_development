@@ -68,7 +68,31 @@ class MidtransController extends Controller
         $requestData = Session::get('user_request');
         $user = getUser();
         $token = Session::get('token');
-        if ($request->status_code == 200 && $token == $request->order_id) {
+        $verified = false;
+        if ($request->status_code == 200 && !empty($token) && $token == $request->order_id && is_array($requestData)) {
+            $paymentMethod = UserPaymentGeteway::where([['keyword', 'midtrans'], ['user_id', $user->id]])->first();
+            $paydata = $paymentMethod ? json_decode($paymentMethod->information, true) : null;
+            if (!empty($paydata['server_key'])) {
+                $isProduction = isset($paydata['is_production']) && (int) $paydata['is_production'] === 0;
+                $baseUrl = $isProduction
+                    ? 'https://api.midtrans.com/v2/'
+                    : 'https://api.sandbox.midtrans.com/v2/';
+                try {
+                    $resp = \Illuminate\Support\Facades\Http::withHeaders([
+                        'Authorization' => 'Basic ' . base64_encode($paydata['server_key'] . ':'),
+                        'Accept'        => 'application/json',
+                    ])->get($baseUrl . urlencode($token) . '/status');
+                    $data = $resp->json();
+                    $txStatus = strtolower((string) ($data['transaction_status'] ?? ''));
+                    $verified = $resp->successful()
+                        && ($data['status_code'] ?? '') === '200'
+                        && in_array($txStatus, ['settlement', 'capture'], true);
+                } catch (\Throwable $e) {
+                    $verified = false;
+                }
+            }
+        }
+        if ($verified) {
             $txnId = UserPermissionHelper::uniqidReal(8);
             $chargeId = $request->paymentId;
             $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);

@@ -1941,14 +1941,21 @@ if (!function_exists('paytabInfo')) {
         }
         $distinct_variations = [];
         foreach ($product_variations as $pv) {
+            $hasOptions = \App\Models\User\ProductVariantOption::where('product_variation_id', $pv->id)->exists();
+            if (!$hasOptions) {
+                continue;
+            }
             $pvc = \App\Models\User\ProductVariationContent::where('product_variation_id', $pv->id)->first();
+            $variantLabel = '';
             if ($pvc) {
                 $vc = \App\Models\VariantContent::find($pvc->variation_name);
-                $key = $vc ? strtolower(trim($vc->name)) : ('variation_' . $pvc->variation_name);
-                $distinct_variations[$key] = true;
-            } else {
-                $distinct_variations['pv_' . $pv->id] = true;
+                $variantLabel = $vc ? trim((string) $vc->name) : '';
+                if ($variantLabel === '' && !empty($pvc->variation_name) && !is_numeric($pvc->variation_name)) {
+                    $variantLabel = trim((string) $pvc->variation_name);
+                }
             }
+            $key = $variantLabel !== '' ? strtolower($variantLabel) : ('option_' . $pv->id);
+            $distinct_variations[$key] = true;
         }
         return count($distinct_variations);
     }

@@ -549,13 +549,17 @@ class GatewayController extends Controller
             return response()->json($validator->errors());
         }
         $in = $request->except('_token', 'ogateway_id');
-        UserOfflineGateway::where('id', $request->ogateway_id)->update($in);
+        UserOfflineGateway::where('id', $request->ogateway_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->update($in);
         Session::flash('success', __('Updated Successfully'));
         return "success";
     }
     public function status(Request $request)
     {
-        $og = UserOfflineGateway::find($request->ogateway_id);
+        $og = UserOfflineGateway::where('id', $request->ogateway_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         if (!empty($request->type) && $request->type == 'item') {
             $og->item_checkout_status = $request->item_checkout_status;
         }
@@ -566,7 +570,9 @@ class GatewayController extends Controller
 
     public function delete(Request $request)
     {
-        $ogateway = UserOfflineGateway::findOrFail($request->ogateway_id);
+        $ogateway = UserOfflineGateway::where('id', $request->ogateway_id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         $ogateway->delete();
         Session::flash('success', __('Deleted successfully'));
         return back();

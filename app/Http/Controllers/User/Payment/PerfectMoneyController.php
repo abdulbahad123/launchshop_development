@@ -58,10 +58,30 @@ class PerfectMoneyController extends Controller
         $track = $request['PAYMENT_ID'];
         $id = Session::get('payment_id');
         $final_amount = Session::get('amount');
-        $paymentMethod = UserPaymentGeteway::where([['keyword', 'perfect_money'], ['user_id', getUser()->id]])->first();
-        $perfectMoneyInfo = json_decode($paymentMethod->information, true);
+        $paymentMethod = UserPaymentGeteway::where([['keyword', 'perfect_money'], ['user_id', $user->id]])->first();
+        $perfectMoneyInfo = $paymentMethod ? json_decode($paymentMethod->information, true) : [];
+        $passphraseHash = strtoupper(md5((string) ($perfectMoneyInfo['perfect_money_passphrase'] ?? $perfectMoneyInfo['passphrase'] ?? '')));
+        $v2String = implode(':', [
+            (string) $request->input('PAYMENT_ID', ''),
+            (string) $request->input('PAYEE_ACCOUNT', ''),
+            (string) $request->input('PAYMENT_AMOUNT', ''),
+            (string) $request->input('PAYMENT_UNITS', ''),
+            (string) $request->input('PAYMENT_BATCH_NUM', ''),
+            (string) $request->input('PAYER_ACCOUNT', ''),
+            $passphraseHash,
+            (string) $request->input('TIMESTAMPGMT', ''),
+        ]);
+        $expectedV2Hash = strtoupper(md5($v2String));
+        $receivedV2Hash = strtoupper((string) $request->input('V2_HASH', ''));
 
-        if ($request->PAYEE_ACCOUNT == $perfectMoneyInfo['perfect_money_wallet_id']  && $track == $id && $amo == round($final_amount, 2)) {
+        if (
+            $receivedV2Hash !== ''
+            && hash_equals($expectedV2Hash, $receivedV2Hash)
+            && !empty($perfectMoneyInfo['perfect_money_wallet_id'])
+            && $request->PAYEE_ACCOUNT == $perfectMoneyInfo['perfect_money_wallet_id']
+            && $track == $id
+            && $amo == round($final_amount, 2)
+        ) {
             $txnId = UserPermissionHelper::uniqidReal(8);
             $chargeId = $request->paymentId;
             $order = Common::saveOrder($requestData, $txnId, $chargeId, 'Completed', 'online', $user->id);

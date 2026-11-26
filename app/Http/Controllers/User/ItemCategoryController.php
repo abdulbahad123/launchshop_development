@@ -180,7 +180,7 @@ class ItemCategoryController extends Controller
     {
         $user_id = Auth::guard('web')->user()->id;
         $data['languages'] = Language::where('user_id', $user_id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
-        $data['data'] = UserItemCategory::findOrFail($id);
+        $data['data'] = UserItemCategory::where('id', $id)->where('user_id', $user_id)->firstOrFail();
 
         $current_package = UserPermissionHelper::currentPackagePermission($user_id);
         $categories_limit = $current_package->categories_limit;
@@ -226,7 +226,7 @@ class ItemCategoryController extends Controller
             return response()->json($validator->errors());
         }
 
-        $data = UserItemCategory::findOrFail($request->category_id);
+        $data = UserItemCategory::where('id', $request->category_id)->where('user_id', $user_id)->firstOrFail();
 
         if ($request->hasFile('image')) {
             $directory = public_path('assets/front/img/user/items/categories/');
@@ -318,7 +318,8 @@ class ItemCategoryController extends Controller
 
     public function feature(Request $request)
     {
-        $category = UserItemCategory::findOrFail($request->category_id);
+        $userId = Auth::guard('web')->user()->id;
+        $category = UserItemCategory::where('id', $request->category_id)->where('user_id', $userId)->firstOrFail();
         $category->is_feature = $request->is_feature;
         $category->save();
         Session::flash('success', __('Updated Successfully'));
@@ -327,14 +328,15 @@ class ItemCategoryController extends Controller
 
     public function delete(Request $request)
     {
-        $category = UserItemCategory::findOrFail($request->category_id);
+        $userId = Auth::guard('web')->user()->id;
+        $category = UserItemCategory::where('id', $request->category_id)->where('user_id', $userId)->firstOrFail();
         if ($category->items()->count() > 0) {
             Session::flash('warning', __('First, delete all the items under the selected categories'));
             return back();
         }
 
         //delete language wise category
-        $categories = UserItemCategory::where('unique_id', $category->unique_id)->get();
+        $categories = UserItemCategory::where('unique_id', $category->unique_id)->where('user_id', $userId)->get();
         foreach ($categories as $d_category) {
             @unlink(public_path('assets/front/img/user/items/categories/') . $d_category->image);
             $d_category->delete();
@@ -346,20 +348,21 @@ class ItemCategoryController extends Controller
 
     public function bulkDelete(Request $request)
     {
-        $ids = $request->ids;
+        $ids = (array) $request->ids;
+        $userId = Auth::guard('web')->user()->id;
 
         foreach ($ids as $id) {
-            $pcategory = UserItemCategory::findOrFail($id);
+            $pcategory = UserItemCategory::where('id', $id)->where('user_id', $userId)->firstOrFail();
             if ($pcategory->items()->count() > 0) {
                 Session::flash('warning', __('First, delete all the items under the selected categories'));
                 return "success";
             }
         }
         foreach ($ids as $id) {
-            $ItemCategory = UserItemCategory::findOrFail($id);
+            $ItemCategory = UserItemCategory::where('id', $id)->where('user_id', $userId)->firstOrFail();
 
             //delete language wise category
-            $categories = UserItemCategory::where('unique_id', $ItemCategory->unique_id)->get();
+            $categories = UserItemCategory::where('unique_id', $ItemCategory->unique_id)->where('user_id', $userId)->get();
             foreach ($categories as $d_category) {
                 @unlink(public_path('assets/front/img/user/items/categories/') . $d_category->image);
                 $d_category->delete();

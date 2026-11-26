@@ -118,9 +118,9 @@ class RazorpayController extends Controller
 
         /** Get the payment ID before session clear **/
         $payment_id = Session::get('user_order_payment_id');
-        $success = true;
+        $success = false;
 
-        if (empty($request['razorpay_payment_id']) === false) {
+        if (!empty($request['razorpay_payment_id']) && !empty($payment_id) && !empty($request['razorpay_signature'])) {
             try {
                 $attributes = array(
                     'razorpay_order_id' => $payment_id,
@@ -129,7 +129,10 @@ class RazorpayController extends Controller
                 );
 
                 $this->api->utility->verifyPaymentSignature($attributes);
+                $success = true;
             } catch (SignatureVerificationError $e) {
+                $success = false;
+            } catch (\Throwable $e) {
                 $success = false;
             }
         }

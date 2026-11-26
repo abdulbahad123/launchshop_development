@@ -139,7 +139,7 @@ class ItemController extends Controller
             $validator->getMessageBag()->add('error', 'true');
             return response()->json(['errors' => $validator->errors(), 'id' => 'slider']);
         }
-        $product = UserItem::findOrFail($id);
+        $product = UserItem::where('id', $id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         if ($request->hasFile('file')) {
             $dir = public_path('assets/front/img/product/featured/');
             @unlink($dir . $product->feature_image);
@@ -455,7 +455,7 @@ class ItemController extends Controller
 
     public function update(Request $request)
     {
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         // if product type is 'physical'
         if ($item->type == 'physical') {
             $rules['stock'] = 'required';
@@ -699,7 +699,7 @@ class ItemController extends Controller
     public function feature(Request $request)
     {
 
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         $item->is_feature = $request->is_feature;
         $item->save();
 
@@ -708,7 +708,7 @@ class ItemController extends Controller
     }
     public function specialOffer(Request $request)
     {
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         $item->secial_offer = $request->secial_offer;
         $item->save();
         if ($request->secial_offer == 1) {
@@ -722,7 +722,7 @@ class ItemController extends Controller
 
     public function delete(Request $request)
     {
-        $item = UserItem::findOrFail($request->item_id);
+        $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         if (!empty($item->thumbnail)) {
             $otherCount = UserItem::where('thumbnail', $item->thumbnail)->where('id', '!=', $item->id)->count();
             if ($otherCount == 0 && file_exists(public_path('assets/front/img/user/items/thumbnail/') . $item->thumbnail)) {
@@ -1083,7 +1083,8 @@ class ItemController extends Controller
 
     public function paymentStatus(Request $request)
     {
-        $order = UserOrder::findOrFail($request->order_id);
+        $userId = Auth::guard('web')->user()->id;
+        $order = UserOrder::where('id', $request->order_id)->where('user_id', $userId)->firstOrFail();
         $user = User::where('id', $order->user_id)->firstOrFail();
 
         $dir = public_path('assets/front/invoices/');
@@ -1305,7 +1306,8 @@ class ItemController extends Controller
     public function dbSliderRemove(Request $request)
     {
         $img = UserItemImage::findOrFail($request->id);
-        $imageCount = UserItemImage::where('item_id', $img->item_id)->count();
+        $ownerItem = UserItem::where('id', $img->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
+        $imageCount = UserItemImage::where('item_id', $ownerItem->id)->count();
 
         if ($imageCount > 1) {
             @unlink(public_path('assets/front/img/user/items/slider-images/') . $img->image);
@@ -1338,7 +1340,7 @@ class ItemController extends Controller
             ], 400);
         }
 
-        $item = UserItem::findOrFail($id);
+        $item = UserItem::where('id', $id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
         $item->flash_amount = $request->flash_amount;
         $item->start_date = $request->start_date;
         $item->start_time = $request->start_time;

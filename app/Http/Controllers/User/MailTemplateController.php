@@ -40,7 +40,9 @@ class MailTemplateController extends Controller
 
     public function editMailTemplate($id)
     {
-        $templateInfo = UserEmailTemplate::findOrFail($id);
+        $templateInfo = UserEmailTemplate::where('id', $id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail();
         return view('user.settings.email.edit-template', compact('templateInfo'));
     }
 
@@ -54,10 +56,13 @@ class MailTemplateController extends Controller
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator->errors());
         }
-        UserEmailTemplate::findOrFail($id)->update([
-            'email_body' => Purifier::clean($request->email_body, 'youtube'),
-            'email_subject' => $request->email_subject,
-        ]);
+        UserEmailTemplate::where('id', $id)
+            ->where('user_id', Auth::guard('web')->user()->id)
+            ->firstOrFail()
+            ->update([
+                'email_body' => Purifier::clean($request->email_body, 'youtube'),
+                'email_subject' => $request->email_subject,
+            ]);
         Session::flash('success', __('Updated Successfully'));
         return redirect()->back();
     }
