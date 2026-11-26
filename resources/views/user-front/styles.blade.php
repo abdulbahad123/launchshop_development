@@ -2119,6 +2119,10 @@ footer {
         width: 100% !important;
         margin-top: 8px !important;
     }
+
+    .shop-cat-nav-btn{
+      display:none !important;
+    }
 }
 
 /* Mobile View Quick View Responsive Layout (< 768px) */
@@ -3405,6 +3409,11 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
 .shop-cat-nav-btn.is-disabled {
   opacity: 0.45 !important;
 }
+
+
+
+
+
 .shop-category-pills {
   flex: 1 1 auto !important;
   min-width: 0 !important;
@@ -3486,6 +3495,9 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
 
 /* --- Mobile View Adjustments for Category Pills (< 992px) --- */
 @media (max-width: 991px) {
+
+
+
   .page-title-area .row {
     flex-direction: column !important;
     text-align: center !important;
