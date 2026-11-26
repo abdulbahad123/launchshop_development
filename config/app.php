@@ -15,6 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'admin_prefix' => env('ADMIN_PREFIX', 'nrk-ctrl-94m2x'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

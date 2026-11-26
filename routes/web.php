@@ -90,7 +90,7 @@ Route::post('/checkout/whatsappbulk/success', [\App\Http\Controllers\Payment\Raz
 ******************** Admin Dashboard Routes **********************
 =======================================================*/
 
-Route::group(['prefix' => 'X9_AdMiN-Portal_V7', 'middleware' => 'guest:admin'], function () {
+Route::group(['prefix' => trim((string) config('app.admin_prefix', 'nrk-ctrl-94m2x'), '/'), 'middleware' => 'guest:admin'], function () {
     Route::get('/', 'Admin\LoginController@login')->name('admin.login');
     Route::get('/sso-login', 'Admin\LoginController@ssoLogin')->name('admin.sso_login');
     Route::post('/login', 'Admin\LoginController@authenticate')->name('admin.auth');

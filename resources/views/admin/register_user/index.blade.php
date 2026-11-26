@@ -344,5 +344,98 @@
 
     </div>
   </div>
+
+  {{-- Add User Modal --}}
+  <div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addUserModalLabel">{{ __('Add User') }}</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="ajaxForm" class="modal-form" action="{{ route('register.user.store') }}" method="POST">
+            @csrf
+            <div class="form-group">
+              <label for="add_username">{{ __('Username') }} **</label>
+              <input type="text" id="add_username" class="form-control" name="username" placeholder="{{ __('Enter username (letters and numbers only)') }}">
+              <p id="errusername" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_shop_name">{{ __('Shop Name') }} **</label>
+              <input type="text" id="add_shop_name" class="form-control" name="shop_name" placeholder="{{ __('Enter shop name') }}">
+              <p id="errshop_name" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_email">{{ __('Email') }} **</label>
+              <input type="email" id="add_email" class="form-control" name="email" placeholder="{{ __('Enter email address') }}">
+              <p id="erremail" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_phone">{{ __('Phone') }}</label>
+              <input type="text" id="add_phone" class="form-control" name="phone" placeholder="{{ __('Enter phone number') }}">
+              <p id="errphone" class="mb-0 text-danger em"></p>
+            </div>
+            @if(isset($categories) && count($categories) > 0)
+            <div class="form-group">
+              <label for="add_category">{{ __('Category') }}</label>
+              <select id="add_category" class="form-control" name="category">
+                <option value="">{{ __('Select a category') }}</option>
+                @foreach($categories as $category)
+                  <option value="{{ $category->id }}">{{ $category->name }}</option>
+                @endforeach
+              </select>
+              <p id="errcategory" class="mb-0 text-danger em"></p>
+            </div>
+            @endif
+            <div class="form-group">
+              <label for="add_package_id">{{ __('Package') }} **</label>
+              <select id="add_package_id" class="form-control" name="package_id">
+                <option value="" selected disabled>{{ __('Select a Package') }}</option>
+                @foreach($packages as $package)
+                  <option value="{{ $package->id }}">{{ $package->title }} ({{ $package->term }})</option>
+                @endforeach
+              </select>
+              <p id="errpackage_id" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_payment_gateway">{{ __('Payment Gateway') }} **</label>
+              <select id="add_payment_gateway" class="form-control" name="payment_gateway">
+                <option value="" selected disabled>{{ __('Select a Payment Gateway') }}</option>
+                @foreach($gateways as $gateway)
+                  <option value="{{ $gateway->name }}">{{ $gateway->name }}</option>
+                @endforeach
+              </select>
+              <p id="errpayment_gateway" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_online_status">{{ __('Publicly Hidden') }} **</label>
+              <select id="add_online_status" class="form-control" name="online_status">
+                <option value="1" selected>{{ __('No') }}</option>
+                <option value="0">{{ __('Yes') }}</option>
+              </select>
+              <p id="erronline_status" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_password">{{ __('Password') }} **</label>
+              <input type="password" id="add_password" class="form-control" name="password" placeholder="{{ __('Enter password') }}">
+              <p id="errpassword" class="mb-0 text-danger em"></p>
+            </div>
+            <div class="form-group">
+              <label for="add_password_confirmation">{{ __('Confirm Password') }} **</label>
+              <input type="password" id="add_password_confirmation" class="form-control" name="password_confirmation" placeholder="{{ __('Confirm password') }}">
+              <p id="errpassword_confirmation" class="mb-0 text-danger em"></p>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>
+          <button id="submitBtn" type="button" class="btn btn-primary">{{ __('Submit') }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
 @endsection
 

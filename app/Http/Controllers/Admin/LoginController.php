@@ -66,7 +66,7 @@ class LoginController extends Controller
     Auth::guard('admin')->login($admin);
     $request->session()->regenerate();
 
-    return redirect('/X9_AdMiN-Portal_V7/dashboard');
+    return redirect()->route('admin.dashboard');
   }
 
   public function logout()

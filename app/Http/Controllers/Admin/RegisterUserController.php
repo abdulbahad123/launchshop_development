@@ -223,14 +223,16 @@ class RegisterUserController extends Controller
         $user = User::where('username', $request['username']);
         if ($user->count() == 0) {
             $user = User::create([
+                'first_name' => $request->input('first_name') ?: $request['shop_name'],
                 'email' => $request['email'],
                 'username' => $request['username'],
                 'password' => bcrypt($request['password']),
+                'phone' => $request->input('phone'),
                 'online_status' => $request["online_status"],
                 'status' => 1,
                 'email_verified' => 1,
                 'shop_name' => $request['shop_name'],
-                'category_id' => $request['category'],
+                'category_id' => $request['category'] ?? null,
             ]);
         }
 
@@ -289,12 +291,16 @@ class RegisterUserController extends Controller
             $transaction_id = UserPermissionHelper::uniqidReal(8);
 
             $startDate = Carbon::today()->format('Y-m-d');
-            if ($package->term === "monthly") {
+            if ($package->term === "daily") {
+                $endDate = Carbon::today()->addDay()->format('Y-m-d');
+            } elseif ($package->term === "weekly") {
+                $endDate = Carbon::today()->addWeek()->format('Y-m-d');
+            } elseif ($package->term === "monthly") {
                 $endDate = Carbon::today()->addMonth()->format('Y-m-d');
-            } elseif ($package->term === "yearly") {
-                $endDate = Carbon::today()->addYear()->format('Y-m-d');
             } elseif ($package->term === "lifetime") {
-                $endDate = Carbon::maxValue()->format('d-m-Y');
+                $endDate = Carbon::maxValue()->format('Y-m-d');
+            } else {
+                $endDate = Carbon::today()->addYear()->format('Y-m-d');
             }
 
             Membership::create([
@@ -387,30 +393,34 @@ class RegisterUserController extends Controller
 
 
             //send email to user
-            $requestData = [
-                'start_date' => $startDate,
-                'expire_date' => $endDate,
-                'payment_method' => $request['payment_gateway']
-            ];
-            $file_name = Common::makeInvoice($requestData, "membership", $user, null, $package->price, $request['payment_gateway'], null, $be->base_currency_text_position, $be->base_currency_symbol, $be->base_currency_text, $transaction_id, $package->title, 2);
+            try {
+                $requestData = [
+                    'start_date' => $startDate,
+                    'expire_date' => $endDate,
+                    'payment_method' => $request['payment_gateway']
+                ];
+                $file_name = Common::makeInvoice($requestData, "membership", $user, null, $package->price, $request['payment_gateway'], null, $be->base_currency_text_position, $be->base_currency_symbol, $be->base_currency_text, $transaction_id, $package->title, 2);
 
-            $mailer = new MegaMailer();
-            $startDate = Carbon::parse($startDate);
-            $endDate = Carbon::parse($endDate);
-            $data = [
-                'toMail' => $user->email,
-                'toName' => $user->fname,
-                'username' => $user->username,
-                'package_title' => $package->title,
-                'package_price' => ($be->base_currency_text_position == 'left' ? $be->base_currency_text . ' ' : '') . $package->price . ($be->base_currency_text_position == 'right' ? ' ' . $be->base_currency_text : ''),
-                'activation_date' => $startDate->toFormattedDateString(),
-                'expire_date' => $endDate->toFormattedDateString(),
-                'membership_invoice' => $file_name,
-                'website_title' => $bs->website_title,
-                'templateType' => 'registration_with_premium_package',
-                'type' => 'registrationWithPremiumPackage'
-            ];
-            $mailer->mailFromAdmin($data);
+                $mailer = new MegaMailer();
+                $startDateObj = Carbon::parse($startDate);
+                $endDateObj = Carbon::parse($endDate);
+                $data = [
+                    'toMail' => $user->email,
+                    'toName' => $user->first_name ?? $user->username,
+                    'username' => $user->username,
+                    'package_title' => $package->title,
+                    'package_price' => ($be->base_currency_text_position == 'left' ? $be->base_currency_text . ' ' : '') . $package->price . ($be->base_currency_text_position == 'right' ? ' ' . $be->base_currency_text : ''),
+                    'activation_date' => $startDateObj->toFormattedDateString(),
+                    'expire_date' => $package->term === 'lifetime' ? 'Lifetime' : $endDateObj->toFormattedDateString(),
+                    'membership_invoice' => $file_name,
+                    'website_title' => $bs ? $bs->website_title : config('app.name'),
+                    'templateType' => 'registration_with_premium_package',
+                    'type' => 'registrationWithPremiumPackage'
+                ];
+                $mailer->mailFromAdmin($data);
+            } catch (\Throwable $mailEx) {
+                \Log::warning('Admin add user invoice/email failed for user ' . $user->id . ': ' . $mailEx->getMessage());
+            }
 
             // Mark the verified phone lead as purchased (if one exists for this number)
             try {

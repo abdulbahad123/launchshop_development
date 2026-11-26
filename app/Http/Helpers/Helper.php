@@ -1067,7 +1067,8 @@ if (!function_exists('getParam')) {
             }
         } catch (\Throwable $e) {}
 
-        $reservedKeywords = ['admin', 'user', 'front', 'api', 'login', 'register', 'checkout', 'templates', 'shops', 'pricing', 'blogs', 'contact', 'faqs', 'whitelabel-panel', 'master', 'product', 'cart', 'shop', 'page', 'about', 'privacy-policy', 'terms-and-conditions', 'terms-conditions', 'refund-policy', 'shipping-policy', 'x9_admin-portal_v7', 'subscription-test', 'subscription_test', 'www', 'app', 'ecombuilder', 'ecom-builder', 'websitebuilder', 'website-builder', 'whatsapp', 'whatsappbulk', 'mail'];
+        $adminPrefixReserved = strtolower(trim((string) config('app.admin_prefix', 'nrk-ctrl-94m2x'), '/'));
+        $reservedKeywords = ['admin', 'user', 'front', 'api', 'login', 'register', 'checkout', 'templates', 'shops', 'pricing', 'blogs', 'contact', 'faqs', 'whitelabel-panel', 'master', 'product', 'cart', 'shop', 'page', 'about', 'privacy-policy', 'terms-and-conditions', 'terms-conditions', 'refund-policy', 'shipping-policy', $adminPrefixReserved, 'subscription-test', 'subscription_test', 'www', 'app', 'ecombuilder', 'ecom-builder', 'websitebuilder', 'website-builder', 'whatsapp', 'whatsappbulk', 'mail'];
 
         foreach ($tenantBaseHosts as $baseHost) {
             if (!empty($baseHost) && str_ends_with($cleanHost, '.' . $baseHost) && $cleanHost !== $baseHost) {
@@ -1378,6 +1379,7 @@ if (!function_exists('getUser')) {
             $requestHost,
         ])));
 
+        $adminPrefixReserved = strtolower(trim((string) config('app.admin_prefix', 'nrk-ctrl-94m2x'), '/'));
         $reservedKeywords = [
             'admin', 'user', 'front', 'api', 'login', 'register', 'checkout',
             'templates', 'shops', 'pricing', 'blogs', 'contact', 'faqs',
@@ -1385,7 +1387,7 @@ if (!function_exists('getUser')) {
             'about', 'privacy-policy', 'terms-and-conditions', 'terms-conditions',
             'refund-policy', 'shipping-policy', 'assets', 'storage',
             'favicon.ico', 'sitemap.xml', 'robots.txt', 'public',
-            'x9_admin-portal_v7', 'subscription-test', 'subscription_test',
+            $adminPrefixReserved, 'subscription-test', 'subscription_test',
         ];
 
         // ── CASE 1: path-based tenant ─────────────────────────────────────

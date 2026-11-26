@@ -1,6 +1,5 @@
 User-agent: *
 Disallow: /admin/
-Disallow: /X9_AdMiN-Portal_V7/
 Disallow: /user/
 Disallow: /registration/
 Disallow: /register
