@@ -68,7 +68,7 @@
                             <div class="px-2">
                                 <label for="" class="mb-2"><strong>{{ __('Slider Images') }} <span
                                             class="text-danger">**</span></strong></label>
-                                <form action="{{ route('user.item.slider') }}" id="my-dropzone"
+                                <form action="{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}" id="my-dropzone"
                                     enctype="multipart/form-data" class="dropzone create">
                                     <div class="dz-message">
                                         {{ __('Drag and drop files here to upload') }}
@@ -79,10 +79,10 @@
                                 </form>
                                 <div class="mt-2 d-flex" style="gap:10px;">
                                     <button type="button" class="btn btn-info btn-sm" data-ai-slider-open
-                                        data-endpoint="{{ route('user.ai.generate.slider.images') }}"
+                                        data-endpoint="{{ parse_url(route('user.ai.generate.slider.images'), PHP_URL_PATH) }}"
                                         data-count-default="3" data-max-count="10" data-dropzone="#my-dropzone"
-                                        data-hidden-wrap="#sliders" data-upload-endpoint="{{ route('user.item.slider') }}"
-                                        data-remove-endpoint="{{ route('user.item.slider-remove') }}">
+                                        data-hidden-wrap="#sliders" data-upload-endpoint="{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}"
+                                        data-remove-endpoint="{{ parse_url(route('user.item.slider-remove'), PHP_URL_PATH) }}">
                                         <i class="fas fa-magic mr-1"></i> {{ __('Generate Slider Images') }}
                                     </button>
                                 </div>
@@ -92,7 +92,7 @@
                                 </p>
                                 <p class="em text-danger mb-0" id="err_slider_images"></p>
                             </div>
-                            <form id="itemForm" class="" action="{{ route('user.item.store') }}" method="post"
+                            <form id="itemForm" class="" action="{{ parse_url(route('user.item.store'), PHP_URL_PATH) }}" method="post"
                                 enctype="multipart/form-data">
                                 @csrf
 
@@ -554,9 +554,9 @@
         "use strict";
         const currUrl = "{{ url()->current() }}";
         const fullUrl = "{!! url()->full() !!}";
-        const uploadSliderImage = "{{ route('user.item.slider') }}";
-        const rmvSliderImage = "{{ route('user.item.slider-remove') }}";
-        const rmvDbSliderImage = "{{ route('user.item.db-slider-remove') }}";
+        const uploadSliderImage = "{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}";
+        const rmvSliderImage = "{{ parse_url(route('user.item.slider-remove'), PHP_URL_PATH) }}";
+        const rmvDbSliderImage = "{{ parse_url(route('user.item.db-slider-remove'), PHP_URL_PATH) }}";
 
         // generate content 
         AiFormGenerator.init({
@@ -565,7 +565,7 @@
             modalTitleEl: '#aiItemSeoModalTitle',
 
             confirmBtn: '#aiItemSeoConfirmBtn',
-            endpoint: "{{ route('user.ai.generate.content') }}",
+            endpoint: "{{ parse_url(route('user.ai.generate.content'), PHP_URL_PATH) }}",
 
             prompt: {
                 from: '#ai_item_prompt'
@@ -587,7 +587,7 @@
         $test = $languages->pluck('code')->toArray();
     @endphp
 
-    <script src="{{ asset('assets/user/js/dropzone-slider.js') }}"></script>
+    <script src="{{ asset('assets/user/js/dropzone-slider.js?v=' . @filemtime(public_path('assets/user/js/dropzone-slider.js'))) }}"></script>
     <script src="{{ asset('assets/admin/js/plugin/cropper.js') }}"></script>
     <script src="{{ asset('assets/user/js/cropper-init.js') }}"></script>
     <script src="{{ asset('assets/user/js/ai-slider-dropzone.js') }}"></script>

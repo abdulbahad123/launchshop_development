@@ -2,18 +2,71 @@
 "use strict";
 // myDropzone is the configuration for the element that has an id attribute
 // with the value my-dropzone (or myDropzone)
+function extractDropzoneErrorMessage(file, response) {
+    var status = file && file.xhr ? file.xhr.status : 0;
+    if (status === 401 || status === 419) {
+        return 'Your session has expired or you are logged out. Please refresh the page and log in again.';
+    }
+
+    if (response && typeof response === 'object') {
+        if (response.errors && typeof response.errors === 'object') {
+            if (Array.isArray(response.errors.file) && response.errors.file.length > 0) {
+                return response.errors.file[0];
+            }
+            var firstKey = Object.keys(response.errors)[0];
+            if (firstKey) {
+                var firstErr = response.errors[firstKey];
+                return Array.isArray(firstErr) ? firstErr[0] : String(firstErr);
+            }
+        }
+        if (response.message) {
+            if (response.message === 'Unauthenticated.' || response.message === 'CSRF token mismatch.') {
+                return 'Your session has expired or you are logged out. Please refresh the page and log in again.';
+            }
+            return String(response.message);
+        }
+    }
+
+    if (typeof response === 'string' && response.trim().length > 0) {
+        try {
+            var parsed = JSON.parse(response);
+            return extractDropzoneErrorMessage(file, parsed);
+        } catch (e) {
+            return response;
+        }
+    }
+
+    return 'Upload failed';
+}
+
 Dropzone.options.myDropzone = {
     acceptedFiles: '.png, .jpg, .jpeg, .webp',
     url: uploadSliderImage,
+    withCredentials: true,
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') || ''
+    },
     init: function () {
-        var _this = this;
-        this.on('error', function (file, response) {
+        this.on('addedfile', function () {
             var errEl = document.getElementById('err_slider_images');
-            var msg = (typeof response === 'object' && response.errors && response.errors.file) ? response.errors.file[0] : (typeof response === 'string' ? response : 'Upload failed');
             if (errEl) {
-                errEl.innerHTML = msg;
+                errEl.textContent = '';
             }
         });
+    },
+    error: function (file, response) {
+        var msg = extractDropzoneErrorMessage(file, response);
+        if (file && file.previewElement) {
+            file.previewElement.classList.add('dz-error');
+            var nodes = file.previewElement.querySelectorAll('[data-dz-errormessage]');
+            for (var i = 0; i < nodes.length; i++) {
+                nodes[i].textContent = msg;
+            }
+        }
+        var errEl = document.getElementById('err_slider_images');
+        if (errEl) {
+            errEl.textContent = msg;
+        }
     },
     success: function (file, response) {
         $("#sliders").append(`<input type="hidden" name="image[]" id="slider${response.file_id}" value="${response.file_id}">`);

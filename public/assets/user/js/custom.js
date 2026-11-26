@@ -729,18 +729,26 @@ $(function ($) {
             error: function (error) {
                 $('#postErrors').removeClass('d-none');
                 let errors = ``;
+                const escHtml = (str) => $('<div>').text(String(str)).html();
 
-                if (error.responseJSON && error.responseJSON.errors) {
+                if (error.status === 401 || error.status === 419) {
+                    errors += `<li>
+              <p class="text-danger mb-0">${escHtml('Your session has expired or you are logged out. Please refresh the page and log in again.')}</p>
+            </li>`;
+                } else if (error.responseJSON && error.responseJSON.errors) {
                     for (let x in error.responseJSON.errors) {
                         let errArr = error.responseJSON.errors[x];
                         let msg = Array.isArray(errArr) ? errArr[0] : errArr;
                         errors += `<li>
-              <p class="text-danger mb-0">${msg}</p>
+              <p class="text-danger mb-0">${escHtml(msg)}</p>
             </li>`;
                     }
                 } else if (error.responseJSON && error.responseJSON.message) {
+                    const msg = error.responseJSON.message === 'Unauthenticated.'
+                        ? 'Your session has expired or you are logged out. Please refresh the page and log in again.'
+                        : error.responseJSON.message;
                     errors += `<li>
-              <p class="text-danger mb-0">${error.responseJSON.message}</p>
+              <p class="text-danger mb-0">${escHtml(msg)}</p>
             </li>`;
                 } else {
                     errors += `<li>

@@ -93,7 +93,7 @@
                     </table>
                   </div>
                 </div>
-                <form action="{{ route('user.item.slider') }}" id="my-dropzone" enctype="multipart/form-data"
+                <form action="{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}" id="my-dropzone" enctype="multipart/form-data"
                   class="dropzone create">
                   <div class="dz-message">
                     {{ __('Drag and drop files here to upload') }}
@@ -105,13 +105,14 @@
                 <p class="text-warning">
                   <strong>{{ __('Recommended Image Size : 600 x 600') }}</strong>
                 </p>
+                <p class="em text-danger mb-0" id="err_slider_images"></p>
                 @if ($errors->has('image'))
                   <p class="mt-2 mb-0 text-danger">{{ $errors->first('image') }}</p>
                 @endif
               </div>
               {{-- Slider images upload end --}}
 
-              <form id="itemForm" class="" action="{{ route('user.item.update') }}" method="post"
+              <form id="itemForm" class="" action="{{ parse_url(route('user.item.update'), PHP_URL_PATH) }}" method="post"
                 enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="item_id" value="{{ $item->id }}">
@@ -478,11 +479,11 @@
     "use strict";
     const currUrl = "{{ url()->current() }}";
     const fullUrl = "{!! url()->full() !!}";
-    const uploadSliderImage = "{{ route('user.item.slider') }}";
-    const rmvSliderImage = "{{ route('user.item.slider-remove') }}";
-    const rmvDbSliderImage = "{{ route('user.item.db-slider-remove') }}";
+    const uploadSliderImage = "{{ parse_url(route('user.item.slider'), PHP_URL_PATH) }}";
+    const rmvSliderImage = "{{ parse_url(route('user.item.slider-remove'), PHP_URL_PATH) }}";
+    const rmvDbSliderImage = "{{ parse_url(route('user.item.db-slider-remove'), PHP_URL_PATH) }}";
   </script>
-  <script src="{{ asset('assets/user/js/dropzone-slider.js') }}"></script>
+  <script src="{{ asset('assets/user/js/dropzone-slider.js?v=' . @filemtime(public_path('assets/user/js/dropzone-slider.js'))) }}"></script>
 
   <script src="{{ asset('assets/admin/js/plugin/cropper.js') }}"></script>
   <script src="{{ asset('assets/user/js/cropper-init.js') }}"></script>
