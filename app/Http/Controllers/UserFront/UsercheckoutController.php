@@ -112,7 +112,7 @@ class UsercheckoutController extends Controller
         $total = Common::orderTotal($request->shipping_charge, $user->id);
         $total = $total - session()->get('user_coupon_' . $user->username);
 
-        $offline_payment_gateways = UserOfflineGateway::where('user_id', $user->id)->where('item_checkout_status', 1)->pluck('name')->toArray();
+        $offline_payment_gateways = UserOfflineGateway::where('user_id', $user->id)->pluck('name')->toArray();
         if (in_array(@$request->payment_method, $offline_payment_gateways)) {
             $mode = 'offline';
         } else {

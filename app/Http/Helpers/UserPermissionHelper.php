@@ -351,7 +351,7 @@ class UserPermissionHelper
             return false;
         }
 
-        if (\App\Models\User\UserOfflineGateway::where('user_id', $userId)->where('name', $method)->where('item_checkout_status', 1)->exists()) {
+        if (\App\Models\User\UserOfflineGateway::where('user_id', $userId)->where('name', $method)->exists()) {
             return true;
         }
 
