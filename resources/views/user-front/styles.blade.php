@@ -3414,6 +3414,16 @@ body .mobile-menu:not(.mobile-menu-v10) .header-search-form button i {
 
 
 
+@media (min-width: 768px) {
+
+
+    .shop-cat-nav-btn{
+      display:none !important;
+    }
+}
+
+
+
 .shop-category-pills {
   flex: 1 1 auto !important;
   min-width: 0 !important;

@@ -341,7 +341,7 @@
               <div class="plan-terms-badge-group text-center">
                 @if($isWelcomePlan)
                   <span class="plan-monthly-badge" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe; font-weight:700;">
-                    <i class="fas fa-sparkles mr-1"></i> {{ __('Introductory Plan for 1st Month') }}
+                    <i class="fas fa-sparkles mr-1"></i> {{ __('Trial Plan for 1st Month') }}
                   </span>
                   <span class="plan-counterpart-badge" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:600; text-decoration:none; display:inline-block; margin-top:4px;">
                     <i class="fas fa-info-circle mr-1"></i> {{ __('Billed yearly after 1st month') }}
