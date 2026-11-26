@@ -371,15 +371,9 @@ class CheckoutController extends Controller
             if (!$request->has('selected_template') || empty($request->selected_template)) {
                 $request['selected_template'] = $request->template ?: session('selected_template', '');
             }
-            if ($request->has('receipt')) {
+            if ($request->hasFile('receipt')) {
                 $directory = public_path("assets/front/img/membership/receipt");
-                $request['receipt_name'] = Uploader::upload_picture($directory, $request->file('receipt'));
-
-                // $filename = time() . '.' . $request->file('receipt')->getClientOriginalExtension();
-                // $directory = "./assets/front/img/membership/receipt";
-                // if (!file_exists($directory)) mkdir($directory, 0775, true);
-                // $request->file('receipt')->move($directory, $filename);
-                // $request['receipt_name'] = $filename;
+                $request['receipt_name'] = Uploader::upload_receipt($directory, $request->file('receipt'));
             }
             $amount = $request->price;
             $transaction_id = UserPermissionHelper::uniqidReal(8);

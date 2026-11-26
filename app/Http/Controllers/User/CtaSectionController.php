@@ -24,6 +24,10 @@ class CtaSectionController extends Controller
 
     public function update(Request $request)
     {
+        $request->validate([
+            'background_image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
+            'side_image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
+        ]);
         $in = $request->all();
         $data = CallToAction::where('language_id', $request->language_id)
             ->where('user_id', Auth::guard('web')->user()->id)

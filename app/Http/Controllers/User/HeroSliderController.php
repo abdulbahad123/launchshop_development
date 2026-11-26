@@ -189,6 +189,7 @@ class HeroSliderController extends Controller
     public function updateSliderInfo(Request $request, $id): \Illuminate\Http\RedirectResponse
     {
         $request->validate([
+            'slider_img' => 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
             'title' => 'nullable|max:255',
             'subtitle' => 'nullable|max:255',
             'text' => 'nullable|max:255',
@@ -259,16 +260,19 @@ class HeroSliderController extends Controller
         }
 
 
+        $rules = [];
         if (
             empty($data->slider_img) &&
             !$request->hasFile('slider_img')
         ) {
             $rules['slider_img'] = 'required|mimes:jpeg,jpg,png,webp,gif|max:10240';
+        } elseif ($request->hasFile('slider_img')) {
+            $rules['slider_img'] = 'mimes:jpeg,jpg,png,webp,gif|max:10240';
         }
         $messages = [
             'slider_img.required' => __('The image field is required')
         ];
-        $validator = Validator::make($request->all(), $messages);
+        $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator);
         }
@@ -329,18 +333,21 @@ class HeroSliderController extends Controller
 
         $data = BasicExtende::where('user_id', Auth::guard('web')->user()->id)->where('language_id', $lang->id)->first();
 
+        $rules = [];
         if (
             empty($data->hero_section_background_image) &&
             !$request->hasFile('hero_section_background_image') &&
             empty($request->ai_generated_hero_section_background_image)
         ) {
             $rules['hero_section_background_image'] = 'required|mimes:jpeg,jpg,png,webp,gif|max:10240';
+        } elseif ($request->hasFile('hero_section_background_image')) {
+            $rules['hero_section_background_image'] = 'mimes:jpeg,jpg,png,webp,gif|max:10240';
         }
 
         $messages = [
             'hero_section_background_image.required' => __('The background image field is required')
         ];
-        $validator = Validator::make($request->all(), $messages);
+        $validator = Validator::make($request->all(), $rules, $messages);
         if ($validator->fails()) {
             return redirect()->back()->withErrors($validator);
         }

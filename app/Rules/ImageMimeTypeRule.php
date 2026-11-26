@@ -2,6 +2,7 @@
 
 namespace App\Rules;
 
+use App\Http\Helpers\Uploader;
 use Illuminate\Contracts\Validation\Rule;
 
 class ImageMimeTypeRule implements Rule
@@ -25,12 +26,7 @@ class ImageMimeTypeRule implements Rule
    */
   public function passes($attribute, $value): bool
   {
-    if (!$value || !is_object($value) || !method_exists($value, 'getClientOriginalExtension')) {
-      return false;
-    }
-    $allowedExtensions = array('jpg', 'jpeg', 'png', 'svg', 'gif', 'webp');
-    $fileExtension = strtolower($value->getClientOriginalExtension());
-    return in_array($fileExtension, $allowedExtensions);
+    return Uploader::isValidUploadedFile($value, ['jpg', 'jpeg', 'png', 'svg', 'gif', 'webp']);
   }
 
   /**

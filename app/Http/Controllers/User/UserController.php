@@ -786,7 +786,7 @@ class UserController extends Controller
             if (!empty($membership->receipt) && file_exists($directory . '/' . $membership->receipt)) {
                 @unlink($directory . '/' . $membership->receipt);
             }
-            $membership->receipt = Uploader::upload_picture($directory, $request->file('receipt'));
+            $membership->receipt = Uploader::upload_receipt($directory, $request->file('receipt'));
         }
 
         $membership->save();

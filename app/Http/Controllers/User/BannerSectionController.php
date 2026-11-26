@@ -127,6 +127,7 @@ class BannerSectionController extends Controller
         $banner = Banner::where([['user_id', Auth::guard('web')->user()->id], ['id', $request->banner_id]])->firstOrFail();
 
         $rules = [
+            'banner_img' => 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
             'banner_url' => 'required',
             'serial_number' => 'required'
         ];

@@ -220,17 +220,11 @@ class Common
         if ($gtype == 'offline') {
             $gateway = UserOfflineGateway::where([['name', $request->payment_method], ['user_id', $user_id]])->first();
 
-            if ($gateway->is_receipt == 1) {
-                $rules['receipt'] = [
-                    'required',
-                    function ($attribute, $value, $fail) use ($request) {
-                        $ext = $request->file('receipt')->getClientOriginalExtension();
-                        if (!in_array($ext, array('jpg', 'png', 'jpeg'))) {
-                            return $fail("Only png, jpg, jpeg image is allowed");
-                        }
-                    },
-                ];
+            if (($gateway && $gateway->is_receipt == 1) || $request->hasFile('receipt')) {
+                $rules['receipt'] = ($gateway && $gateway->is_receipt == 1 ? 'required|' : 'nullable|') . 'mimes:jpeg,jpg,png,webp,pdf|max:10240';
             }
+        } elseif ($request->hasFile('receipt')) {
+            $rules['receipt'] = 'nullable|mimes:jpeg,jpg,png,webp,pdf|max:10240';
         }
 
         $request->validate($rules);
@@ -322,7 +316,7 @@ class Common
             $order->method = $gateway->name;
             if ($request->hasFile('receipt')) {
                 $dir = public_path('assets/front/receipt/');
-                $receipt = Uploader::upload_picture($dir, $request->file('receipt'));
+                $receipt = Uploader::upload_receipt($dir, $request->file('receipt'));
                 $order->receipt = $receipt;
             } else {
                 $order->receipt = NULL;

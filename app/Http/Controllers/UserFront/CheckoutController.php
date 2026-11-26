@@ -235,12 +235,9 @@ class CheckoutController extends Controller
             $request['mode'] = 'offline';
             $request['status'] = 0;
             $request['receipt_name'] = null;
-            if ($request->has('receipt')) {
-                $filename = time() . '.' . $request->file('receipt')->getClientOriginalExtension();
-                $directory = "./assets/front/img/membership/receipt";
-                if (!file_exists($directory)) mkdir($directory, 0775, true);
-                $request->file('receipt')->move($directory, $filename);
-                $request['receipt_name'] = $filename;
+            if ($request->hasFile('receipt')) {
+                $directory = public_path("assets/front/img/membership/receipt");
+                $request['receipt_name'] = \App\Http\Helpers\Uploader::upload_receipt($directory, $request->file('receipt'));
             }
             $amount = $request->price;
             $transaction_id = UserPermissionHelper::uniqidReal(8);

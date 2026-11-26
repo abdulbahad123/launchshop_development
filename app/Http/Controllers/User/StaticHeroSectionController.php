@@ -27,6 +27,8 @@ class StaticHeroSectionController extends Controller
     public function update(Request $request)
     {
         $request->validate([
+            'hero_section_background_image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
+            'hero_image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
             'title' => 'nullable|max:255',
             'subtitle' => 'nullable|max:255',
             'btn_name' => 'nullable|max:255',

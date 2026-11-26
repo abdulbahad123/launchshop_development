@@ -2333,13 +2333,7 @@ class ItemController extends Controller
             'images.*' => [
                 'required',
                 'file',
-                function ($attribute, $value, $fail) {
-                    $allowedExts = ['jpeg', 'jpg', 'png', 'webp', 'gif', 'svg'];
-                    $ext = strtolower($value->getClientOriginalExtension());
-                    if (!in_array($ext, $allowedExts)) {
-                        return $fail(__('Only JPG, JPEG, PNG, WEBP, GIF, and SVG images are allowed.'));
-                    }
-                }
+                new \App\Rules\ImageMimeTypeRule(),
             ]
         ], [
             'images.required' => __('Please select at least one image file to upload.')

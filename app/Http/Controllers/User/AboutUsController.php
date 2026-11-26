@@ -57,6 +57,9 @@ class AboutUsController extends Controller
 
     public function updaetAbout(Request $request)
     {
+        $request->validate([
+            'image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
+        ]);
         $user_id = Auth::guard('web')->user()->id;
         $lang = Language::where('code', $request->language)->where('user_id', $user_id)->first();
         $lang_id = $lang->id;
@@ -89,6 +92,7 @@ class AboutUsController extends Controller
     public function feature_store(Request $request)
     {
         $rules = [
+            'image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
             'icon' => 'required',
             'title' => 'required|max:255',
             'subtitle' => 'required|max:255',

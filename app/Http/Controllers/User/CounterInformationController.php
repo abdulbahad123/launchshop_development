@@ -31,6 +31,9 @@ class CounterInformationController extends Controller
 
     public function updateInfo(Request $request)
     {
+        $request->validate([
+            'image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
+        ]);
         $user_id = Auth::guard('web')->user()->id;
         $lang = Language::where('code', $request->language)->where('user_id', $user_id)->first();
         $lang_id = $lang->id;

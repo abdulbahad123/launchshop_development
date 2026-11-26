@@ -51,6 +51,10 @@ class QrController extends Controller
             return "url_empty";
         }
 
+        $request->validate([
+            'image' => 'nullable|mimes:jpeg,jpg,png,webp,gif|max:10240',
+        ]);
+
         $img = $request->file('image');
         $type = $request->type;
 

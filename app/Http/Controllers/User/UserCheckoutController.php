@@ -342,7 +342,7 @@ class UserCheckoutController extends Controller
             $request['status'] = "0";
             if ($request->hasFile('receipt')) {
                 $directory = public_path("assets/front/img/membership/receipt");
-                $request['receipt_name'] = Uploader::upload_picture($directory, $request->file('receipt'));
+                $request['receipt_name'] = Uploader::upload_receipt($directory, $request->file('receipt'));
             }
             $amount = $request->price;
             $transaction_id = \App\Http\Helpers\UserPermissionHelper::uniqidReal(8);

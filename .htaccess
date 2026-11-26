@@ -1,6 +1,9 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
+    # Block direct web access to hidden dotfiles and sensitive Laravel directories
+    RewriteRule ^(?:\.(?!well-known(?:/|$))|app/|bootstrap/|config/|database/|resources/|routes/|storage/(?:logs|framework|digital_products)(?:/|$)|tests/|vendor/) - [F,L,NC]
+
     # Redirect empty requests to the public/ directory
     RewriteRule ^$ public/ [L]
 

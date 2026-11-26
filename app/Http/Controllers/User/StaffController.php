@@ -32,6 +32,7 @@ class StaffController extends Controller
     public function store(Request $request)
     {
         $rules = [
+            'image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
             'first_name' => 'required|max:255',
             'last_name' => 'required|max:255',
             'username' => 'required|max:255|unique:user_staff,username|unique:users,username',
@@ -119,6 +120,7 @@ class StaffController extends Controller
         $staff = UserStaff::where('user_id', $merchantId)->where('id', $request->staff_id)->firstOrFail();
 
         $rules = [
+            'image' => ['nullable', new \App\Rules\ImageMimeTypeRule(), 'max:10240'],
             'first_name' => 'required|max:255',
             'last_name' => 'required|max:255',
             'username' => 'required|max:255|unique:user_staff,username,' . $staff->id . '|unique:users,username',

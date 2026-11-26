@@ -29,7 +29,7 @@ class ExtendRequest extends FormRequest
             'start_date' => 'required',
             'expire_date' => 'required',
             'payment_method' => $this->price != 0 ? 'required' : '',
-            'receipt' => $this->is_receipt == 1 ? 'required | mimes:jpeg,jpg,png' : '',
+            'receipt' => $this->is_receipt == 1 ? 'required|mimes:jpeg,jpg,png,webp,pdf|max:10240' : 'nullable|mimes:jpeg,jpg,png,webp,pdf|max:10240',
             'cardNumber' => 'sometimes|required',
             'month' => 'sometimes|required',
             'year' => 'sometimes|required',
