@@ -94,9 +94,6 @@
           <div class="templates-hero-content" data-aos="fade-up">
             <span class="templates-hero-badge">
               {{ __($package->title) }}
-              @if ($status === 'trial')
-                &nbsp;— {{ __('Trial') }}
-              @endif
             </span>
             <h1 class="templates-hero-title">
               Choose Your <br><span>Store Template</span>

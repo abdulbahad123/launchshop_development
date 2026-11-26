@@ -106,7 +106,7 @@
                   </div>
                   <div class="menu-action-item">
                     <a href="{{ Route::has('front.pricing') ? route('front.pricing') : url('/') }}" class="btn-ls-primary">
-                      <span>{{ __('Start Free Trial') }}</span>
+                      <span>{{ __('Get Started') }}</span>
                     </a>
                   </div>
                 @endguest

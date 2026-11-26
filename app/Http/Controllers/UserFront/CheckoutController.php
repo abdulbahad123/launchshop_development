@@ -37,6 +37,7 @@ class CheckoutController extends Controller
 {
     public function checkout(CheckoutRequest $request)
     {
+        $targetPackage = UserPermissionHelper::applyServerPricingToRequest($request);
         $offline_payment_gateways = OfflineGateway::all()->pluck('name')->toArray();
         $currentLang = session()->has('lang') ?
             (Language::where('code', session()->get('lang'))->first())
@@ -49,39 +50,8 @@ class CheckoutController extends Controller
         Session::put('paymentFor', 'membership');
         $title = "You are purchasing a membership";
         $description = "Congratulation you are going to join our membership.Please make a payment for confirming your membership now!";
-        if ($request->package_type == "trial") {
-            $package = Package::find($request['package_id']);
-            $request['price'] = 0.00;
-            $request['payment_method'] = "-";
-            $transaction_id = UserPermissionHelper::uniqidReal(8);
-            $transaction_details = "Trial";
-            $user = $this->store($request->all(), $transaction_id, $transaction_details, $request->price, $be, $request->password);
-
-            $lastMemb = $user->memberships()->orderBy('id', 'DESC')->first();
-            $activation = Carbon::parse($lastMemb->start_date);
-            $expire = Carbon::parse($lastMemb->expire_date);
-            $file_name = Common::makeInvoice($request->all(), "membership", $user, $request->password, $request['price'], "Trial", $request['phone'], $be->base_currency_symbol_position, $be->base_currency_symbol, $be->base_currency_text, $transaction_id, $package->title,1);
-
-            $mailer = new MegaMailer();
-            $data = [
-                'toMail' => $user->email,
-                'toName' => $user->fname,
-                'username' => $user->username,
-                'package_title' => $package->title,
-                'package_price' => ($be->base_currency_text_position == 'left' ? $be->base_currency_text . ' ' : '') . $package->price . ($be->base_currency_text_position == 'right' ? ' ' . $be->base_currency_text : ''),
-                'activation_date' => $activation->toFormattedDateString(),
-                'expire_date' => Carbon::parse($expire->toFormattedDateString())->format('Y') == '9999' ? 'Lifetime' : $expire->toFormattedDateString(),
-                'membership_invoice' => $file_name,
-                'website_title' => $bs->website_title,
-                'templateType' => 'registration_with_trial_package',
-                'type' => 'registrationWithTrialPackage'
-            ];
-            $mailer->mailFromAdmin($data);
-
-            session()->flash('success', __('successful_payment'));
-            return redirect()->route('membership.trial.success');
-        } elseif ($request->price == 0) {
-            $package = Package::find($request['package_id']);
+        if (round((float) $request->price, 2) <= 0) {
+            $package = $targetPackage ?? Package::findOrFail($request['package_id']);
             $request['price'] = 0.00;
             $request['payment_method'] = "-";
             $transaction_id = UserPermissionHelper::uniqidReal(8);
@@ -362,6 +332,9 @@ class CheckoutController extends Controller
                 $status = $request["status"];
             }
 
+            $package = Package::findOrFail($request['package_id']);
+            $authoritativeTerms = UserPermissionHelper::resolveAuthoritativePackageTerms($package);
+
             Membership::create([
                 'price' => $amount,
                 'currency' => $be->base_currency_text ? $be->base_currency_text : "USD",
@@ -369,20 +342,19 @@ class CheckoutController extends Controller
                 'payment_method' => $request["payment_method"],
                 'transaction_id' => $transaction_id ? $transaction_id : 0,
                 'status' => $status,
-                'is_trial' => $request["package_type"] == "regular" ? 0 : 1,
-                'trial_days' => $request["package_type"] == "regular" ? 0 : $request["trial_days"],
+                'is_trial' => 0,
+                'trial_days' => 0,
                 'receipt' => $request["receipt_name"] ? $request["receipt_name"] : null,
                 'transaction_details' => $transaction_details ? $transaction_details : null,
                 'settings' => json_encode($be),
                 'package_id' => $request['package_id'],
                 'user_id' => $user->id,
-                'start_date' => Carbon::parse($request['start_date']),
-                'expire_date' => Carbon::parse($request['expire_date']),
+                'start_date' => Carbon::parse($authoritativeTerms['start_date']),
+                'expire_date' => Carbon::parse($authoritativeTerms['expire_date']),
                 'conversation_id' => $conversation_id
             ]);
 
             //store user package permissions
-            $package = Package::findOrFail($request['package_id']);
             $features = json_decode($package->features, true);
             $features[] = "Contact";
             $features[] = "Footer Mail";

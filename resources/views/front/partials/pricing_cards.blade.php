@@ -243,20 +243,10 @@
               $visibleFeats = array_slice($packageFormattedFeatures, 0, $visibleCount);
               $extraFeats   = array_slice($packageFormattedFeatures, $visibleCount);
 
-              // CTA href
-              if ($package->is_trial === '1' && $package->price != 0) {
-                $ctaHref = $selectedTemplate
-                  ? (Route::has('front.register.view') ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate) : url('/'))
-                  : (Route::has('front.select.template') ? route('front.select.template', ['status'=>'regular','id'=>$package->id]) : url('/'));
-              } elseif ($package->price == 0) {
-                $ctaHref = $selectedTemplate
-                  ? (Route::has('front.register.view') ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate) : url('/'))
-                  : (Route::has('front.select.template') ? route('front.select.template', ['status'=>'regular','id'=>$package->id]) : url('/'));
-              } else {
-                $ctaHref = $selectedTemplate
-                  ? (Route::has('front.register.view') ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate) : url('/'))
-                  : (Route::has('front.select.template') ? route('front.select.template', ['status'=>'regular','id'=>$package->id]) : url('/'));
-              }
+              // CTA href (all signups use regular billing; free trial is disabled)
+              $ctaHref = $selectedTemplate
+                ? (Route::has('front.register.view') ? route('front.register.view', ['status'=>'regular','id'=>$package->id]).'?template='.urlencode($selectedTemplate) : url('/'))
+                : (Route::has('front.select.template') ? route('front.select.template', ['status'=>'regular','id'=>$package->id]) : url('/'));
 @endphp
 
             <div class="pricing-card-v2 {{ $cardClass }} package-{{ $package->id }} plan-{{ $titleKey }}">
@@ -351,10 +341,10 @@
               <div class="plan-terms-badge-group text-center">
                 @if($isWelcomePlan)
                   <span class="plan-monthly-badge" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe; font-weight:700;">
-                    <i class="fas fa-sparkles mr-1"></i> {{ __('Trial Plan for 1st Month') }}
+                    <i class="fas fa-sparkles mr-1"></i> {{ __('Introductory Plan for 1st Month') }}
                   </span>
                   <span class="plan-counterpart-badge" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:600; text-decoration:none; display:inline-block; margin-top:4px;">
-                    <i class="fas fa-info-circle mr-1"></i> {{ __('Billed yearly after trial ends') }}
+                    <i class="fas fa-info-circle mr-1"></i> {{ __('Billed yearly after 1st month') }}
                   </span>
                 @elseif(!empty($package->is_fallback_term))
                   @if(strtolower($package->term) == 'yearly')

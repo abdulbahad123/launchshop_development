@@ -236,4 +236,51 @@ class UserPermissionHelper
         }
         return $nextMemb;
     }
+
+    /**
+     * Resolve authoritative checkout pricing, dates, and non-trial flags from the Package model.
+     */
+    public static function resolveAuthoritativePackageTerms(Package $package): array
+    {
+        $today = Carbon::today();
+        $expireDate = match (strtolower((string) $package->term)) {
+            'daily'    => $today->copy()->addDay(),
+            'weekly'   => $today->copy()->addWeek(),
+            'monthly'  => $today->copy()->addMonth(),
+            'lifetime' => Carbon::maxValue(),
+            default    => $today->copy()->addYear(),
+        };
+
+        return [
+            'package_type' => 'regular',
+            'trial_days'   => 0,
+            'price'        => round((float) $package->price, 2),
+            'start_date'   => $today->format('d-m-Y'),
+            'expire_date'  => $expireDate->format('d-m-Y'),
+        ];
+    }
+
+    /**
+     * Overwrite client-submitted checkout pricing/trial/date fields with server-computed DB values.
+     */
+    public static function applyServerPricingToRequest($request): ?Package
+    {
+        if (function_exists('isWebsiteBuilderCheckout') && isWebsiteBuilderCheckout($request)) {
+            $wbSess = session('wb_checkout_req');
+            $wbPrice = (is_array($wbSess) && isset($wbSess['price']))
+                ? round((float) $wbSess['price'], 2)
+                : round((float) $request->input('price', 0), 2);
+            $request->merge([
+                'package_type' => 'regular',
+                'trial_days'   => 0,
+                'price'        => $wbPrice,
+            ]);
+            return null;
+        }
+
+        $package = Package::findOrFail($request->input('package_id'));
+        $request->merge(self::resolveAuthoritativePackageTerms($package));
+
+        return $package;
+    }
 }

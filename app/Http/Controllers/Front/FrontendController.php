@@ -666,7 +666,7 @@ class FrontendController extends Controller
                 return redirect()->route('user.plan.extend.index');
             }
         }
-        $data['status'] = $status;
+        $data['status'] = 'regular';
         $data['id'] = $id;
         $package = Package::findOrFail($id);
         $data['package'] = $package;
@@ -828,7 +828,7 @@ class FrontendController extends Controller
                 }
                 $sessionData['package'] = $package;
                 $sessionData['id'] = $package->id;
-                $sessionData['status'] = old('package_type', 'regular');
+                $sessionData['status'] = 'regular';
                 $sessionData['first_name'] = old('first_name', '');
                 $sessionData['username'] = old('username', '');
                 $sessionData['email'] = old('email', '');
@@ -937,7 +937,7 @@ class FrontendController extends Controller
         $data['username'] = $request->username;
         $data['email'] = $request->email;
         $data['password'] = $request->password;
-        $data['status'] = $request->status;
+        $data['status'] = 'regular';
         $data['country_code'] = $request->country_code;
         $data['phone'] = $request->phone;
 

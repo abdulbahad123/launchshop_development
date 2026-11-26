@@ -595,13 +595,8 @@
                           <span id="display-plan-term-badge" class="term-badge badge-{{ strtolower($package->term) }}">{{ __($package->term) }}</span>
                         </div>
                         <div class="plan-price-display mt-2" id="display-plan-price-wrap">
-                          @if($status == 'trial')
-                            <span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">{{ __('Free Trial') }}</span>
-                            <span class="price-term text-muted" style="font-size: 14px; font-weight: 500;">({{ $package->trial_days }} {{ __('days') }})</span>
-                          @else
-                            <span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">{{ $package->price == 0 ? __('Free') : format_price($package->price) }}</span>
-                            <span class="price-term text-muted" style="font-size: 14px; font-weight: 500;">/ {{ __($package->term) }}</span>
-                          @endif
+                          <span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">{{ $package->price == 0 ? __('Free') : format_price($package->price) }}</span>
+                          <span class="price-term text-muted" style="font-size: 14px; font-weight: 500;">/ {{ __($package->term) }}</span>
                         </div>
                       </div>
                       <button type="button" class="btn-change-plan btn-sm" id="btn-toggle-plans">
@@ -623,10 +618,10 @@
                                data-title="{{ $pkg->title }}"
                                data-price-val="{{ $pkg->price }}"
                                data-term="{{ __($pkg->term) }}"
-                               data-is-trial="{{ $pkg->is_trial }}"
-                               data-trial-days="{{ $pkg->trial_days }}"
+                               data-is-trial="0"
+                               data-trial-days="0"
                                data-price-formatted="{{ format_price($pkg->price) }}"
-                               data-trial-price-formatted="{{ __('Free Trial') }} ({{ $pkg->trial_days }} {{ __('days') }})"
+                               data-trial-price-formatted=""
                                data-has-subdomain="{{ $pkgHasSubdomain ? 'true' : 'false' }}">
                             <div class="plan-option-header d-flex justify-content-between align-items-center">
                               <div class="d-flex align-items-center" style="gap: 8px;">
@@ -637,20 +632,6 @@
                                 <span class="price-amount" style="font-size: 16px;">{{ $pkg->price == 0 ? __('Free') : format_price($pkg->price) }}</span>
                               </span>
                             </div>
-                            
-                            <!-- Switch for Trial vs Regular if trial is supported -->
-                            @if($pkg->is_trial == 1 && $pkg->price > 0)
-                              <div class="plan-opt-type-toggle mt-2 d-flex justify-content-end" style="gap: 12px;">
-                                <label class="toggle-btn-label">
-                                  <input type="radio" name="plan_type_opt_{{ $pkg->id }}" value="trial" {{ ($pkg->id == $package->id && $status == 'trial') ? 'checked' : '' }}>
-                                  <span>{{ __('Free Trial') }}</span>
-                                </label>
-                                <label class="toggle-btn-label">
-                                  <input type="radio" name="plan_type_opt_{{ $pkg->id }}" value="regular" {{ ($pkg->id == $package->id && $status == 'regular') ? 'checked' : '' }} {{ ($pkg->id != $package->id) ? 'checked' : '' }}>
-                                  <span>{{ __('Purchase') }}</span>
-                                </label>
-                              </div>
-                            @endif
                           </div>
                         @endforeach
                       </div>
@@ -946,23 +927,10 @@
         let title = item.data('title');
         let priceVal = parseFloat(item.data('price-val'));
         let term = item.data('term');
-        let isTrial = item.data('is-trial') == 1;
         let priceFormatted = item.data('price-formatted');
-        let trialPriceFormatted = item.data('trial-price-formatted');
         let hasSubdomain = item.data('has-subdomain') === true || item.data('has-subdomain') === 'true';
 
-        // Determine type: trial or regular
         let type = 'regular';
-        if (isTrial && priceVal > 0) {
-          let selectedRadio = item.find('input[type="radio"]:checked').val();
-          if (selectedRadio) {
-            type = selectedRadio;
-          } else {
-            type = 'trial'; // default fallback
-          }
-        } else if (priceVal === 0) {
-          type = 'regular';
-        }
 
         // Update hidden fields
         $('input[name="id"]').val(pkgId);
@@ -977,18 +945,10 @@
             .addClass('badge-' + termClass)
             .text(term);
 
-        if (type === 'trial') {
-          let trialDays = item.data('trial-days');
-          $('#display-plan-price-wrap').html(
-            '<span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">' + @json(__('Free Trial')) + '</span>' +
-            '<span class="price-term text-muted" style="font-size: 14px; font-weight: 500;"> (' + trialDays + ' ' + @json(__('days')) + ')</span>'
-          );
-        } else {
-          $('#display-plan-price-wrap').html(
-            '<span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">' + priceFormatted + '</span>' +
-            '<span class="price-term text-muted" style="font-size: 14px; font-weight: 500;"> / ' + term + '</span>'
-          );
-        }
+        $('#display-plan-price-wrap').html(
+          '<span class="price-amount" style="font-size: 24px; font-weight: 800; color: #ff5a2c;">' + (priceVal === 0 ? @json(__('Free')) : priceFormatted) + '</span>' +
+          '<span class="price-term text-muted" style="font-size: 14px; font-weight: 500;"> / ' + term + '</span>'
+        );
 
         // Update subdomain helper visibility
         if (hasSubdomain) {

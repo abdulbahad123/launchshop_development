@@ -723,30 +723,26 @@
       <input type="hidden" name="category"          value="{{ $data['category'] ?? '' }}">
       <input type="hidden" name="username"          value="{{ $data['username'] ?? '' }}">
       <input type="hidden" name="password"          value="{{ $data['password'] ?? '' }}">
-      <input type="hidden" name="package_type"      value="{{ $data['status'] ?? 'regular' }}">
+      <input type="hidden" name="package_type"      value="regular">
       <input type="hidden" name="email"             value="{{ $data['email'] ?? '' }}">
-      <input type="hidden" name="price"             value="{{ ($data['status'] ?? '') == 'trial' ? 0 : ($data['package']->price ?? 0) }}">
+      <input type="hidden" name="price"             value="{{ $data['package']->price ?? 0 }}">
       <input type="hidden" name="package_id"        value="{{ $data['id'] ?? ($data['package']->id ?? '') }}">
       <input type="hidden" id="payment" value="{{ old('payment_method') }}">
-      <input type="hidden" name="trial_days"        id="trial_days" value="{{ $data['package']->trial_days ?? 0 }}">
+      <input type="hidden" name="trial_days"        id="trial_days" value="0">
       <input type="hidden" name="start_date"        value="{{ \Carbon\Carbon::today()->format('d-m-Y') }}">
       <input type="hidden" name="product_type"       value="launchshop">
       <input type="hidden" name="selected_template" value="{{ $data['selected_template'] ?? session('selected_template') ?? '' }}">
       <input type="hidden" name="template" value="{{ $data['selected_template'] ?? session('selected_template') ?? '' }}">
-      @if (($data['status'] ?? '') === 'trial')
-        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addDay($data['package']->trial_days ?? 14)->format('d-m-Y') }}">
+      @if (isset($data['package']) && $data['package']->term === 'daily')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addDay()->format('d-m-Y') }}">
+      @elseif(isset($data['package']) && $data['package']->term === 'weekly')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addWeek()->format('d-m-Y') }}">
+      @elseif(isset($data['package']) && $data['package']->term === 'monthly')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addMonth()->format('d-m-Y') }}">
+      @elseif(isset($data['package']) && $data['package']->term === 'lifetime')
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::maxValue()->format('d-m-Y') }}">
       @else
-        @if (isset($data['package']) && $data['package']->term === 'daily')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addDay()->format('d-m-Y') }}">
-        @elseif(isset($data['package']) && $data['package']->term === 'weekly')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addWeek()->format('d-m-Y') }}">
-        @elseif(isset($data['package']) && $data['package']->term === 'monthly')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addMonth()->format('d-m-Y') }}">
-        @elseif(isset($data['package']) && $data['package']->term === 'lifetime')
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::maxValue()->format('d-m-Y') }}">
-        @else
-          <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addYear()->format('d-m-Y') }}">
-        @endif
+        <input type="hidden" name="expire_date" value="{{ \Carbon\Carbon::today()->addYear()->format('d-m-Y') }}">
       @endif
 
       <div class="row g-4" style="align-items: flex-start;">
@@ -884,8 +880,8 @@
             </div>
           </div>
 
-          {{-- Payment Method Card (only when not free/trial) --}}
-          @if (isset($data['package']) && ($data['package']->price ?? 0) != 0 && ($data['status'] ?? '') != 'trial')
+          {{-- Payment Method Card (only when not free) --}}
+          @if (isset($data['package']) && ($data['package']->price ?? 0) > 0)
           <div class="co-card">
             <div class="co-card-title">
               <div class="co-card-title-icon">
@@ -1032,9 +1028,7 @@
               <span class="co-pkg-label">{{ __('Selected Plan') }}</span>
               <span class="co-pkg-name">{{ $data['package']->title ?? 'Selected Plan' }}</span>
               <span class="co-pkg-term">
-                @if (($data['status'] ?? '') === 'trial')
-                  {{ $data['package']->trial_days ?? 14 }} {{ __('days free trial') }}
-                @elseif(isset($data['package']) && $data['package']->term === 'lifetime')
+                @if(isset($data['package']) && $data['package']->term === 'lifetime')
                   {{ __('One-time payment') }}
                 @else
                   {{ ucfirst($data['package']->term ?? 'plan') }} {{ __('subscription') }}
@@ -1050,9 +1044,7 @@
             <div class="co-summary-row">
               <div class="key"><i class="fal fa-calendar-times"></i> {{ __('Expiry Date') }}</div>
               <div class="val">
-                @if (($data['status'] ?? '') === 'trial')
-                  {{ \Carbon\Carbon::today()->addDay($data['package']->trial_days ?? 14)->format('d-m-Y') }}
-                @elseif(isset($data['package']) && $data['package']->term === 'daily')
+                @if(isset($data['package']) && $data['package']->term === 'daily')
                   {{ \Carbon\Carbon::today()->addDay()->format('d-m-Y') }}
                 @elseif(isset($data['package']) && $data['package']->term === 'weekly')
                   {{ \Carbon\Carbon::today()->addWeek()->format('d-m-Y') }}
@@ -1070,9 +1062,7 @@
             <div class="co-total-row">
               <div class="co-total-label">{{ __('Total Due') }}</div>
               <div class="co-total-amount">
-                @if (($data['status'] ?? '') === 'trial')
-                  {{ __('Free') }}
-                @elseif(isset($data['package']) && $data['package']->price == 0)
+                @if(isset($data['package']) && $data['package']->price == 0)
                   {{ __('Free') }}
                 @else
                   {{ format_price($data['package']->price ?? 0) }}
@@ -1125,8 +1115,8 @@
     var processing_text = "{{ __('Processing') }}";
     var confirm_text    = "{{ __('Confirm') }}";
     var receiptTxt      = "{{ __('Receipt image must be') }}";
-    var package_price   = {{ $data['status'] == 'trial' ? 0 : $data['package']->price }};
-    var is_trial        = "{{ $data['status'] == 'trial' ? '1' : '0' }}";
+    var package_price   = {{ $data['package']->price ?? 0 }};
+    var is_trial        = "0";
   </script>
 
   <script type="text/javascript" src="{{ $anetSrc }}" charset="utf-8"></script>
