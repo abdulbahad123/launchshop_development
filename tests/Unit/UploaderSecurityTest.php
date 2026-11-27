@@ -131,5 +131,13 @@ class UploaderSecurityTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         Uploader::upload_webp($outDir, $phpBlob);
     }
+
+    public function test_banner_and_item_ai_image_helper_blocks_traversal_and_php(): void
+    {
+        require_once __DIR__ . '/../../app/Http/Helpers/Helper.php';
+
+        $this->expectException(\RuntimeException::class);
+        moveAiStorageImageToPublicAssets('/storage/../../public/index.php', $this->tempDir . DIRECTORY_SEPARATOR . 'out_ai');
+    }
 }
 

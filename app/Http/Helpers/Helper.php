@@ -113,8 +113,11 @@ if (!function_exists('moveAiStorageImageToPublicAssets')) {
         $ai = trim($aiUrlOrPath);
 
         // strip domain if full url
-        if (str_starts_with($ai, url('/'))) {
-            $ai = str_replace(url('/'), '', $ai);
+        if ((str_starts_with($ai, 'http://') || str_starts_with($ai, 'https://')) && function_exists('app') && app()->bound('url')) {
+            $baseUrl = url('/');
+            if (str_starts_with($ai, $baseUrl)) {
+                $ai = str_replace($baseUrl, '', $ai);
+            }
         }
 
         if (!str_starts_with($ai, '/')) {
@@ -122,35 +125,46 @@ if (!function_exists('moveAiStorageImageToPublicAssets')) {
         }
 
         // expected: /storage/ai/categories/xxx.png
-        if (!str_starts_with($ai, '/storage/')) {
+        if (!str_starts_with($ai, '/storage/') || str_contains($ai, '..') || str_contains($ai, "\0")) {
             throw new \RuntimeException('Invalid AI image path.');
         }
 
-        // convert to disk('public') path: storage/app/public/ai/categories/xxx.png
-        $relative = str_replace('/storage/', '', $ai);
-        $source = storage_path('app/public/' . $relative);
+        // Convert to disk('public') path and confine strictly inside storage/app/public.
+        $relative = ltrim(substr($ai, strlen('/storage/')), '/\\');
+        $storageRoot = realpath(storage_path('app/public'));
+        $realSource = $storageRoot ? realpath($storageRoot . DIRECTORY_SEPARATOR . $relative) : false;
 
-        if (!file_exists($source)) {
+        if (!$storageRoot || !$realSource || !str_starts_with($realSource, $storageRoot . DIRECTORY_SEPARATOR) || !is_file($realSource)) {
             throw new \RuntimeException('AI image file not found on server.');
+        }
+
+        $ext = strtolower((string) pathinfo($realSource, PATHINFO_EXTENSION));
+        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+        if (!in_array($ext, $allowedExts, true)) {
+            throw new \RuntimeException('Unsupported AI image file type.');
+        }
+
+        $imgInfo = @getimagesize($realSource);
+        $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+        if (empty($imgInfo['mime']) || !in_array(strtolower((string) $imgInfo['mime']), $allowedMimes, true)) {
+            throw new \RuntimeException('Invalid AI image content.');
         }
 
         if (!is_dir($destDir)) {
             @mkdir($destDir, 0775, true);
         }
 
-        $ext = strtolower(pathinfo($source, PATHINFO_EXTENSION) ?: 'png');
         if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp']) && function_exists('imagewebp') && class_exists(\App\Http\Helpers\Uploader::class)) {
             $destWebp = rtrim($destDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . time() . '_' . uniqid() . '.webp';
-            if (\App\Http\Helpers\Uploader::convertToWebp($source, $destWebp, null, null, 82)) {
+            if (\App\Http\Helpers\Uploader::convertToWebp($realSource, $destWebp, null, null, 82)) {
                 return basename($destWebp);
             }
         }
 
         $filename = time() . '_' . uniqid() . '.' . $ext;
-
         $dest = rtrim($destDir, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
 
-        if (!@copy($source, $dest)) {
+        if (!@copy($realSource, $dest)) {
             throw new \RuntimeException('Failed to move AI image.');
         }
 

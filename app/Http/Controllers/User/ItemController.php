@@ -1582,12 +1582,23 @@ class ItemController extends Controller
         $request->validate([
             'csv_file' => [
                 'required',
+                'file',
                 'max:20480',
                 function ($attribute, $value, $fail) {
                     if ($value) {
                         $ext = strtolower($value->getClientOriginalExtension());
-                        if (!in_array($ext, ['csv', 'txt'])) {
+                        if (!in_array($ext, ['csv', 'txt'], true)) {
                             $fail(__('Only CSV files are allowed.'));
+                            return;
+                        }
+                        $mime = strtolower((string) ($value->getMimeType() ?: ''));
+                        if ($mime !== '' && (str_contains($mime, 'php') || str_contains($mime, 'x-executable') || str_contains($mime, 'x-msdownload'))) {
+                            $fail(__('Only CSV files are allowed.'));
+                            return;
+                        }
+                        $head = (string) @file_get_contents($value->getRealPath(), false, null, 0, 1024);
+                        if (preg_match('/<\?(php|=)/i', $head) || str_contains($head, "\0")) {
+                            $fail(__('Invalid CSV file content.'));
                         }
                     }
                 }
