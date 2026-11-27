@@ -372,11 +372,30 @@ class FrontendController extends Controller
 
     public function sendOtp(Request $request)
     {
-        $request->validate([
+        $rules = [
             'phone_number' => 'required',
             'country_code' => 'required',
-            'email' => 'required|email'
-        ]);
+            'email' => 'required|email',
+        ];
+        $messages = [
+            'g-recaptcha-response.required' => __('Please verify that you are not a robot.'),
+            'g-recaptcha-response.captcha' => __('Captcha error! Please complete the reCAPTCHA again.'),
+        ];
+
+        $bsCaptcha = BS::select('is_recaptcha', 'google_recaptcha_site_key', 'google_recaptcha_secret_key')->first();
+        if ($bsCaptcha && (int) $bsCaptcha->is_recaptcha === 1) {
+            if (!empty($bsCaptcha->google_recaptcha_site_key)) {
+                Config::set('captcha.sitekey', $bsCaptcha->google_recaptcha_site_key);
+            }
+            if (!empty($bsCaptcha->google_recaptcha_secret_key)) {
+                Config::set('captcha.secret', $bsCaptcha->google_recaptcha_secret_key);
+            }
+            if (!empty(config('captcha.sitekey')) && !empty(config('captcha.secret'))) {
+                $rules['g-recaptcha-response'] = 'required|captcha';
+            }
+        }
+
+        $request->validate($rules, $messages);
 
         $phone = ltrim($request->phone_number, '0');
         $countryCode = $request->country_code;

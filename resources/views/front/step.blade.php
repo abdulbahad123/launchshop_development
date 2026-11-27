@@ -517,6 +517,14 @@
                     <div id="phone-feedback" class="small mt-2" style="font-weight: 600; text-align: left;"></div>
                   </div>
 
+                  @if (isset($bs) && (int) ($bs->is_recaptcha ?? 0) === 1 && !empty(config('captcha.sitekey')))
+                    <div class="form-group mb-20" id="otp-recaptcha-wrap">
+                      {!! NoCaptcha::renderJs() !!}
+                      {!! NoCaptcha::display() !!}
+                      <div id="recaptcha-feedback" class="small mt-2 text-danger" style="font-weight: 600; text-align: left;"></div>
+                    </div>
+                  @endif
+
                   <!-- Get OTP Button -->
                   <button type="button" class="btn primary-btn w-100 py-3 mb-20" id="btn-send-otp" style="font-size: 16px; font-weight: 600; border-radius: 8px;">
                     {{ __('Get OTP') }}
@@ -1044,6 +1052,16 @@
           return;
         }
         $('#email').removeClass('is-invalid');
+        $('#recaptcha-feedback').html('');
+
+        let captchaToken = '';
+        if ($('#otp-recaptcha-wrap').length > 0 && typeof grecaptcha !== 'undefined') {
+          captchaToken = grecaptcha.getResponse();
+          if (!captchaToken) {
+            $('#recaptcha-feedback').html('<i class="fas fa-exclamation-circle"></i> ' + @json(__('Please verify that you are not a robot.')));
+            return;
+          }
+        }
 
         $('#phone-feedback').html('<span class="text-info"><i class="fas fa-spinner fa-spin"></i> ' + @json(__('Sending OTP...')) + '</span>');
         let $btn = $(this);
@@ -1054,8 +1072,12 @@
           phone_number: phoneVal,
           country_code: countryCode,
           name: nameVal,
-          email: emailVal
+          email: emailVal,
+          'g-recaptcha-response': captchaToken
         }, function(response) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           if (response.success) {
             $('#phone-feedback').html('<span class="text-success"><i class="fas fa-check-circle"></i> ' + response.message + '</span>');
             $('#otp-whatsapp-badge').removeClass('d-none');
@@ -1077,6 +1099,9 @@
             $btn.prop('disabled', false);
           }
         }).fail(function(xhr) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           let msg = @json(__('Failed to send OTP. Please try again.'));
           if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
@@ -1097,6 +1122,16 @@
         let countryCode = $('#country_code').val().trim();
         let emailVal = $('#email').val().trim();
 
+        $('#recaptcha-feedback').html('');
+        let captchaToken = '';
+        if ($('#otp-recaptcha-wrap').length > 0 && typeof grecaptcha !== 'undefined') {
+          captchaToken = grecaptcha.getResponse();
+          if (!captchaToken) {
+            $('#recaptcha-feedback').html('<i class="fas fa-exclamation-circle"></i> ' + @json(__('Please complete the reCAPTCHA verification to resend OTP.')));
+            return;
+          }
+        }
+
         $('#otp-feedback').html('');
         $('#phone-feedback').html('<span class="text-info"><i class="fas fa-spinner fa-spin"></i> ' + @json(__('Resending OTP...')) + '</span>');
         let $btn = $(this);
@@ -1107,8 +1142,12 @@
           phone_number: phoneVal,
           country_code: countryCode,
           name: $('#first_name').val().trim(),
-          email: emailVal
+          email: emailVal,
+          'g-recaptcha-response': captchaToken
         }, function(response) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           if (response.success) {
             $('#phone-feedback').html('<span class="text-success"><i class="fas fa-check-circle"></i> ' + response.message + '</span>');
             $('#otp-whatsapp-badge').removeClass('d-none');
@@ -1128,6 +1167,9 @@
             $btn.removeClass('d-none');
           }
         }).fail(function(xhr) {
+          if (typeof grecaptcha !== 'undefined') {
+            try { grecaptcha.reset(); } catch (e) {}
+          }
           let msg = @json(__('Failed to resend OTP.'));
           if (xhr.responseJSON) {
             if (xhr.responseJSON.errors) {
