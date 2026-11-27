@@ -39,6 +39,43 @@ use Illuminate\Validation\Rule;
 
 class ItemController extends Controller
 {
+    private const ALLOWED_SLIDER_IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
+
+    /**
+     * Validate Dropzone slider image filenames submitted via `image[]` against allowed extensions.
+     */
+    public static function validateSliderImageFilenames(array $images): ?string
+    {
+        foreach ($images as $img) {
+            if (!is_string($img) || trim($img) === '') {
+                continue;
+            }
+            $ext = strtolower(pathinfo(trim($img), PATHINFO_EXTENSION));
+            if ($ext === '' || !in_array($ext, self::ALLOWED_SLIDER_IMAGE_EXTENSIONS, true)) {
+                return 'Only jpeg, png, jpg, webp, gif, svg files are allowed.';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Build a validation closure enforcing allowed extensions on slider `image[]` inputs.
+     */
+    private function makeSliderImageExtensionRule(Request $request): callable
+    {
+        return function ($attribute, $value, $fail) use ($request) {
+            $images = $request->input('image', []);
+            if (!is_array($images) || empty($images)) {
+                return;
+            }
+            $error = self::validateSliderImageFilenames($images);
+            if ($error !== null) {
+                $fail(__($error));
+            }
+        };
+    }
+
     public function index(Request $request)
     {
         $reqLang = $request->language;
@@ -174,23 +211,9 @@ class ItemController extends Controller
             ?? Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->first();
         $messages = [];
         $rules = [];
-        $allowedExtensions = array('jpg', 'jpeg', 'png', 'svg', 'webp');
         $rules['image'] = [
             'required',
-            function ($attribute, $value, $fail) use ($allowedExtensions, $request) {
-                $images = $request->input('image', []);
-                if (!empty($images) && is_array($images)) {
-                    foreach ($images as $img) {
-                        if (!is_string($img)) continue;
-                        $n = strrpos($img, ".");
-                        $ext = strtolower(($n === false) ? "" : substr($img, $n + 1));
-                        if (!empty($ext) && !in_array($ext, $allowedExtensions)) {
-                            $fail(__('Only jpeg,png,svg,jpg,webp files are allowed'));
-                            break;
-                        }
-                    }
-                }
-            }
+            $this->makeSliderImageExtensionRule($request),
         ];
         // $rules['thumbnail'] = 'required';
         $rules['thumbnail'] = 'required_without:ai_generated_image';
@@ -456,6 +479,7 @@ class ItemController extends Controller
     public function update(Request $request)
     {
         $item = UserItem::where('id', $request->item_id)->where('user_id', Auth::guard('web')->user()->id)->firstOrFail();
+        $rules = [];
         // if product type is 'physical'
         if ($item->type == 'physical') {
             $rules['stock'] = 'required';
@@ -466,26 +490,9 @@ class ItemController extends Controller
                 })->ignore($item->id)
             ];
         }
-        $allowedExtensions = array('jpg', 'jpeg', 'png', 'svg');
-        $sliderImgURLs = array_key_exists("image", $request->all()) && count($request->image) > 0 ? $request->image : [];
-        $sliderImgExts = [];
-        // get all the slider images extension
-        if (!empty($sliderImgURLs)) {
-            foreach ($sliderImgURLs as $sliderImgURL) {
-                $n = strrpos($sliderImgURL, ".");
-                $extension = ($n === false) ? "" : substr($sliderImgURL, $n + 1);
-                array_push($sliderImgExts, $extension);
-            }
-        }
-        if (array_key_exists("image", $request->all()) && count($request->image) > 0) {
-            $rules['image'] = function ($attribute, $value, $fail) use ($allowedExtensions, $sliderImgExts) {
-                foreach ($sliderImgExts as $sliderImgExt) {
-                    if (!in_array($sliderImgExt, $allowedExtensions)) {
-                        $fail(__('Only jpeg,png,svg,jpg files are allowed'));
-                        break;
-                    }
-                }
-            };
+        $sliderImages = $request->input('image', []);
+        if (is_array($sliderImages) && count($sliderImages) > 0) {
+            $rules['image'] = $this->makeSliderImageExtensionRule($request);
         }
         $languages = Language::where('user_id', Auth::guard('web')->user()->id)->where('code', '!=', 'ar')->where('rtl', '!=', 1)->get();
         $messages = [];
@@ -558,14 +565,6 @@ class ItemController extends Controller
             return Response::json([
                 'errors' => $validator->getMessageBag()->toArray()
             ], 400);
-        }
-
-        if (!empty($sliderImgURLs)) {
-            foreach ($sliderImgURLs as $sliderImgURL) {
-                $n = strrpos($sliderImgURL, ".");
-                $extension = ($n === false) ? "" : substr($sliderImgURL, $n + 1);
-                array_push($sliderImgExts, $extension);
-            }
         }
 
         // if the type is digital && 'upload file' method is selected, then store the downloadable file
@@ -1184,9 +1183,8 @@ class ItemController extends Controller
                 function ($attribute, $value, $fail) use ($request) {
                     if ($request->hasFile('file')) {
                         $file = $request->file('file');
-                        $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg'];
                         $ext = strtolower($file->getClientOriginalExtension());
-                        if (!in_array($ext, $allowedExts)) {
+                        if (!in_array($ext, self::ALLOWED_SLIDER_IMAGE_EXTENSIONS, true)) {
                             return $fail(__('Only jpeg, png, jpg, webp, gif, svg files are allowed.'));
                         }
                     }
