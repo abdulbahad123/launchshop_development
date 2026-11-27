@@ -131,8 +131,8 @@ class RegisterUserController extends Controller
     {
         $canonicalThemes = [
             'vegetables'  => ['label' => __('Grocery & Supermarket'), 'source' => 'ecomgrocery', 'icon' => 'fas fa-shopping-basket'],
-            'grocery'     => ['label' => __('Grocery Store'),         'source' => 'ecomgrocery', 'icon' => 'fas fa-carrot'],
-            'grocery2'    => ['label' => __('Ecom Grocery'),          'source' => 'ecomgrocery', 'icon' => 'fas fa-apple-alt'],
+            'grocery'     => ['label' => __('Grocery Store'),         'source' => 'ecomgrocery', 'icon' => 'fas fa-shopping-bag'],
+            'grocery2'    => ['label' => __('Ecom Grocery'),          'source' => 'ecomgrocery', 'icon' => 'fas fa-store'],
             'electronics' => ['label' => __('Electronics & Gadgets'), 'source' => 'electi',      'icon' => 'fas fa-laptop'],
             'fashion'     => ['label' => __('Fashion & Apparel'),     'source' => 'fashclo',     'icon' => 'fas fa-tshirt'],
             'furniture'   => ['label' => __('Furniture & Decor'),     'source' => 'furial',      'icon' => 'fas fa-couch'],
@@ -141,7 +141,7 @@ class RegisterUserController extends Controller
             'manti'       => ['label' => __('Multipurpose'),          'source' => 'manti',       'icon' => 'fas fa-layer-group'],
             'pet'         => ['label' => __('Pet Supplies'),          'source' => 'petrashop',   'icon' => 'fas fa-paw'],
             'skinflow'    => ['label' => __('Skin & Beauty Care'),    'source' => 'skinflow',    'icon' => 'fas fa-spa'],
-            'clothing'    => ['label' => __('Clothing Store'),        'source' => 'clothing',    'icon' => 'fas fa-vest'],
+            'clothing'    => ['label' => __('Clothing Store'),        'source' => 'clothing',    'icon' => 'fas fa-tags'],
         ];
 
         $choices = [];
@@ -159,10 +159,7 @@ class RegisterUserController extends Controller
                 continue;
             }
             $meta = $canonicalThemes[$themeKey] ?? null;
-            $label = !empty($tpl->shop_name) ? $tpl->shop_name : ($meta['label'] ?? ucfirst($themeKey));
-            if ($meta && stripos($label, $meta['label']) === false && strtolower($tpl->username) !== strtolower($themeKey)) {
-                $label = $meta['label'] . ' (' . $label . ')';
-            }
+            $label = $meta['label'] ?? (!empty($tpl->shop_name) ? $tpl->shop_name : ucfirst($themeKey));
             $dedupeKey = $themeKey . '|' . strtolower($tpl->username);
             if (isset($seenKeys[$dedupeKey])) {
                 continue;

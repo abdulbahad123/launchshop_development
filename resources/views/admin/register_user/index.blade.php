@@ -50,6 +50,8 @@
   #addUserModal .form-control {
     border-radius: 10px;
     border: 1px solid #cbd5e1;
+    background-color: #ffffff !important;
+    color: #0f172a;
     font-size: 0.88rem;
     height: 42px;
     transition: border-color 0.2s, box-shadow 0.2s;
@@ -78,23 +80,33 @@
   }
   #addUserModal .theme-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
-    max-height: 235px;
-    overflow-y: auto;
-    padding: 2px;
+    width: 100%;
+    overflow: visible;
+  }
+  @media (max-width: 767px) {
+    #addUserModal .theme-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 480px) {
+    #addUserModal .theme-grid {
+      grid-template-columns: 1fr;
+    }
   }
   #addUserModal .theme-option-card {
     background: #ffffff;
-    border: 2px solid #e2e8f0;
+    border: 1.5px solid #e2e8f0;
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 10px 26px 10px 10px;
     cursor: pointer;
     transition: all 0.18s ease;
     position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
+    min-width: 0;
   }
   #addUserModal .theme-option-card:hover {
     border-color: #a5b4fc;
@@ -104,7 +116,19 @@
   #addUserModal .theme-option-card.active {
     border-color: #4f46e5;
     background: #eef2ff;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.16);
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+  }
+  #addUserModal .theme-option-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.82rem;
+    color: #4f46e5;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  #addUserModal .theme-option-card.active .theme-option-check {
+    opacity: 1;
   }
   #addUserModal .theme-option-icon {
     width: 34px;
@@ -122,16 +146,22 @@
     background: #4f46e5;
     color: #ffffff;
   }
+  #addUserModal .theme-option-text {
+    min-width: 0;
+    flex: 1;
+  }
   #addUserModal .theme-option-name {
     font-size: 0.79rem;
     font-weight: 700;
     color: #0f172a;
     line-height: 1.25;
+    word-break: break-word;
   }
   #addUserModal .theme-option-slug {
     font-size: 0.68rem;
     color: #64748b;
     font-weight: 600;
+    margin-top: 2px;
   }
   #addUserModal .pw-toggle-btn {
     position: absolute;
@@ -147,6 +177,11 @@
   body[data-background-color="dark"] #addUserModal .modal-content {
     background: #1a2035;
     color: #e2e8f0;
+  }
+  body[data-background-color="dark"] #addUserModal .form-control {
+    background-color: #161d30 !important;
+    border-color: #2f3b5c;
+    color: #f8fafc;
   }
   body[data-background-color="dark"] #addUserModal .modal-section-card {
     background: #202940;
@@ -516,7 +551,7 @@
 
   {{-- Add User Modal --}}
   <div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
       <div class="modal-content">
         <div class="modal-header add-user-modal-header align-items-center">
           <div>
@@ -529,7 +564,7 @@
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
-        <div class="modal-body p-4" style="max-height: 75vh; overflow-y: auto;">
+        <div class="modal-body p-4">
           <form id="ajaxForm" class="modal-form" action="{{ route('register.user.store') }}" method="POST" autocomplete="off">
             @csrf
             {{-- Hidden decoy inputs to block Chrome password-manager autofill --}}
@@ -600,12 +635,13 @@
               <div class="theme-grid" id="addThemeGrid">
                 @foreach(($themes ?? []) as $tIdx => $themeChoice)
                   <div class="theme-option-card {{ $tIdx === 0 ? 'active' : '' }}" data-theme-value="{{ $themeChoice['value'] }}">
+                    <i class="fas fa-check-circle theme-option-check"></i>
                     <div class="theme-option-icon">
                       <i class="{{ $themeChoice['icon'] }}"></i>
                     </div>
-                    <div class="overflow-hidden">
-                      <div class="theme-option-name text-truncate" title="{{ $themeChoice['label'] }}">{{ $themeChoice['label'] }}</div>
-                      <div class="theme-option-slug text-truncate">{{ $themeChoice['theme'] }}</div>
+                    <div class="theme-option-text">
+                      <div class="theme-option-name">{{ $themeChoice['label'] }}</div>
+                      <div class="theme-option-slug">{{ $themeChoice['theme'] }}</div>
                     </div>
                   </div>
                 @endforeach
