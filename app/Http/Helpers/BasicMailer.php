@@ -29,11 +29,22 @@ class BasicMailer
     $smtpUsername = !empty($data['smtp_username']) ? $data['smtp_username'] : (!empty($be->smtp_username) ? $be->smtp_username : env('MAIL_USERNAME', 'infosaasreselling@nooryak.in'));
     $smtpPassword = !empty($data['smtp_password']) ? $data['smtp_password'] : (!empty($be->smtp_password) ? $be->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak'));
 
-    $fromMail = !empty($data['from_mail']) ? $data['from_mail'] : (!empty($be->from_mail) ? $be->from_mail : (env('MAIL_FROM_ADDRESS') ?: 'infosaasreselling@nooryak.in'));
-    $fromName = !empty($data['from_name']) ? $data['from_name'] : (!empty($be->from_name) ? $be->from_name : (env('MAIL_FROM_NAME') ?: 'LaunchShop'));
+    $fromMail = !empty($data['from_mail']) ? $data['from_mail'] : (!empty($be->from_mail) ? $be->from_mail : (config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUsername)));
+    $fromName = !empty($data['from_name']) ? $data['from_name'] : (!empty($be->from_name) ? $be->from_name : (config('mail.from.name') ?: 'LaunchShop'));
 
     $replyToEmail = !empty($data['reply_to']) ? $data['reply_to'] : $fromMail;
     $replyToName  = !empty($data['reply_to_name']) ? $data['reply_to_name'] : $fromName;
+
+    // Align From address domain with authenticated SMTP username to avoid SPF/DMARC spam classification.
+    if (!empty($smtpUsername) && filter_var($smtpUsername, FILTER_VALIDATE_EMAIL)) {
+      $smtpDomain = strtolower((string) substr(strrchr($smtpUsername, '@'), 1));
+      $fromDomain = filter_var($fromMail, FILTER_VALIDATE_EMAIL)
+        ? strtolower((string) substr(strrchr($fromMail, '@'), 1))
+        : '';
+      if ($fromDomain === '' || $fromDomain !== $smtpDomain) {
+        $fromMail = $smtpUsername;
+      }
+    }
 
     $recipient = $data['recipient'] ?? ($data['to'] ?? ($data['toMail'] ?? null));
     if (empty($recipient)) {
@@ -43,7 +54,9 @@ class BasicMailer
 
     $subject = $data['subject'] ?? 'Notification';
     $rawBody = $data['body'] ?? '';
-    $body = Common::wrapEmailBody($rawBody, $subject, null, null, $fromName);
+    $body = stripos($rawBody, '<!DOCTYPE html') !== false
+      ? $rawBody
+      : Common::wrapEmailBody($rawBody, $subject, null, null, $fromName);
 
     // Try SMTP if host is present
     if (!empty($smtpHost) && ($smtpStatus == 1 || !empty(env('MAIL_HOST')))) {

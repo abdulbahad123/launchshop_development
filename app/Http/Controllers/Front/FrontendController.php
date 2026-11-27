@@ -437,22 +437,22 @@ class FrontendController extends Controller
         try {
             $be = BE::first();
             $bs = BS::first();
-            $smtpHost = env('MAIL_HOST', 'mail.saasreselling.com');
-            $smtpUser = env('MAIL_USERNAME', 'admin@saasreselling.com');
-            $smtpPass = env('MAIL_PASSWORD', 'Admin@nooryak');
-            $smtpPort = (int) env('MAIL_PORT', 465);
-            $smtpEnc  = env('MAIL_ENCRYPTION', 'ssl');
-            $fromMail = env('MAIL_FROM_ADDRESS', 'admin@saasreselling.com');
-            $fromName = $productName;
+            $smtpHost = config('mail.mailers.smtp.host') ?: env('MAIL_HOST', 'mail.launchshop.in');
+            $smtpUser = config('mail.mailers.smtp.username') ?: env('MAIL_USERNAME', 'admin@launchshop.in');
+            $smtpPass = config('mail.mailers.smtp.password') ?: env('MAIL_PASSWORD', '');
+            $smtpPort = (int) (config('mail.mailers.smtp.port') ?: env('MAIL_PORT', 465));
+            $smtpEnc  = config('mail.mailers.smtp.encryption') ?: env('MAIL_ENCRYPTION', 'ssl');
+            $fromMail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUser);
+            $fromName = config('mail.from.name') ?: $productName;
 
-            if ($be) {
-                if (!empty($be->smtp_host) && !str_contains($be->smtp_host, 'metroshop.in') && !str_contains($be->smtp_host, 'nooryak.in')) {
+            if ($be && $be->is_smtp == 1) {
+                if (!empty($be->smtp_host) && !str_contains($be->smtp_host, 'metroshop.in') && !str_contains($be->smtp_host, 'nooryak.in') && !str_contains($be->smtp_host, 'saasreselling.com')) {
                     $smtpHost = $be->smtp_host;
                 }
-                if (!empty($be->smtp_username) && !str_contains($be->smtp_username, 'metroshop.in') && !str_contains($be->smtp_username, 'nooryak.in')) {
+                if (!empty($be->smtp_username) && !str_contains($be->smtp_username, 'metroshop.in') && !str_contains($be->smtp_username, 'nooryak.in') && !str_contains($be->smtp_username, 'saasreselling.com')) {
                     $smtpUser = $be->smtp_username;
                 }
-                if (!empty($be->smtp_password)) {
+                if (!empty($be->smtp_password) && !str_contains((string) $be->smtp_username, 'nooryak.in') && !str_contains((string) $be->smtp_username, 'saasreselling.com')) {
                     $smtpPass = $be->smtp_password;
                 }
                 if (!empty($be->smtp_port)) {
@@ -461,7 +461,7 @@ class FrontendController extends Controller
                 if (!empty($be->encryption)) {
                     $smtpEnc = $be->encryption;
                 }
-                if (!empty($be->from_mail) && !str_contains($be->from_mail, 'metroshop.in') && !str_contains($be->from_mail, 'nooryak.in')) {
+                if (!empty($be->from_mail) && !str_contains($be->from_mail, 'metroshop.in') && !str_contains($be->from_mail, 'nooryak.in') && !str_contains($be->from_mail, 'saasreselling.com')) {
                     $fromMail = $be->from_mail;
                 }
                 if (!empty($be->from_name)) {
@@ -469,18 +469,8 @@ class FrontendController extends Controller
                 }
             }
 
-            $rawLogoUrl = (!empty($bs) && !empty($bs->logo)) ? asset('assets/front/img/' . $bs->logo) : asset('assets/front/img/logo.png');
-            $launchLogoUrl = str_starts_with($rawLogoUrl, 'http://') ? str_replace('http://', 'https://', $rawLogoUrl) : $rawLogoUrl;
-            if (str_contains($launchLogoUrl, 'localhost') || str_contains($launchLogoUrl, '127.0.0.1')) {
-                $launchLogoUrl = 'https://launchshop.in/assets/front/img/' . ($bs->logo ?? 'logo.png');
-            }
-
             $otpBody = "<p style=\"font-size:15px;color:#334155;margin:0 0 10px 0;\">Your OTP verification code is <b style=\"font-size:22px;color:#ff6f61;letter-spacing:1px;\">" . $otp . "</b> for <b>" . htmlspecialchars($productName) . "</b>.</p>"
                 . "<p style=\"font-size:13px;color:#64748b;margin:0;\">Valid for <b>5 minutes</b>. Please do not share it with anyone.</p>";
-
-            $wrappedBody = class_exists('\App\Http\Helpers\Common') 
-                ? \App\Http\Helpers\Common::wrapEmailBody($otpBody, "Your OTP Verification Code - " . $productName, null, $launchLogoUrl, $productName)
-                : $otpBody;
 
             $mailData = [
                 'smtp_status'   => 1,
@@ -493,7 +483,7 @@ class FrontendController extends Controller
                 'from_name'     => $fromName,
                 'recipient'     => $email,
                 'subject'       => "Your OTP Verification Code - " . $productName,
-                'body'          => $wrappedBody,
+                'body'          => $otpBody,
             ];
             Config::set('mail.default', 'smtp');
             $emailSent = (bool) BasicMailer::sendMail($mailData);
