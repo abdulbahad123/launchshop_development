@@ -80,13 +80,18 @@ class BasicMailer
             ->from($fromMail, $fromName)
             ->replyTo($replyToEmail, $replyToName)
             ->subject($subject)
-            ->html($body, 'text/html');
+            ->html($body, 'utf-8');
 
           // Generate clean text/plain alternative to satisfy anti-spam MIME multipart requirements
           try {
-            $plainText = trim(strip_tags(preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/si', '', $body)));
+            $cleaned = preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/si', '', $body);
+            $cleaned = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)[^>]*>/i', "\n", (string) $cleaned);
+            $plainText = html_entity_decode(strip_tags((string) $cleaned), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $plainText = preg_replace('/\x{00A0}/u', ' ', (string) $plainText);
+            $plainText = preg_replace('/[ \t]+/', ' ', (string) $plainText);
+            $plainText = trim((string) preg_replace("/\n{2,}/", "\n", (string) $plainText));
             if (!empty($plainText)) {
-              $message->text($plainText);
+              $message->text($plainText, 'utf-8');
             }
           } catch (\Throwable $e) {}
 

@@ -148,10 +148,10 @@ class MegaMailer
                         ->from($mailData['from_mail'], $mailData['from_name'])
                         ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
                         ->subject($mailData['subject'])
-                        ->html($mailData['body'], 'text/html');
+                        ->html($mailData['body'], 'utf-8');
 
                     if (!empty($mailData['text'])) {
-                        $message->text($mailData['text']);
+                        $message->text($mailData['text'], 'utf-8');
                     }
 
                     try {
@@ -566,10 +566,10 @@ class MegaMailer
                         ->from($mailData['from_mail'], $mailData['from_name'])
                         ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
                         ->subject($mailData['subject'])
-                        ->html($mailData['body'], 'text/html');
+                        ->html($mailData['body'], 'utf-8');
 
                     if (!empty($mailData['text'])) {
-                        $message->text($mailData['text']);
+                        $message->text($mailData['text'], 'utf-8');
                     }
 
                     try {
