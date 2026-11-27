@@ -1,6 +1,6 @@
 "use strict";
 
-if (stripe_key) {
+if (typeof stripe_key !== 'undefined' && stripe_key && document.getElementById('stripe-element')) {
   // Set your Stripe public key 
   var stripe = Stripe(stripe_key);
   // Create a Stripe Element for the card field

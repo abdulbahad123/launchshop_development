@@ -731,17 +731,16 @@
         $paymentMethodsList = collect($data['payment_methods'] ?? [])->unique(function($item) {
             return strtolower($item->keyword ?? $item->name);
         });
-        $defaultFrontPayment = old('payment_method');
-        if (empty($defaultFrontPayment)) {
-            $rpFrontMethod = $paymentMethodsList->first(function($item) {
-                return strtolower((string) ($item->keyword ?? $item->name)) === 'razorpay';
-            });
-            if ($rpFrontMethod) {
-                $defaultFrontPayment = $rpFrontMethod->name;
-            }
-        }
+        $rpFrontMethod = $paymentMethodsList->first(function($item) {
+            return strtolower((string) ($item->keyword ?? $item->name)) === 'razorpay';
+        });
+        $defaultFrontPayment = ($data['package']->price ?? 0) > 0
+            ? ($rpFrontMethod ? $rpFrontMethod->name : 'Razorpay')
+            : '-';
       @endphp
+      <input type="hidden" id="payment-gateway" name="payment_method" value="{{ $defaultFrontPayment }}">
       <input type="hidden" id="payment" value="{{ $defaultFrontPayment }}">
+      <input type="hidden" name="is_receipt" value="0" id="is_receipt">
       <input type="hidden" name="trial_days"        id="trial_days" value="0">
       <input type="hidden" name="start_date"        value="{{ \Carbon\Carbon::today()->format('d-m-Y') }}">
       <input type="hidden" name="product_type"       value="launchshop">
@@ -892,132 +891,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          {{-- Payment Method Card (only when not free) --}}
-          @if (isset($data['package']) && ($data['package']->price ?? 0) > 0)
-          <div class="co-card">
-            <div class="co-card-title">
-              <div class="co-card-title-icon">
-                <i class="fal fa-credit-card"></i>
-              </div>
-              <h2>{{ __('Payment Method') }}</h2>
-            </div>
-
-            <div class="co-field">
-              {{-- Visually hide but keep select functional for forms --}}
-              <div class="co-select-wrap d-none">
-                <select id="payment-gateway" name="payment_method" class="co-select">
-                  <option value="" {{ empty($defaultFrontPayment) ? 'selected' : '' }} disabled>{{ __('Choose a payment method') }}</option>
-                  @foreach ($paymentMethodsList as $payment_method)
-                    <option value="{{ $payment_method->name }}"
-                      {{ $defaultFrontPayment == $payment_method->name ? 'selected' : '' }}>
-                      {{ __($payment_method->name) }}
-                    </option>
-                  @endforeach
-                </select>
-                <i class="fal fa-chevron-down co-select-arrow"></i>
-              </div>
-
-              {{-- Beautiful grid of visual payment methods --}}
-              <div class="co-payment-methods-grid">
-                @foreach ($paymentMethodsList as $payment_method)
-                  @php
-                    $methodName = $payment_method->name;
-                    $iconClass = getGatewayIcon($methodName);
-                    $isSelected = $defaultFrontPayment == $methodName;
-                  @endphp
-                  <div class="co-pay-method-card {{ $isSelected ? 'active' : '' }}" data-value="{{ $methodName }}">
-                    <div class="co-pay-method-card-check">
-                      <i class="fas fa-check-circle"></i>
-                    </div>
-                    <div class="co-pay-method-card-icon">
-                      <i class="{{ $iconClass }}"></i>
-                    </div>
-                    <div class="co-pay-method-card-title">
-                      {{ __($methodName) }}
-                    </div>
-                  </div>
-                @endforeach
-              </div>
-
-              @if ($errors->has('payment_method'))
-                <p class="co-error"><strong>{{ $errors->first('payment_method') }}</strong></p>
-              @endif
-            </div>
-
-            {{-- Iyzico --}}
-            <div class="iyzico-element {{ old('payment_method') == 'Iyzico' ? '' : 'd-none' }} mt-3">
-              <div class="co-input-wrap">
-                <i class="fal fa-id-card co-input-icon"></i>
-                <input type="text" name="identity_number" class="co-input"
-                  placeholder="{{ __('Identity Number') }}" value="{{ old('identity_number') }}">
-              </div>
-              @error('identity_number')
-                <p class="co-error">{{ $message }}</p>
-              @enderror
-            </div>
-
-            {{-- Stripe --}}
-            <div class="row gateway-details py-3" id="tab-stripe"
-              style="display: {{ old('payment_method') == 'Stripe' ? $d_block : $d_none }};">
-              <div class="col-md-12">
-                <div id="stripe-element" class="mb-2"></div>
-                <div id="stripe-errors" class="co-error" role="alert"></div>
-              </div>
-            </div>
-          </div>
-          @endif
-
-          {{-- Authorize.net --}}
-          <div class="row gateway-details py-3" id="tab-anet"
-            style="display: {{ old('payment_method') == 'Authorize.net' ? $d_block : $d_none }}">
-            <div class="co-card w-100">
-              <div class="co-card-title mb-3">
-                <div class="co-card-title-icon"><i class="fal fa-university"></i></div>
-                <h2>{{ __('Card Details') }}</h2>
-              </div>
-              <div class="row">
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-credit-card co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetCardNumber" placeholder="{{ __('Card Number') }}" disabled>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-calendar co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetExpMonth" placeholder="{{ __('Expire Month') }}" disabled>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-calendar-alt co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetExpYear" placeholder="{{ __('Expire Year') }}" disabled>
-                  </div>
-                </div>
-                <div class="col-md-6">
-                  <div class="co-input-wrap mb-3">
-                    <i class="fal fa-lock co-input-icon"></i>
-                    <input class="co-input" type="text" id="anetCardCode" placeholder="{{ __('Card Code') }}" disabled>
-                  </div>
-                </div>
-              </div>
-              <input type="hidden" name="opaqueDataValue" id="opaqueDataValue" disabled>
-              <input type="hidden" name="opaqueDataDescriptor" id="opaqueDataDescriptor" disabled>
-              <ul id="anetErrors" style="display: none; color: #ef4444; list-style: none; padding: 0;"></ul>
-            </div>
-          </div>
-
-          {{-- Offline Gateway Receipt --}}
-          <div>
-            <div id="instructions"></div>
-            <input type="hidden" name="is_receipt" value="{{ old('is_receipt', 0) }}" id="is_receipt">
-            @if ($errors->has('receipt'))
-              <div class="alert alert-danger py-2 px-3 mt-2" style="font-size: 13px; font-weight: 600; border-radius: 8px; border-left: 4px solid #ef4444; background: #fef2f2; color: #b91c1c;">
-                <i class="fas fa-exclamation-circle mr-1"></i> {{ $errors->first('receipt') }}
-              </div>
-            @endif
           </div>
 
         </div>

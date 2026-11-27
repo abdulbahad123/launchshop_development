@@ -1,5 +1,174 @@
 @extends('admin.layout')
 
+@section('styles')
+<style>
+  #addUserModal .modal-content {
+    border: none;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28);
+  }
+  #addUserModal .add-user-modal-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #312e81 100%);
+    color: #ffffff;
+    padding: 1.35rem 1.75rem;
+    border-bottom: none;
+  }
+  #addUserModal .add-user-modal-header .close {
+    color: #cbd5e1;
+    opacity: 0.9;
+    text-shadow: none;
+    font-size: 1.5rem;
+  }
+  #addUserModal .add-user-modal-header .close:hover {
+    color: #ffffff;
+  }
+  #addUserModal .modal-section-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+  #addUserModal .modal-section-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #4f46e5;
+    margin-bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  #addUserModal label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 0.35rem;
+  }
+  #addUserModal .form-control {
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.88rem;
+    height: 42px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #addUserModal .form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+  }
+  #addUserModal .input-group-text-domain {
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #cbd5e1;
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+  }
+  #addUserModal .avail-feedback {
+    font-size: 0.76rem;
+    font-weight: 600;
+    margin-top: 4px;
+    min-height: 18px;
+  }
+  #addUserModal .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    max-height: 235px;
+    overflow-y: auto;
+    padding: 2px;
+  }
+  #addUserModal .theme-option-card {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #addUserModal .theme-option-card:hover {
+    border-color: #a5b4fc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
+  }
+  #addUserModal .theme-option-card.active {
+    border-color: #4f46e5;
+    background: #eef2ff;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.16);
+  }
+  #addUserModal .theme-option-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #4f46e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+  }
+  #addUserModal .theme-option-card.active .theme-option-icon {
+    background: #4f46e5;
+    color: #ffffff;
+  }
+  #addUserModal .theme-option-name {
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  #addUserModal .theme-option-slug {
+    font-size: 0.68rem;
+    color: #64748b;
+    font-weight: 600;
+  }
+  #addUserModal .pw-toggle-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+  body[data-background-color="dark"] #addUserModal .modal-content {
+    background: #1a2035;
+    color: #e2e8f0;
+  }
+  body[data-background-color="dark"] #addUserModal .modal-section-card {
+    background: #202940;
+    border-color: #2f3b5c;
+  }
+  body[data-background-color="dark"] #addUserModal label {
+    color: #e2e8f0;
+  }
+  body[data-background-color="dark"] #addUserModal .theme-option-card {
+    background: #161d30;
+    border-color: #2f3b5c;
+  }
+  body[data-background-color="dark"] #addUserModal .theme-option-card.active {
+    background: #282f55;
+    border-color: #818cf8;
+  }
+  body[data-background-color="dark"] #addUserModal .theme-option-name {
+    color: #f8fafc;
+  }
+</style>
+@endsection
+
 @section('content')
   <div class="page-header">
     <h4 class="page-title">
@@ -347,95 +516,268 @@
 
   {{-- Add User Modal --}}
   <div class="modal fade" id="addUserModal" tabindex="-1" role="dialog" aria-labelledby="addUserModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
       <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="addUserModalLabel">{{ __('Add User') }}</h5>
+        <div class="modal-header add-user-modal-header align-items-center">
+          <div>
+            <h5 class="modal-title font-weight-bold mb-1" id="addUserModalLabel" style="font-size: 1.15rem;">
+              <i class="fas fa-store mr-2 text-warning"></i>{{ __('Launch New Merchant Store') }}
+            </h5>
+            <p class="mb-0" style="font-size: 0.8rem; color: #cbd5e1;">{{ __('Create a merchant account, assign theme design, and activate their subscription.') }}</p>
+          </div>
           <button type="button" class="close" data-dismiss="modal" aria-label="Close">
             <span aria-hidden="true">&times;</span>
           </button>
         </div>
-        <div class="modal-body">
-          <form id="ajaxForm" class="modal-form" action="{{ route('register.user.store') }}" method="POST">
+        <div class="modal-body p-4" style="max-height: 75vh; overflow-y: auto;">
+          <form id="ajaxForm" class="modal-form" action="{{ route('register.user.store') }}" method="POST" autocomplete="off">
             @csrf
-            <div class="form-group">
-              <label for="add_username">{{ __('Username') }} **</label>
-              <input type="text" id="add_username" class="form-control" name="username" placeholder="{{ __('Enter username (letters and numbers only)') }}">
-              <p id="errusername" class="mb-0 text-danger em"></p>
+            {{-- Hidden decoy inputs to block Chrome password-manager autofill --}}
+            <input type="text" name="fake_usernameremembered" style="display:none" tabindex="-1" autocomplete="username">
+            <input type="password" name="fake_passwordremembered" style="display:none" tabindex="-1" autocomplete="current-password">
+
+            {{-- Section 1: Store & Account Identity --}}
+            <div class="modal-section-card">
+              <div class="modal-section-title">
+                <i class="fas fa-id-card"></i> {{ __('Store & Account Identity') }}
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group px-0 pt-0">
+                    <label for="add_username">{{ __('Subdomain / Username') }} <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <input type="text" id="add_username" class="form-control check-unique-field" data-field="username" name="username"
+                        autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
+                        placeholder="{{ __('e.g. mybrand') }}" style="border-radius: 10px 0 0 10px;">
+                      <span class="input-group-text-domain">.{{ env('WEBSITE_HOST', 'launchshop.in') }}</span>
+                    </div>
+                    <div id="avail_username" class="avail-feedback"></div>
+                    <p id="errusername" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group px-0 pt-0">
+                    <label for="add_shop_name">{{ __('Shop Name') }} <span class="text-danger">*</span></label>
+                    <input type="text" id="add_shop_name" class="form-control check-unique-field" data-field="shop_name" name="shop_name"
+                      autocomplete="off" placeholder="{{ __('e.g. Urban Threads') }}">
+                    <div id="avail_shop_name" class="avail-feedback"></div>
+                    <p id="errshop_name" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group px-0 pb-0">
+                    <label for="add_email">{{ __('Email Address') }} <span class="text-danger">*</span></label>
+                    <input type="email" id="add_email" class="form-control check-unique-field" data-field="email" name="email"
+                      autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
+                      placeholder="{{ __('merchant@example.com') }}">
+                    <div id="avail_email" class="avail-feedback"></div>
+                    <p id="erremail" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group px-0 pb-0">
+                    <label for="add_phone">{{ __('Phone Number') }}</label>
+                    <input type="text" id="add_phone" class="form-control" name="phone" autocomplete="off"
+                      placeholder="{{ __('Enter WhatsApp / phone number') }}">
+                    <p id="errphone" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-              <label for="add_shop_name">{{ __('Shop Name') }} **</label>
-              <input type="text" id="add_shop_name" class="form-control" name="shop_name" placeholder="{{ __('Enter shop name') }}">
-              <p id="errshop_name" class="mb-0 text-danger em"></p>
-            </div>
-            <div class="form-group">
-              <label for="add_email">{{ __('Email') }} **</label>
-              <input type="email" id="add_email" class="form-control" name="email" placeholder="{{ __('Enter email address') }}">
-              <p id="erremail" class="mb-0 text-danger em"></p>
-            </div>
-            <div class="form-group">
-              <label for="add_phone">{{ __('Phone') }}</label>
-              <input type="text" id="add_phone" class="form-control" name="phone" placeholder="{{ __('Enter phone number') }}">
-              <p id="errphone" class="mb-0 text-danger em"></p>
-            </div>
-            @if(isset($categories) && count($categories) > 0)
-            <div class="form-group">
-              <label for="add_category">{{ __('Category') }}</label>
-              <select id="add_category" class="form-control" name="category">
-                <option value="">{{ __('Select a category') }}</option>
-                @foreach($categories as $category)
-                  <option value="{{ $category->id }}">{{ $category->name }}</option>
+
+            {{-- Section 2: Theme Selection --}}
+            <div class="modal-section-card">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="modal-section-title mb-0">
+                  <i class="fas fa-palette"></i> {{ __('Theme Selection') }} <span class="text-danger">*</span>
+                </div>
+                <span class="badge badge-primary px-2 py-1" style="border-radius: 20px; font-size: 0.72rem;">
+                  {{ count($themes ?? []) }} {{ __('Themes Available') }}
+                </span>
+              </div>
+              @php $firstThemeVal = !empty($themes) ? $themes[0]['value'] : 'vegetables|ecomgrocery'; @endphp
+              <input type="hidden" id="add_theme" name="theme" value="{{ $firstThemeVal }}">
+              <div class="theme-grid" id="addThemeGrid">
+                @foreach(($themes ?? []) as $tIdx => $themeChoice)
+                  <div class="theme-option-card {{ $tIdx === 0 ? 'active' : '' }}" data-theme-value="{{ $themeChoice['value'] }}">
+                    <div class="theme-option-icon">
+                      <i class="{{ $themeChoice['icon'] }}"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                      <div class="theme-option-name text-truncate" title="{{ $themeChoice['label'] }}">{{ $themeChoice['label'] }}</div>
+                      <div class="theme-option-slug text-truncate">{{ $themeChoice['theme'] }}</div>
+                    </div>
+                  </div>
                 @endforeach
-              </select>
-              <p id="errcategory" class="mb-0 text-danger em"></p>
+              </div>
+              <p id="errtheme" class="mb-0 text-danger em mt-2"></p>
             </div>
-            @endif
-            <div class="form-group">
-              <label for="add_package_id">{{ __('Package') }} **</label>
-              <select id="add_package_id" class="form-control" name="package_id">
-                <option value="" selected disabled>{{ __('Select a Package') }}</option>
-                @foreach($packages as $package)
-                  <option value="{{ $package->id }}">{{ $package->title }} ({{ $package->term }})</option>
-                @endforeach
-              </select>
-              <p id="errpackage_id" class="mb-0 text-danger em"></p>
+
+            {{-- Section 3: Package, Gateway & Visibility --}}
+            <div class="modal-section-card">
+              <div class="modal-section-title">
+                <i class="fas fa-crown"></i> {{ __('Subscription Plan & Visibility') }}
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group px-0 py-0">
+                    <label for="add_package_id">{{ __('Package') }} <span class="text-danger">*</span></label>
+                    <select id="add_package_id" class="form-control" name="package_id">
+                      <option value="" selected disabled>{{ __('Select a Package') }}</option>
+                      @foreach($packages as $package)
+                        <option value="{{ $package->id }}">{{ $package->title }} ({{ $package->term }})</option>
+                      @endforeach
+                    </select>
+                    <p id="errpackage_id" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group px-0 py-0">
+                    <label for="add_payment_gateway">{{ __('Payment Gateway') }} <span class="text-danger">*</span></label>
+                    <select id="add_payment_gateway" class="form-control" name="payment_gateway">
+                      <option value="" selected disabled>{{ __('Select a Gateway') }}</option>
+                      @foreach($gateways as $gateway)
+                        <option value="{{ $gateway->name }}" {{ strtolower((string) ($gateway->keyword ?? $gateway->name)) === 'razorpay' ? 'selected' : '' }}>{{ $gateway->name }}</option>
+                      @endforeach
+                    </select>
+                    <p id="errpayment_gateway" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group px-0 py-0">
+                    <label for="add_online_status">{{ __('Publicly Hidden') }} <span class="text-danger">*</span></label>
+                    <select id="add_online_status" class="form-control" name="online_status">
+                      <option value="1" selected>{{ __('No (Visible)') }}</option>
+                      <option value="0">{{ __('Yes (Hidden)') }}</option>
+                    </select>
+                    <p id="erronline_status" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-              <label for="add_payment_gateway">{{ __('Payment Gateway') }} **</label>
-              <select id="add_payment_gateway" class="form-control" name="payment_gateway">
-                <option value="" selected disabled>{{ __('Select a Payment Gateway') }}</option>
-                @foreach($gateways as $gateway)
-                  <option value="{{ $gateway->name }}">{{ $gateway->name }}</option>
-                @endforeach
-              </select>
-              <p id="errpayment_gateway" class="mb-0 text-danger em"></p>
-            </div>
-            <div class="form-group">
-              <label for="add_online_status">{{ __('Publicly Hidden') }} **</label>
-              <select id="add_online_status" class="form-control" name="online_status">
-                <option value="1" selected>{{ __('No') }}</option>
-                <option value="0">{{ __('Yes') }}</option>
-              </select>
-              <p id="erronline_status" class="mb-0 text-danger em"></p>
-            </div>
-            <div class="form-group">
-              <label for="add_password">{{ __('Password') }} **</label>
-              <input type="password" id="add_password" class="form-control" name="password" placeholder="{{ __('Enter password') }}">
-              <p id="errpassword" class="mb-0 text-danger em"></p>
-            </div>
-            <div class="form-group">
-              <label for="add_password_confirmation">{{ __('Confirm Password') }} **</label>
-              <input type="password" id="add_password_confirmation" class="form-control" name="password_confirmation" placeholder="{{ __('Confirm password') }}">
-              <p id="errpassword_confirmation" class="mb-0 text-danger em"></p>
+
+            {{-- Section 4: Security Credentials --}}
+            <div class="modal-section-card mb-0">
+              <div class="modal-section-title">
+                <i class="fas fa-lock"></i> {{ __('Login Credentials') }}
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group px-0 py-0">
+                    <label for="add_password">{{ __('Password') }} <span class="text-danger">*</span></label>
+                    <div class="position-relative">
+                      <input type="password" id="add_password" class="form-control pr-5" name="password"
+                        autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+                        placeholder="{{ __('Min. 6 characters') }}">
+                      <button type="button" class="pw-toggle-btn" data-target="#add_password" tabindex="-1"><i class="fas fa-eye"></i></button>
+                    </div>
+                    <p id="errpassword" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group px-0 py-0">
+                    <label for="add_password_confirmation">{{ __('Confirm Password') }} <span class="text-danger">*</span></label>
+                    <div class="position-relative">
+                      <input type="password" id="add_password_confirmation" class="form-control pr-5" name="password_confirmation"
+                        autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+                        placeholder="{{ __('Re-enter password') }}">
+                      <button type="button" class="pw-toggle-btn" data-target="#add_password_confirmation" tabindex="-1"><i class="fas fa-eye"></i></button>
+                    </div>
+                    <p id="errpassword_confirmation" class="mb-0 text-danger em"></p>
+                  </div>
+                </div>
+              </div>
             </div>
           </form>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>
-          <button id="submitBtn" type="button" class="btn btn-primary">{{ __('Submit') }}</button>
+        <div class="modal-footer px-4 py-3" style="background: #f8fafc; border-top: 1px solid #e2e8f0;">
+          <button type="button" class="btn btn-light px-4 font-weight-bold" data-dismiss="modal" style="border-radius: 10px;">{{ __('Cancel') }}</button>
+          <button id="submitBtn" type="button" class="btn-primary-purple px-4 py-2 font-weight-bold">
+            <i class="fas fa-rocket mr-1"></i> {{ __('Create & Launch Store') }}
+          </button>
         </div>
       </div>
     </div>
   </div>
+@endsection
+
+@section('scripts')
+<script>
+  (function($) {
+    "use strict";
+
+    const availUrl = "{{ route('register.user.check_availability') }}";
+    const dupState = { username: false, shop_name: false, email: false };
+    const timers = {};
+
+    function updateSubmitLock() {
+      const hasDup = dupState.username || dupState.shop_name || dupState.email;
+      $('#submitBtn').prop('disabled', hasDup);
+    }
+
+    // Theme Selection Card Click
+    $(document).on('click', '#addThemeGrid .theme-option-card', function() {
+      $('#addThemeGrid .theme-option-card').removeClass('active');
+      $(this).addClass('active');
+      $('#add_theme').val($(this).data('theme-value'));
+      $('#errtheme').text('');
+    });
+
+    // Password Eye Toggle
+    $(document).on('click', '#addUserModal .pw-toggle-btn', function() {
+      const $inp = $($(this).data('target'));
+      const isPw = $inp.attr('type') === 'password';
+      $inp.attr('type', isPw ? 'text' : 'password');
+      $(this).find('i').toggleClass('fa-eye fa-eye-slash');
+    });
+
+    // Normalize subdomain characters + live availability check
+    $(document).on('input', '#addUserModal .check-unique-field', function() {
+      const $el = $(this);
+      const field = $el.data('field');
+      let val = $el.val();
+
+      if (field === 'username') {
+        val = val.toLowerCase().replace(/[^a-z0-9]/g, '');
+        $el.val(val);
+      }
+
+      const $feedback = $('#avail_' + field);
+      clearTimeout(timers[field]);
+
+      if (!val.trim()) {
+        dupState[field] = false;
+        $feedback.html('');
+        updateSubmitLock();
+        return;
+      }
+
+      $feedback.html('<span class="text-muted"><i class="fas fa-spinner fa-spin mr-1"></i>Checking...</span>');
+
+      timers[field] = setTimeout(function() {
+        $.get(availUrl, { field: field, value: val.trim() }, function(res) {
+          if (res && res.available) {
+            dupState[field] = false;
+            $feedback.html('<span class="text-success"><i class="fas fa-check-circle mr-1"></i>' + res.message + '</span>');
+          } else {
+            dupState[field] = true;
+            $feedback.html('<span class="text-danger"><i class="fas fa-times-circle mr-1"></i>' + (res && res.message ? res.message : 'Already registered') + '</span>');
+          }
+          updateSubmitLock();
+        });
+      }, 320);
+    });
+
+    // Clean state whenever Add User modal opens
+    $('#addUserModal').on('show.bs.modal', function() {
+      dupState.username = false;
+      dupState.shop_name = false;
+      dupState.email = false;
+      $('#addUserModal .avail-feedback').html('');
+      $('#addUserModal .em').html('');
+      updateSubmitLock();
+    });
+  })(jQuery);
+</script>
 @endsection
 

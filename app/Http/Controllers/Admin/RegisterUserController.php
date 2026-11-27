@@ -109,6 +109,7 @@ class RegisterUserController extends Controller
         $packages = Package::query()->orderBy('status', 'DESC')->orderBy('id', 'DESC')->get();
 
         $categories = UserCategory::where('language_id', $language->id)->get();
+        $themes = $this->getAllThemeChoices();
 
         // Verified phone leads (users who sent OTP but may not have purchased a plan)
         $leadFilter = $request->input('lead_filter', 'all'); // all | purchased | not_purchased
@@ -120,7 +121,163 @@ class RegisterUserController extends Controller
         }
         $verifiedLeads = $verifiedLeadsQuery->paginate(10, ['*'], 'leads_page');
 
-        return view('admin.register_user.index', compact('users', 'gateways', 'packages', 'categories', 'verifiedLeads', 'leadFilter'));
+        return view('admin.register_user.index', compact('users', 'gateways', 'packages', 'categories', 'themes', 'verifiedLeads', 'leadFilter'));
+    }
+
+    /**
+     * Build the complete deduplicated list of all available storefront themes.
+     */
+    private function getAllThemeChoices(): array
+    {
+        $canonicalThemes = [
+            'vegetables'  => ['label' => __('Grocery & Supermarket'), 'source' => 'ecomgrocery', 'icon' => 'fas fa-shopping-basket'],
+            'grocery'     => ['label' => __('Grocery Store'),         'source' => 'ecomgrocery', 'icon' => 'fas fa-carrot'],
+            'grocery2'    => ['label' => __('Ecom Grocery'),          'source' => 'ecomgrocery', 'icon' => 'fas fa-apple-alt'],
+            'electronics' => ['label' => __('Electronics & Gadgets'), 'source' => 'electi',      'icon' => 'fas fa-laptop'],
+            'fashion'     => ['label' => __('Fashion & Apparel'),     'source' => 'fashclo',     'icon' => 'fas fa-tshirt'],
+            'furniture'   => ['label' => __('Furniture & Decor'),     'source' => 'furial',      'icon' => 'fas fa-couch'],
+            'kids'        => ['label' => __('Kids Fashion'),          'source' => 'kidsfa',      'icon' => 'fas fa-child'],
+            'jewellery'   => ['label' => __('Jewellery & Watches'),   'source' => 'jewellery',   'icon' => 'fas fa-gem'],
+            'manti'       => ['label' => __('Multipurpose'),          'source' => 'manti',       'icon' => 'fas fa-layer-group'],
+            'pet'         => ['label' => __('Pet Supplies'),          'source' => 'petrashop',   'icon' => 'fas fa-paw'],
+            'skinflow'    => ['label' => __('Skin & Beauty Care'),    'source' => 'skinflow',    'icon' => 'fas fa-spa'],
+            'clothing'    => ['label' => __('Clothing Store'),        'source' => 'clothing',    'icon' => 'fas fa-vest'],
+        ];
+
+        $choices = [];
+        $seenKeys = [];
+
+        $templateStores = User::where('preview_template', 1)
+            ->with('basic_setting')
+            ->orderBy('template_serial_number', 'ASC')
+            ->orderBy('id', 'ASC')
+            ->get();
+
+        foreach ($templateStores as $tpl) {
+            $themeKey = strtolower(trim((string) ($tpl->basic_setting->theme ?? '')));
+            if ($themeKey === '') {
+                continue;
+            }
+            $meta = $canonicalThemes[$themeKey] ?? null;
+            $label = !empty($tpl->shop_name) ? $tpl->shop_name : ($meta['label'] ?? ucfirst($themeKey));
+            if ($meta && stripos($label, $meta['label']) === false && strtolower($tpl->username) !== strtolower($themeKey)) {
+                $label = $meta['label'] . ' (' . $label . ')';
+            }
+            $dedupeKey = $themeKey . '|' . strtolower($tpl->username);
+            if (isset($seenKeys[$dedupeKey])) {
+                continue;
+            }
+            $seenKeys[$dedupeKey] = true;
+            $seenKeys['theme:' . $themeKey] = true;
+
+            $choices[] = [
+                'value'  => $themeKey . '|' . $tpl->username,
+                'theme'  => $themeKey,
+                'source' => $tpl->username,
+                'label'  => $label,
+                'icon'   => $meta['icon'] ?? 'fas fa-store',
+                'img'    => $tpl->template_img ? templatePreviewUrl($tpl->template_img) : null,
+            ];
+        }
+
+        // Ensure every built-in theme in resources/views/user-front/ also appears even if not marked preview_template=1.
+        foreach ($canonicalThemes as $themeKey => $meta) {
+            if (isset($seenKeys['theme:' . $themeKey])) {
+                continue;
+            }
+            $choices[] = [
+                'value'  => $themeKey . '|' . $meta['source'],
+                'theme'  => $themeKey,
+                'source' => $meta['source'],
+                'label'  => $meta['label'],
+                'icon'   => $meta['icon'],
+                'img'    => null,
+            ];
+        }
+
+        return $choices;
+    }
+
+    /**
+     * Resolve theme key and optional template source username from the submitted theme value.
+     */
+    private function resolveThemeSelection(?string $rawTheme): array
+    {
+        $raw = trim((string) $rawTheme);
+        if ($raw === '') {
+            return ['theme' => 'vegetables', 'source' => null];
+        }
+
+        if (str_contains($raw, '|')) {
+            [$theme, $source] = explode('|', $raw, 2);
+            $theme = strtolower(trim($theme)) ?: 'vegetables';
+            $source = trim($source) ?: null;
+            return ['theme' => $theme, 'source' => $source];
+        }
+
+        $theme = strtolower($raw);
+        $matched = collect($this->getAllThemeChoices())->first(function ($c) use ($theme) {
+            return $c['theme'] === $theme || strtolower((string) $c['source']) === $theme;
+        });
+
+        return [
+            'theme'  => $matched['theme'] ?? $theme,
+            'source' => $matched['source'] ?? null,
+        ];
+    }
+
+    /**
+     * Live AJAX check for unique username (subdomain), shop_name, and email in Admin Add User modal.
+     */
+    public function checkAvailability(Request $request)
+    {
+        $field = (string) $request->input('field', '');
+        $value = trim((string) $request->input('value', ''));
+
+        if ($value === '') {
+            return response()->json(['available' => false, 'message' => '']);
+        }
+
+        if ($field === 'username') {
+            $normalized = strtolower($value);
+            $reserved = [
+                'admin', 'launchshop', 'checkout', 'www', 'app', 'websitebuilder', 'website-builder',
+                'whatsappbulk', 'whatsapp-bulk', 'whatsapp', 'wa', 'ecombuilder', 'ecom-builder',
+                'mail', 'cpanel', 'webmail', 'ftp', 'ns1', 'ns2',
+            ];
+            if (!preg_match('/^[a-zA-Z0-9]+$/', $normalized)) {
+                return response()->json(['available' => false, 'message' => __('Letters and numbers only (no spaces).')]);
+            }
+            if (in_array($normalized, $reserved, true)) {
+                return response()->json(['available' => false, 'message' => __('This subdomain name is reserved.')]);
+            }
+            $exists = User::whereRaw('LOWER(username) = ?', [$normalized])->exists();
+            return response()->json([
+                'available' => !$exists,
+                'message'   => $exists ? __('This subdomain / username is already registered.') : __('Subdomain is available!'),
+            ]);
+        }
+
+        if ($field === 'shop_name') {
+            $exists = User::whereRaw('LOWER(TRIM(shop_name)) = ?', [strtolower($value)])->exists();
+            return response()->json([
+                'available' => !$exists,
+                'message'   => $exists ? __('This shop name is already registered.') : __('Shop name is available!'),
+            ]);
+        }
+
+        if ($field === 'email') {
+            if (!filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                return response()->json(['available' => false, 'message' => __('Enter a valid email address.')]);
+            }
+            $exists = User::whereRaw('LOWER(TRIM(email)) = ?', [strtolower($value)])->exists();
+            return response()->json([
+                'available' => !$exists,
+                'message'   => $exists ? __('This email is already registered.') : __('Email is available!'),
+            ]);
+        }
+
+        return response()->json(['available' => true, 'message' => '']);
     }
 
     public function view($id)
@@ -198,20 +355,60 @@ class RegisterUserController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge([
+            'username'  => strtolower(trim((string) $request->input('username', ''))),
+            'email'     => strtolower(trim((string) $request->input('email', ''))),
+            'shop_name' => trim((string) $request->input('shop_name', '')),
+        ]);
+
+        $reservedSubdomains = 'admin,launchshop,checkout,www,app,websitebuilder,website-builder,whatsappbulk,whatsapp-bulk,whatsapp,wa,ecombuilder,ecom-builder,mail,cpanel,webmail,ftp,ns1,ns2';
+
         $rules = [
-            'username' => 'required|alpha_num|unique:users|not_in:admin',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|confirmed',
+            'username' => [
+                'required',
+                'alpha_num',
+                'max:50',
+                'not_in:' . $reservedSubdomains,
+                'unique:users,username',
+                function ($attribute, $value, $fail) {
+                    if (User::whereRaw('LOWER(username) = ?', [strtolower($value)])->exists()) {
+                        $fail(__('This subdomain / username is already registered.'));
+                    }
+                },
+            ],
+            'shop_name' => [
+                'required',
+                'max:255',
+                function ($attribute, $value, $fail) {
+                    if (User::whereRaw('LOWER(TRIM(shop_name)) = ?', [strtolower(trim($value))])->exists()) {
+                        $fail(__('This shop name is already registered.'));
+                    }
+                },
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                'unique:users,email',
+                function ($attribute, $value, $fail) {
+                    if (User::whereRaw('LOWER(TRIM(email)) = ?', [strtolower(trim($value))])->exists()) {
+                        $fail(__('This email address is already registered.'));
+                    }
+                },
+            ],
+            'theme' => 'required',
+            'password' => 'required|min:6|confirmed',
             'package_id' => 'required',
             'payment_gateway' => 'required',
             'online_status' => 'required',
-            'shop_name' => 'required|max:255'
         ];
 
         $messages = [
             'package_id.required' => __('The package field is required'),
             'online_status.required' => __('The publicly hidden field is required'),
-            'shop_name' => __('The shop name field is required'),
+            'shop_name.required' => __('The shop name field is required'),
+            'theme.required' => __('Please select a theme'),
+            'username.not_in' => __('This subdomain / username is reserved.'),
         ];
 
         $validator = Validator::make($request->all(), $rules, $messages);
@@ -220,7 +417,9 @@ class RegisterUserController extends Controller
             return response()->json($validator->errors());
         }
 
-        $user = User::where('username', $request['username']);
+        $themeSelection = $this->resolveThemeSelection($request->input('theme'));
+
+        $user = User::whereRaw('LOWER(username) = ?', [$request['username']]);
         if ($user->count() == 0) {
             $user = User::create([
                 'first_name' => $request->input('first_name') ?: $request['shop_name'],
@@ -232,7 +431,7 @@ class RegisterUserController extends Controller
                 'status' => 1,
                 'email_verified' => 1,
                 'shop_name' => $request['shop_name'],
-                'category_id' => $request['category'] ?? null,
+                'category_id' => $request->input('category') ?: null,
             ]);
         }
 
@@ -337,7 +536,7 @@ class RegisterUserController extends Controller
             //create user basic settings table
             UserBasicSetting::create([
                 'user_id' => $user->id,
-                'theme' => 'vegetables',
+                'theme' => $themeSelection['theme'],
                 'email' => $request['email'],
                 'from_name' => $request['shop_name']
             ]);
@@ -383,10 +582,14 @@ class RegisterUserController extends Controller
 
             // Seed template catalog using the theme-aware artisan command
             try {
-                Artisan::call('template:seed-user', [
+                $seedArgs = [
                     'user'    => $user->id,
                     '--force' => true,
-                ]);
+                ];
+                if (!empty($themeSelection['source'])) {
+                    $seedArgs['--source'] = $themeSelection['source'];
+                }
+                Artisan::call('template:seed-user', $seedArgs);
             } catch (\Exception $e) {
                 \Log::warning('Template seeding failed for admin-created user ' . $user->id . ': ' . $e->getMessage());
             }

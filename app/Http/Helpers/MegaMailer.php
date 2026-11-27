@@ -44,16 +44,16 @@ class MegaMailer
             $body = preg_replace("/{expire_date}/", $data['expire_date'], $body);
         }
         if (array_key_exists('requested_domain', $data)) {
-            $body = preg_replace("/{requested_domain}/", "<a href='http://" . $data['requested_domain'] . "'>" . $data['requested_domain'] . "</a>", $body);
+            $body = preg_replace("/{requested_domain}/", "<a href='https://" . $data['requested_domain'] . "'>" . $data['requested_domain'] . "</a>", $body);
         }
         if (array_key_exists('previous_domain', $data)) {
-            $body = preg_replace("/{previous_domain}/", "<a href='http://" . $data['previous_domain'] . "'>" . $data['previous_domain'] . "</a>", $body);
+            $body = preg_replace("/{previous_domain}/", "<a href='https://" . $data['previous_domain'] . "'>" . $data['previous_domain'] . "</a>", $body);
         }
         if (array_key_exists('current_domain', $data)) {
-            $body = preg_replace("/{current_domain}/", "<a href='http://" . $data['current_domain'] . "'>" . $data['current_domain'] . "</a>", $body);
+            $body = preg_replace("/{current_domain}/", "<a href='https://" . $data['current_domain'] . "'>" . $data['current_domain'] . "</a>", $body);
         }
         if (array_key_exists('subdomain', $data)) {
-            $body = preg_replace("/{subdomain}/", "<a href='http://" . $data['subdomain'] . "'>" . $data['subdomain'] . "</a>", $body);
+            $body = preg_replace("/{subdomain}/", "<a href='https://" . $data['subdomain'] . "'>" . $data['subdomain'] . "</a>", $body);
         }
         if (array_key_exists('last_day_of_membership', $data)) {
             $body = preg_replace("/{last_day_of_membership}/", $data['last_day_of_membership'], $body);
@@ -96,22 +96,25 @@ class MegaMailer
 
         $be = $currentLang->basic_extended;
 
-        $fromMail = !empty($be->from_mail) ? $be->from_mail : (config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'infosaasreselling@nooryak.in'));
-        $fromName = !empty($be->from_name) ? $be->from_name : (!empty($data['website_title']) ? $data['website_title'] : 'LaunchShop');
+        $smtpHost = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) ? $be->smtp_host : env('MAIL_HOST', 'mail.launchshop.in');
+        $smtpPort = ($be && $be->is_smtp == 1 && !empty($be->smtp_port)) ? $be->smtp_port : env('MAIL_PORT', 465);
+        $smtpEncryption = ($be && $be->is_smtp == 1 && !empty($be->encryption)) ? $be->encryption : env('MAIL_ENCRYPTION', 'ssl');
+        $smtpUser = ($be && $be->is_smtp == 1 && !empty($be->smtp_username)) ? $be->smtp_username : (config('mail.mailers.smtp.username') ?: env('MAIL_USERNAME'));
+        $smtpPass = ($be && $be->is_smtp == 1 && !empty($be->smtp_password)) ? $be->smtp_password : (config('mail.mailers.smtp.password') ?: env('MAIL_PASSWORD'));
+
+        $rawFromMail = !empty($be->from_mail) ? $be->from_mail : (config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUser));
+        $rawFromName = !empty($be->from_name) ? $be->from_name : (!empty($data['website_title']) ? $data['website_title'] : 'LaunchShop');
+        [$fromMail, $fromName, $replyToMail, $replyToName] = $this->resolveAlignedSender($rawFromMail, $rawFromName, $smtpUser, 'LaunchShop');
+
         $emailSubject = !empty($temp->email_subject) ? $temp->email_subject : ($data['subject'] ?? 'Notification from ' . $fromName);
         $fullBody = Common::wrapEmailBody($body, $emailSubject);
+        $plainText = $this->buildPlainTextBody($fullBody);
 
         $useSmtp = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) || !empty(env('MAIL_HOST'));
         $adminMailSent = false;
 
         if ($useSmtp) {
             try {
-                $smtpHost = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) ? $be->smtp_host : env('MAIL_HOST', 'mail.nooryak.in');
-                $smtpPort = ($be && $be->is_smtp == 1 && !empty($be->smtp_port)) ? $be->smtp_port : env('MAIL_PORT', 465);
-                $smtpEncryption = ($be && $be->is_smtp == 1 && !empty($be->encryption)) ? $be->encryption : env('MAIL_ENCRYPTION', 'ssl');
-                $smtpUser = ($be && $be->is_smtp == 1 && !empty($be->smtp_username)) ? $be->smtp_username : env('MAIL_USERNAME', 'infosaasreselling@nooryak.in');
-                $smtpPass = ($be && $be->is_smtp == 1 && !empty($be->smtp_password)) ? $be->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
-
                 $smtp = [
                     'transport' => 'smtp',
                     'host' => $smtpHost,
@@ -123,14 +126,19 @@ class MegaMailer
                     'auth_mode' => null,
                 ];
                 Config::set('mail.mailers.smtp', $smtp);
+                Config::set('mail.default', 'smtp');
+                Mail::purge('smtp');
 
                 $mailData = [];
                 $mailData['from_mail'] = $fromMail;
                 $mailData['from_name'] = $fromName;
+                $mailData['reply_to_mail'] = $replyToMail;
+                $mailData['reply_to_name'] = $replyToName;
                 $mailData['toMail'] = $data['toMail'];
                 $mailData['toName'] = $data['toName'] ?? 'Customer';
                 $mailData['subject'] = $emailSubject;
                 $mailData['body'] = $fullBody;
+                $mailData['text'] = $plainText;
                 if (array_key_exists('membership_invoice', $data)) {
                     $mailData['membership_invoice'] = $data['membership_invoice'];
                 }
@@ -138,8 +146,18 @@ class MegaMailer
                 Mail::send([], [], function (Message $message) use ($mailData) {
                     $message->to($mailData['toMail'], $mailData['toName'])
                         ->from($mailData['from_mail'], $mailData['from_name'])
+                        ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
                         ->subject($mailData['subject'])
                         ->html($mailData['body'], 'text/html');
+
+                    if (!empty($mailData['text'])) {
+                        $message->text($mailData['text']);
+                    }
+
+                    try {
+                        $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+                        $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
+                    } catch (\Throwable $headerEx) {}
 
                     if (array_key_exists('membership_invoice', $mailData) && !empty($mailData['membership_invoice'])) {
                         $filePath = public_path('assets/front/invoices/') . $mailData['membership_invoice'];
@@ -217,20 +235,28 @@ class MegaMailer
             }
 
             try {
-
-                //Recipients
-                $mail->setFrom($be->from_mail, $be->from_name);
+                // Recipients
+                [$alignedFromMail, $alignedFromName, $replyToMail, $replyToName] = $this->resolveAlignedSender(
+                    $be->from_mail ?? null,
+                    $be->from_name ?? null,
+                    $be->smtp_username ?? env('MAIL_USERNAME'),
+                    'LaunchShop'
+                );
+                $mail->setFrom($alignedFromMail, $alignedFromName);
+                $mail->addReplyTo($replyToMail, $replyToName);
                 $mail->addAddress($data['toMail'], $data['toName']);
 
                 // Attachments
-                if (array_key_exists('order_number', $data)) {
+                if (array_key_exists('order_number', $data) && !empty($data['attachment'])) {
                     $mail->addAttachment('assets/front/invoices/' . $data['attachment']);
                 }
 
                 // Content
+                $wrappedBody = Common::wrapEmailBody($body, $temp->email_subject, $user);
                 $mail->isHTML(true);
                 $mail->Subject = $temp->email_subject;
-                $mail->Body    = Common::wrapEmailBody($body, $temp->email_subject, $user);
+                $mail->Body    = $wrappedBody;
+                $mail->AltBody = $this->buildPlainTextBody($wrappedBody);
 
                 $mail->send();
             } catch (Exception $e) {
@@ -242,33 +268,51 @@ class MegaMailer
     {
         $be = BasicExtended::first();
         $mail = new PHPMailer(true);
-        if ($be->is_smtp == 1) {
-            try {
+        $mail->CharSet = 'UTF-8';
+        $smtpUser = ($be && $be->is_smtp == 1 && !empty($be->smtp_username)) ? $be->smtp_username : env('MAIL_USERNAME');
+        $smtpHost = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) ? $be->smtp_host : env('MAIL_HOST');
+        $smtpPort = ($be && $be->is_smtp == 1 && !empty($be->smtp_port)) ? $be->smtp_port : env('MAIL_PORT', 465);
+        $smtpEncryption = ($be && $be->is_smtp == 1 && !empty($be->encryption)) ? $be->encryption : env('MAIL_ENCRYPTION', 'ssl');
+        $smtpPass = ($be && $be->is_smtp == 1 && !empty($be->smtp_password)) ? $be->smtp_password : env('MAIL_PASSWORD');
 
+        if (!empty($smtpHost) && (($be && $be->is_smtp == 1) || !empty(env('MAIL_HOST')))) {
+            try {
                 $mail->isSMTP();
-                $mail->Host = $be->smtp_host;
+                $mail->Host = $smtpHost;
                 $mail->SMTPAuth = true;
-                $mail->Username = $be->smtp_username;
-                $mail->Password = $be->smtp_password;
-                $mail->SMTPSecure = $be->encryption;
-                $mail->Port = $be->smtp_port;
+                $mail->Username = $smtpUser;
+                $mail->Password = $smtpPass;
+                $mail->SMTPSecure = $smtpEncryption;
+                $mail->Port = $smtpPort;
             } catch (Exception $e) {
                 Session::flash('error', $e->getMessage());
             }
         }
         try {
-            $mail->setFrom($data['fromMail'], $data['fromName']);
-            $mail->addAddress($be->from_mail);     // Add a recipient
+            $adminRecipient = !empty($be->to_mail) ? $be->to_mail : (!empty($be->from_mail) ? $be->from_mail : ($smtpUser ?: env('MAIL_FROM_ADDRESS')));
+            [$alignedFromMail, $alignedFromName] = $this->resolveAlignedSender(
+                $be->from_mail ?? null,
+                $data['fromName'] ?? ($be->from_name ?? 'LaunchShop'),
+                $smtpUser,
+                'LaunchShop'
+            );
+            $mail->setFrom($alignedFromMail, $alignedFromName);
+            if (!empty($data['fromMail']) && filter_var($data['fromMail'], FILTER_VALIDATE_EMAIL)) {
+                $mail->addReplyTo($data['fromMail'], $data['fromName'] ?? $data['fromMail']);
+            }
+            $mail->addAddress($adminRecipient);
 
             // Attachments
-            if (array_key_exists('attachments', $data)) {
-                $mail->addAttachment('front/invoices/' . $data['attachments']); // Add attachments
+            if (array_key_exists('attachments', $data) && !empty($data['attachments'])) {
+                $mail->addAttachment('front/invoices/' . $data['attachments']);
             }
 
             // Content
-            $mail->isHTML(true);  // Set email format to HTML
+            $wrappedBody = Common::wrapEmailBody($data['body'], $data['subject']);
+            $mail->isHTML(true);
             $mail->Subject = $data['subject'];
-            $mail->Body = Common::wrapEmailBody($data['body'], $data['subject']);
+            $mail->Body = $wrappedBody;
+            $mail->AltBody = $this->buildPlainTextBody($wrappedBody);
 
             $mail->send();
         } catch (\Exception $e) {
@@ -284,15 +328,22 @@ class MegaMailer
         }
         $be = $currentLang->basic_extended;
         $mail = new PHPMailer(true);
-        if ($be->is_smtp == 1) {
+        $mail->CharSet = 'UTF-8';
+        $smtpUser = ($be && $be->is_smtp == 1 && !empty($be->smtp_username)) ? $be->smtp_username : env('MAIL_USERNAME');
+        $smtpHost = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) ? $be->smtp_host : env('MAIL_HOST');
+        $smtpPort = ($be && $be->is_smtp == 1 && !empty($be->smtp_port)) ? $be->smtp_port : env('MAIL_PORT', 465);
+        $smtpEncryption = ($be && $be->is_smtp == 1 && !empty($be->encryption)) ? $be->encryption : env('MAIL_ENCRYPTION', 'ssl');
+        $smtpPass = ($be && $be->is_smtp == 1 && !empty($be->smtp_password)) ? $be->smtp_password : env('MAIL_PASSWORD');
+
+        if (!empty($smtpHost) && (($be && $be->is_smtp == 1) || !empty(env('MAIL_HOST')))) {
             try {
                 $mail->isSMTP();
-                $mail->Host       = $be->smtp_host;
+                $mail->Host       = $smtpHost;
                 $mail->SMTPAuth   = true;
-                $mail->Username   = $be->smtp_username;
-                $mail->Password   = $be->smtp_password;
-                $mail->SMTPSecure = $be->encryption;
-                $mail->Port       = $be->smtp_port;
+                $mail->Username   = $smtpUser;
+                $mail->Password   = $smtpPass;
+                $mail->SMTPSecure = $smtpEncryption;
+                $mail->Port       = $smtpPort;
             } catch (Exception $e) {
                 Session::flash('error', $e);
                 return back();
@@ -300,13 +351,22 @@ class MegaMailer
         }
 
         try {
-            //Recipients
-            $mail->setFrom($be->from_mail, $be->from_name);
+            // Recipients
+            [$alignedFromMail, $alignedFromName, $replyToMail, $replyToName] = $this->resolveAlignedSender(
+                $be->from_mail ?? null,
+                $be->from_name ?? null,
+                $smtpUser,
+                'LaunchShop'
+            );
+            $mail->setFrom($alignedFromMail, $alignedFromName);
+            $mail->addReplyTo($replyToMail, $replyToName);
             $mail->addAddress($data['toMail'], $data['toName']);
             // Content
+            $wrappedBody = Common::wrapEmailBody($data['body'], $data['subject']);
             $mail->isHTML(true);
             $mail->Subject = $data['subject'];
-            $mail->Body    = Common::wrapEmailBody($data['body'], $data['subject']);
+            $mail->Body    = $wrappedBody;
+            $mail->AltBody = $this->buildPlainTextBody($wrappedBody);
             $mail->send();
         } catch (Exception $e) {
             Session::flash('error', $e);
@@ -456,10 +516,18 @@ class MegaMailer
         </html>
         ';
 
+        $smtpHost = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) ? $be->smtp_host : env('MAIL_HOST', 'mail.launchshop.in');
+        $smtpPort = ($be && $be->is_smtp == 1 && !empty($be->smtp_port)) ? $be->smtp_port : env('MAIL_PORT', 465);
+        $smtpEncryption = ($be && $be->is_smtp == 1 && !empty($be->encryption)) ? $be->encryption : env('MAIL_ENCRYPTION', 'ssl');
+        $smtpUser = ($be && $be->is_smtp == 1 && !empty($be->smtp_username)) ? $be->smtp_username : (config('mail.mailers.smtp.username') ?: env('MAIL_USERNAME'));
+        $smtpPass = ($be && $be->is_smtp == 1 && !empty($be->smtp_password)) ? $be->smtp_password : (config('mail.mailers.smtp.password') ?: env('MAIL_PASSWORD'));
+
         $websiteTitle = !empty($bs->website_title) ? $bs->website_title : 'LaunchShop';
-        $fromMail = !empty($be->from_mail) ? $be->from_mail : (config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', 'infosaasreselling@nooryak.in'));
-        $fromName = !empty($be->from_name) ? $be->from_name : (config('mail.from.name') ?: $websiteTitle);
-        $subject = '🎉 Welcome to ' . $websiteTitle . '! Your Store is Ready & Invoice';
+        $rawFromMail = !empty($be->from_mail) ? $be->from_mail : (config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUser));
+        $rawFromName = !empty($be->from_name) ? $be->from_name : (config('mail.from.name') ?: $websiteTitle);
+        [$fromMail, $fromName, $replyToMail, $replyToName] = $this->resolveAlignedSender($rawFromMail, $rawFromName, $smtpUser, $websiteTitle);
+        $subject = 'Welcome to ' . $websiteTitle . ' - Store Ready & Account Details';
+        $plainText = $this->buildPlainTextBody($html);
 
         // Check if DB SMTP is configured, otherwise fallback to .env SMTP
         $useSmtp = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) || !empty(env('MAIL_HOST'));
@@ -467,12 +535,6 @@ class MegaMailer
 
         if ($useSmtp) {
             try {
-                $smtpHost = ($be && $be->is_smtp == 1 && !empty($be->smtp_host)) ? $be->smtp_host : env('MAIL_HOST', 'mail.nooryak.in');
-                $smtpPort = ($be && $be->is_smtp == 1 && !empty($be->smtp_port)) ? $be->smtp_port : env('MAIL_PORT', 465);
-                $smtpEncryption = ($be && $be->is_smtp == 1 && !empty($be->encryption)) ? $be->encryption : env('MAIL_ENCRYPTION', 'ssl');
-                $smtpUser = ($be && $be->is_smtp == 1 && !empty($be->smtp_username)) ? $be->smtp_username : env('MAIL_USERNAME', 'infosaasreselling@nooryak.in');
-                $smtpPass = ($be && $be->is_smtp == 1 && !empty($be->smtp_password)) ? $be->smtp_password : env('MAIL_PASSWORD', 'Admin@nooryak');
-
                 $smtp = [
                     'transport' => 'smtp',
                     'host' => $smtpHost,
@@ -484,21 +546,36 @@ class MegaMailer
                     'auth_mode' => null,
                 ];
                 Config::set('mail.mailers.smtp', $smtp);
+                Config::set('mail.default', 'smtp');
+                Mail::purge('smtp');
 
                 $mailData = [
                     'from_mail' => $fromMail,
                     'from_name' => $fromName,
+                    'reply_to_mail' => $replyToMail,
+                    'reply_to_name' => $replyToName,
                     'toMail' => $user->email,
                     'toName' => $user->first_name ?? $user->fname ?? 'Customer',
                     'subject' => $subject,
-                    'body' => $html
+                    'body' => $html,
+                    'text' => $plainText,
                 ];
 
                 Mail::send([], [], function (Message $message) use ($mailData, $invoiceFileName) {
                     $message->to($mailData['toMail'], $mailData['toName'])
                         ->from($mailData['from_mail'], $mailData['from_name'])
+                        ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
                         ->subject($mailData['subject'])
                         ->html($mailData['body'], 'text/html');
+
+                    if (!empty($mailData['text'])) {
+                        $message->text($mailData['text']);
+                    }
+
+                    try {
+                        $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+                        $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
+                    } catch (\Throwable $headerEx) {}
 
                     if (!empty($invoiceFileName)) {
                         $invPath = public_path('assets/front/invoices/' . $invoiceFileName);
@@ -522,7 +599,7 @@ class MegaMailer
                 $headers = "MIME-Version: 1.0\r\n";
                 $headers .= "Content-type: text/html; charset=UTF-8\r\n";
                 $headers .= "From: " . $fromName . " <" . $fromMail . ">\r\n";
-                $headers .= "Reply-To: " . $fromMail . "\r\n";
+                $headers .= "Reply-To: " . $replyToMail . "\r\n";
                 $headers .= "X-Mailer: PHP/" . phpversion();
 
                 @mail($user->email, $subject, $html, $headers);
@@ -531,6 +608,52 @@ class MegaMailer
                 \Illuminate\Support\Facades\Log::warning('Native mail() fallback failed: ' . $nativeEx->getMessage());
             }
         }
+    }
+
+    /**
+     * Align From header domain with the authenticated SMTP username to satisfy SPF/DKIM/DMARC.
+     */
+    private function resolveAlignedSender(?string $configuredFrom, ?string $configuredName, ?string $smtpUser, string $fallbackName): array
+    {
+        $fromName = trim((string) ($configuredName ?: $fallbackName)) ?: 'LaunchShop';
+        $fromMail = trim((string) $configuredFrom);
+        $smtpUser = trim((string) $smtpUser);
+
+        $replyToMail = filter_var($fromMail, FILTER_VALIDATE_EMAIL) ? $fromMail : $smtpUser;
+        $replyToName = $fromName;
+
+        if (filter_var($smtpUser, FILTER_VALIDATE_EMAIL)) {
+            $smtpDomain = strtolower((string) substr(strrchr($smtpUser, '@'), 1));
+            $fromDomain = filter_var($fromMail, FILTER_VALIDATE_EMAIL)
+                ? strtolower((string) substr(strrchr($fromMail, '@'), 1))
+                : '';
+
+            if ($fromDomain === '' || $fromDomain !== $smtpDomain) {
+                $fromMail = $smtpUser;
+            }
+        }
+
+        if (!filter_var($fromMail, FILTER_VALIDATE_EMAIL)) {
+            $fromMail = config('mail.from.address') ?: 'admin@launchshop.in';
+        }
+        if (!filter_var($replyToMail, FILTER_VALIDATE_EMAIL)) {
+            $replyToMail = $fromMail;
+        }
+
+        return [$fromMail, $fromName, $replyToMail, $replyToName];
+    }
+
+    /**
+     * Generate a clean text/plain version alongside HTML emails to reduce spam classification.
+     */
+    private function buildPlainTextBody(string $html): string
+    {
+        $clean = preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\1>/si', '', $html);
+        $clean = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)[^>]*>/i', "\n", (string) $clean);
+        $plain = html_entity_decode(strip_tags((string) $clean), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $plain = preg_replace("/[ \t]+/", ' ', $plain);
+        $plain = preg_replace("/\n{3,}/", "\n\n", (string) $plain);
+        return trim((string) $plain);
     }
 }
 

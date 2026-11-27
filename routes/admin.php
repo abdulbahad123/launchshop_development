@@ -267,6 +267,7 @@ Route::group(['prefix' => trim((string) config('app.admin_prefix', 'nrk-ctrl-94m
                 Route::post('categories/update', 'Admin\RegisterUserController@categoryUpdate')->name('register.user.category_update');
                 Route::post('categories/delete', 'Admin\RegisterUserController@categoryDelete')->name('register.user.category_delete');
             });
+            Route::get('register/user/check-availability', 'Admin\RegisterUserController@checkAvailability')->name('register.user.check_availability');
             Route::post('register/user/store', 'Admin\RegisterUserController@store')->name('register.user.store');
             Route::post('register/users/ban', 'Admin\RegisterUserController@userban')->name('register.user.ban');
             Route::post('register/users/featured', 'Admin\RegisterUserController@userFeatured')->name('register.user.featured');
