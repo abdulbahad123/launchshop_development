@@ -277,24 +277,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-label">{{ __('Trial') }} <span
-                                            class="text-danger">**</span></label>
-                                    <div class="selectgroup w-100">
-                                        <label class="selectgroup-item">
-                                            <input type="radio" name="is_trial" value="1"
-                                                class="selectgroup-input">
-                                            <span class="selectgroup-button">{{ __('Yes') }}</span>
-                                        </label>
-                                        <label class="selectgroup-item">
-                                            <input type="radio" name="is_trial" value="0"
-                                                class="selectgroup-input" checked>
-                                            <span class="selectgroup-button">{{ __('No') }}</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
+                            <input type="hidden" name="is_trial" value="0">
+                            <input type="hidden" name="trial_days" value="0">
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="">{{ __('Icon') }} <span class="text-danger">**</span></label>
@@ -320,16 +304,6 @@
                                 $d_none = 'none';
                                 $d_block = 'block';
                             @endphp
-                            <div class="col-md-6" id="trial_day" style="display: {{ $d_none }}">
-                                <div class="form-group">
-                                    <label for="trial_days">{{ __('Trial days') }} <span
-                                            class="text-danger">**</span></label>
-                                    <input id="trial_days" type="number" class="form-control" name="trial_days"
-                                        placeholder="{{ __('Enter trial days') }}" value="">
-                                    <p id="errtrial_days" class="mb-0 text-danger em"></p>
-                                    <p class="text-warning">{{ __('999999 count as Unlimited') }}</p>
-                                </div>
-                            </div>
                             <div class="col-md-6"id="post_limit" style="display: {{ $d_none }}">
                                 <div class="form-group">
                                     <label for="post_limit">{{ __('Blog Post Limit') }} <span

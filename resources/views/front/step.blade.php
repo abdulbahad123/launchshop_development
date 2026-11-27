@@ -618,10 +618,7 @@
                                data-title="{{ $pkg->title }}"
                                data-price-val="{{ $pkg->price }}"
                                data-term="{{ __($pkg->term) }}"
-                               data-is-trial="0"
-                               data-trial-days="0"
                                data-price-formatted="{{ format_price($pkg->price) }}"
-                               data-trial-price-formatted=""
                                data-has-subdomain="{{ $pkgHasSubdomain ? 'true' : 'false' }}">
                             <div class="plan-option-header d-flex justify-content-between align-items-center">
                               <div class="d-flex align-items-center" style="gap: 8px;">

@@ -417,50 +417,8 @@
                                             <p id="errstatus" class="mb-0 text-danger em"></p>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="form-label">{{ __('Trial') }} <span
-                                                    class="text-danger">**</span></label>
-                                            <div class="selectgroup w-100">
-                                                <label class="selectgroup-item">
-                                                    <input type="radio" name="is_trial" value="1"
-                                                        class="selectgroup-input"
-                                                        {{ $package->is_trial == 1 ? 'checked' : '' }}>
-                                                    <span class="selectgroup-button">{{ __('Yes') }}</span>
-                                                </label>
-                                                <label class="selectgroup-item">
-                                                    <input type="radio" name="is_trial" value="0"
-                                                        class="selectgroup-input"
-                                                        {{ $package->is_trial == 0 ? 'checked' : '' }}>
-                                                    <span class="selectgroup-button">{{ __('No') }}</span>
-                                                </label>
-                                            </div>
-                                            <p id="errtrial_days" class="mb-0 text-danger em"></p>
-                                        </div>
-                                    </div>
-                                    @if ($package->is_trial == 1)
-                                        <div class="col-md-6" id="trial_day" style="display: {{ $d_block }}">
-                                            <div class="form-group">
-                                                <label for="trial_days_2">{{ __('Trial days') }} <span
-                                                        class="text-danger">**</span></label>
-                                                <input id="trial_days_2" type="number" class="form-control"
-                                                    name="trial_days" placeholder="{{ __('Enter trial days') }}"
-                                                    value="{{ $package->trial_days }}">
-                                                <p class="text-warning">{{ __('999999 count as Unlimited') }}</p>
-                                            </div>
-                                        </div>
-                                    @else
-                                        <div class="col-md-6" id="trial_day" style="display: {{ $d_none }}">
-                                            <div class="form-group">
-                                                <label for="trial_days_1">{{ __('Trial days') }} <span
-                                                        class="text-danger">**</span></label>
-                                                <input id="trial_days_1" type="number" class="form-control"
-                                                    name="trial_days" placeholder="{{ __('Enter trial days') }}"
-                                                    value="{{ $package->trial_days }}">
-                                                <p class="text-warning">{{ __('999999 count as Unlimited') }}</p>
-                                            </div>
-                                        </div>
-                                    @endif
+                                    <input type="hidden" name="is_trial" value="0">
+                                    <input type="hidden" name="trial_days" value="0">
                                     <div class="col-md-12">
                                         <div class="form-group">
                                             <label for="meta_keywords">{{ __('Meta Keywords') }}</label>

@@ -33,7 +33,6 @@ class PackageUpdateRequest extends FormRequest
             'order_limit' => 'required',
             'coupon_limit' => 'nullable|numeric',
             'language_limit' => 'required',
-            'trial_days' => $this->is_trial == "1" ? 'required' : '',
         ];
 
         $features = $this->features;

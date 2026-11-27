@@ -436,7 +436,7 @@
           <div class="mt-auto">
             @if ($hasUsedWelcome)
               <button type="button" class="btn-plan-action" style="background: #e2e8f0; color: #64748b; cursor: not-allowed; border: none; font-size: 13px;" disabled>
-                <i class="fas fa-lock mr-1"></i> {{ __('Trial Used - Upgrade Required') }}
+                <i class="fas fa-lock mr-1"></i> {{ __('Welcome Plan Used - Upgrade Required') }}
               </button>
             @elseif ($isCurrent)
               @if ($package->term != 'lifetime' || (!empty($current_membership) && $current_membership->is_trial == 1))

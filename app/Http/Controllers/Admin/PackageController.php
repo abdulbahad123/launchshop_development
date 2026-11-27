@@ -186,6 +186,10 @@ class PackageController extends Controller
     public function store(PackageStoreRequest $request)
     {
         try {
+            $request->merge([
+                'is_trial' => 0,
+                'trial_days' => 0,
+            ]);
             if (!isset($request->featured)) $request["featured"] = "0";
             $featureList = is_array($request->features) ? $request->features : [];
             $hasAiFeature = in_array('AI Content & Image Generator', $featureList, true);
@@ -198,9 +202,11 @@ class PackageController extends Controller
             }
             $features = json_encode($request->features);
             return DB::transaction(function () use ($request, $features) {
-                Package::create($request->except('features') + [
+                Package::create($request->except('features', 'is_trial', 'trial_days') + [
                     'slug' => make_slug($request->title),
                     'features' => $features,
+                    'is_trial' => 0,
+                    'trial_days' => 0,
                 ]);
                 Session::flash('success', __("Created Successfully"));
                 return "success";
@@ -243,10 +249,10 @@ class PackageController extends Controller
     public function update(PackageUpdateRequest $request)
     {
         try {
-            if (!array_key_exists('is_trial', $request->all())) {
-                $request['is_trial'] = "0";
-                $request['trial_days'] = 0;
-            }
+            $request->merge([
+                'is_trial' => 0,
+                'trial_days' => 0,
+            ]);
             if (!isset($request->featured)) $request["featured"] = "0";
             $featureList = is_array($request->features) ? $request->features : [];
             $hasAiFeature = in_array('AI Content & Image Generator', $featureList, true);
@@ -260,9 +266,11 @@ class PackageController extends Controller
             $features = json_encode($request->features);
             return DB::transaction(function () use ($request, $features) {
                 Package::query()->findOrFail($request->package_id)
-                    ->update($request->except('features') + [
+                    ->update($request->except('features', 'is_trial', 'trial_days') + [
                         'slug' => make_slug($request->title),
                         'features' => $features,
+                        'is_trial' => 0,
+                        'trial_days' => 0,
                     ]);
                 Session::flash('success', __('Updated Successfully'));
                 return "success";

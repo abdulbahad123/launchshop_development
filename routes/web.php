@@ -220,7 +220,6 @@ if (!$isWbHost && !$isWaHost && !$isTenantSubdomain && !$isCustomDomain) {
             Route::post('phonepe/success', 'Payment\PhonePeController@successPayment')->name('membership.phonepe.success');
 
             Route::get('/offline/success', 'Front\CheckoutController@offlineSuccess')->name('membership.offline.success');
-            Route::get('/trial/success', 'Front\CheckoutController@trialSuccess')->name('membership.trial.success');
         });
 
         Route::any('membership/cancel', 'Front\CheckoutController@cancelPayment')->name('membership.cancel');

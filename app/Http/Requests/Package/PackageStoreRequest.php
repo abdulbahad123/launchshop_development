@@ -33,8 +33,7 @@ class PackageStoreRequest extends FormRequest
             'subcategories_limit' => 'required',
             'order_limit' => 'required',
             'coupon_limit' => 'nullable|numeric',
-            'language_limit' => 'required',
-            'trial_days' => 'required_if:is_trial,1'
+            'language_limit' => 'required'
         ];
 
         $features = $this->features;

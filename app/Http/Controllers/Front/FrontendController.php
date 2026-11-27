@@ -605,6 +605,8 @@ class FrontendController extends Controller
 
     public function selectTemplate($status, $id)
     {
+        // Trial signups are permanently disabled; always normalize status to regular billing.
+        $status = 'regular';
         // If the session is a secret/demo login (template admin preview), auto-logout so the
         // visitor can proceed through the purchase registration flow instead of being
         // redirected to the (demo) user dashboard.
@@ -652,6 +654,8 @@ class FrontendController extends Controller
 
     public function step1($status, $id)
     {
+        // Trial signups are permanently disabled; always enforce regular billing.
+        $status = 'regular';
         // Clear phone verification session if it has expired (2 hours / 7200 seconds)
         if (Session::has('phone_verified') && (time() - Session::get('phone_verified_at', 0)) > 7200) {
             Session::forget(['phone_verified', 'verified_phone', 'phone_verified_at']);

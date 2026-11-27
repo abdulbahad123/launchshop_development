@@ -488,9 +488,4 @@ class CheckoutController extends Controller
     {
         return view('front.offline-success');
     }
-
-    public function trialSuccess()
-    {
-        return view('front.trial-success');
-    }
 }

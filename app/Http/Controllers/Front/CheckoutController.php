@@ -775,13 +775,6 @@ class CheckoutController extends Controller
         ]);
     }
 
-    public function trialSuccess()
-    {
-        return view('front.trial-success', [
-            'new_user_username' => session('new_user_username'),
-        ]);
-    }
-
     public function paymentSuccess()
     {
         return view('front.success', [
