@@ -224,7 +224,7 @@
             </div>
             <div class="ls-plan-billing-tag">
               <i class="fas fa-check-circle"></i>
-              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ $isPremium ? __('Free Custom Domain') : __('0% Transaction Fee') }}</span></span>
+              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ __('0% Transaction Fee') }}</span></span>
             </div>
           </div>
         </header>
@@ -399,10 +399,15 @@
       <span class="ls-trust-icon green"><i class="fas fa-shield-alt"></i></span>
       <div class="ls-trust-copy">
         <strong>{{ $trustGuaranteeTitle }}</strong>
-        <a href="{{ Route::has('front.terms-conditions') ? route('front.terms-conditions') : url('/terms-conditions') }}" class="ls-trust-tc-link">
-          <i class="fas fa-info-circle"></i>
-          <span>{{ $trustGuaranteeSub }}</span>
-        </a>
+        <div class="ls-trust-tc-row">
+          @if (stripos($trustGuaranteeSub, 'risk') === false)
+            <span class="ls-trust-risk-text">{{ __('Risk-free,') }}</span>
+          @endif
+          <a href="{{ Route::has('front.terms-conditions') ? route('front.terms-conditions') : url('/terms-conditions') }}" class="ls-trust-tc-link">
+            <i class="fas fa-info-circle"></i>
+            <span>{{ $trustGuaranteeSub }}</span>
+          </a>
+        </div>
       </div>
     </div>
     <div class="ls-trust-item">
