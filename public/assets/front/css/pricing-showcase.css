@@ -64,22 +64,31 @@
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-price-wrap {
-    padding: 10px 12px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 14px;
     gap: 8px;
-    min-height: 66px;
+    min-height: 82px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-price-main {
+    justify-content: center;
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-amount {
-    font-size: 30px;
+    font-size: 32px;
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-amount-custom {
-    font-size: 27px;
+    font-size: 29px;
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-billing-tag {
-    font-size: 10.5px;
-    padding: 4px 9px;
+    font-size: 11px;
+    padding: 4px 10px;
+    justify-content: center;
   }
 
   /* Laptop: display each plan's features in 2 columns (left & right) */
@@ -787,10 +796,20 @@
     margin-bottom: 9px;
   }
 
+  .ls-plan-card .ls-plan-head h3.ls-plan-title,
   .ls-plan-title {
-    font-size: 14.5px;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
     margin-bottom: 4px;
     white-space: normal;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-head h3.ls-plan-title {
+    font-size: 18px !important;
+  }
+
+  .ls-billing-extra {
+    display: none !important;
   }
 
   .ls-plan-summary {

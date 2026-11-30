@@ -182,7 +182,7 @@
             </div>
             <div class="ls-plan-billing-tag">
               <i class="fas fa-check-circle"></i>
-              <span>{{ $isPremium ? __('Yearly Billing · Free Custom Domain') : __('Yearly Billing · 0% Transaction Fee') }}</span>
+              <span>{{ __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ $isPremium ? __('Free Custom Domain') : __('0% Transaction Fee') }}</span></span>
             </div>
           </div>
         </header>
