@@ -1,0 +1,936 @@
+/* ─── LAUNCHSHOP YEARLY PRODUCT-CARD PRICING SHOWCASE ─── */
+.ls-pricing-showcase {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 8px 0 12px;
+  box-sizing: border-box;
+}
+
+.ls-yearly-banner-note {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 28px;
+}
+
+.ls-yearly-banner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff5f2;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.ls-yearly-banner-pill i {
+  color: #ff5a2c;
+}
+
+/* ── Desktop 2-Column Balanced Product Grid ── */
+.ls-plans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.ls-plan-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 22px;
+  padding: 26px 26px 24px;
+  color: #0f172a;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  box-sizing: border-box;
+}
+
+.ls-plan-card > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ls-plan-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.1);
+}
+
+.ls-plan-card.ls-plan-standard {
+  background: linear-gradient(180deg, #fffaf7 0%, #ffffff 34%);
+  border-color: #ff5a2c;
+  box-shadow: 0 14px 36px rgba(255, 90, 44, 0.12);
+}
+
+.ls-plan-card.ls-plan-premium {
+  background: linear-gradient(180deg, #fffdf4 0%, #ffffff 34%);
+  border-color: #f59e0b;
+  box-shadow: 0 14px 36px rgba(245, 158, 11, 0.12);
+}
+
+/* Card Top Row: Brand tag + Tier Pill */
+.ls-plan-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ls-plan-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ls-plan-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  background: #fff1ec;
+  color: #ff5a2c;
+}
+
+.ls-plan-premium .ls-plan-brand-icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.ls-plan-brand-text {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: #475569;
+}
+
+.ls-plan-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.ls-plan-pill-standard {
+  background: #ff5a2c;
+  color: #ffffff;
+}
+
+.ls-plan-pill-premium {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  color: #ffffff;
+}
+
+/* Plan Head: Title, Summary & Prominent Yearly Price */
+.ls-plan-head {
+  margin-bottom: 16px;
+}
+
+.ls-plan-title {
+  margin: 0 0 6px;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
+}
+
+.ls-plan-summary {
+  margin: 0 0 14px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.ls-plan-price-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.ls-plan-standard .ls-plan-price-wrap {
+  background: #fff4ef;
+  border-color: #ffd5c7;
+}
+
+.ls-plan-premium .ls-plan-price-wrap {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.ls-plan-price-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  line-height: 1;
+}
+
+.ls-plan-currency {
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.ls-plan-amount {
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  color: #0f172a;
+}
+
+.ls-plan-period {
+  font-size: 14px;
+  font-weight: 600;
+  color: #64748b;
+  margin-left: 2px;
+}
+
+.ls-plan-billing-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #16a34a;
+}
+
+.ls-plan-premium .ls-plan-billing-tag {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+/* Product Visual Showcase */
+.ls-plan-visual {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ls-plan-standard .ls-plan-visual {
+  background: linear-gradient(135deg, #f8fafc 0%, #fff5f2 100%);
+  border-color: #fed7aa;
+}
+
+.ls-plan-premium .ls-plan-visual {
+  background: linear-gradient(135deg, #f8fafc 0%, #fffbeb 100%);
+  border-color: #fde68a;
+}
+
+.ls-plan-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Included Features Block (Expanded by Default on Desktop) */
+.ls-plan-features-block {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin-bottom: 20px;
+}
+
+.ls-plan-features-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 10px;
+}
+
+.ls-plan-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+
+.ls-plan-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.ls-plan-features li .ls-feat-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.ls-plan-standard .ls-plan-features li .ls-feat-icon {
+  background: #fff0eb;
+  color: #ff5a2c;
+}
+
+.ls-plan-premium .ls-plan-features li .ls-feat-icon {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.ls-plan-features li.feat-disabled {
+  opacity: 0.52;
+}
+
+.ls-plan-features li.feat-disabled .ls-feat-icon {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.ls-plan-features li.feat-disabled span:last-child {
+  text-decoration: line-through;
+  text-decoration-color: #dc2626;
+}
+
+.ls-plan-features li.feat-free-domain-highlight {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+  padding: 4px 8px;
+  color: #047857;
+  font-weight: 700;
+}
+
+.ls-plan-features li.feat-free-domain-highlight .ls-feat-icon {
+  background: #10b981;
+  color: #ffffff;
+}
+
+/* Mobile-only "More Features" button (hidden on Desktop where all features show) */
+.ls-plan-mobile-more-btn {
+  display: none;
+  background: none;
+  border: none;
+  padding: 6px 0 2px;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #16a34a;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+}
+
+.ls-plan-plus-circle {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+}
+
+/* Card Footer: CTA + Trust Pill */
+.ls-plan-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ls-plan-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none !important;
+  color: #ffffff !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-sizing: border-box;
+}
+
+.ls-plan-cta-standard {
+  background: #ff5a2c;
+  box-shadow: 0 8px 20px rgba(255, 90, 44, 0.28);
+}
+
+.ls-plan-cta-standard:hover {
+  background: #e0451a;
+  transform: translateY(-1px);
+}
+
+.ls-plan-cta-premium {
+  background: linear-gradient(135deg, #f59e0b 0%, #ff5a2c 100%);
+  box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3);
+}
+
+.ls-plan-cta-premium:hover {
+  background: linear-gradient(135deg, #d97706 0%, #e0451a 100%);
+  transform: translateY(-1px);
+}
+
+.ls-plan-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #9a3412;
+  text-align: center;
+}
+
+/* ── Enterprise Custom Card (Full Width Below the 2 Plans) ── */
+.ls-enterprise-card {
+  margin-top: 28px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  border: 2px solid #0f172a;
+  border-radius: 22px;
+  padding: 26px 28px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.45fr) minmax(200px, 0.9fr);
+  gap: 24px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.ls-enterprise-card > *,
+.ls-enterprise-head > div {
+  min-width: 0;
+}
+
+.ls-enterprise-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ls-enterprise-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ls-enterprise-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #fff1ec;
+  color: #ff5a2c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.ls-enterprise-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+}
+
+.ls-enterprise-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.ls-enterprise-price {
+  font-size: 28px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+
+.ls-enterprise-note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.ls-enterprise-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.ls-enterprise-features li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #1e293b;
+  font-weight: 500;
+}
+
+.ls-enterprise-features li i {
+  color: #10b981;
+  font-size: 13px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.ls-enterprise-features li.is-domain-highlight {
+  color: #047857;
+  font-weight: 700;
+}
+
+.ls-enterprise-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ls-enterprise-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ls-enterprise-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 16px;
+  border-radius: 12px;
+  border: 2px solid #0f172a;
+  background: #0f172a;
+  color: #ffffff !important;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ls-enterprise-btn:hover {
+  background: #1e293b;
+  transform: translateY(-1px);
+}
+
+.ls-enterprise-wa-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #22c55e;
+  color: #ffffff !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  text-decoration: none !important;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.ls-enterprise-wa-btn:hover {
+  background: #16a34a;
+  transform: scale(1.04);
+}
+
+/* ── Bottom Trust Row ── */
+.ls-pricing-trust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-top: 28px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+  box-sizing: border-box;
+}
+
+.ls-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  padding: 0 12px;
+}
+
+.ls-trust-item:not(:last-child) {
+  border-right: 1.5px solid #e2e8f0;
+}
+
+.ls-trust-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.ls-trust-icon.green  { background: #e6faf2; color: #10b981; }
+.ls-trust-icon.orange { background: #fff3f0; color: #ff5a2c; }
+.ls-trust-icon.purple { background: #f3e8ff; color: #9333ea; }
+
+.ls-trust-copy strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+
+.ls-trust-copy small {
+  display: block;
+  font-size: 11.5px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* ── Tablet Adjustments (768px - 991px) ── */
+@media (max-width: 991.98px) {
+  .ls-plans-grid {
+    gap: 18px;
+  }
+
+  .ls-plan-card {
+    padding: 20px 18px 18px;
+  }
+
+  .ls-plan-features {
+    grid-template-columns: 1fr;
+  }
+
+  .ls-enterprise-card {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 22px 20px;
+  }
+
+  .ls-pricing-trust {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 18px 16px;
+  }
+
+  .ls-trust-item {
+    padding: 0;
+  }
+
+  .ls-trust-item:not(:last-child) {
+    border-right: none;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 14px;
+  }
+
+  /* Clear spacing above sticky mobile bottom nav & floating Call / WhatsApp buttons */
+  .modern-pricing-page-wrapper,
+  #home-pricing-section {
+    padding-bottom: 112px !important;
+  }
+}
+
+/* ── Mobile Compact Layout (<= 767.98px): 2-Column Side-by-Side Product Cards, Zero Clipping ── */
+@media (max-width: 767.98px) {
+  .ls-pricing-showcase {
+    padding: 4px 0 18px;
+    overflow-x: hidden;
+  }
+
+  .ls-yearly-banner-note {
+    margin-bottom: 14px;
+  }
+
+  .ls-yearly-banner-pill {
+    font-size: 11px;
+    padding: 6px 12px;
+    max-width: 100%;
+    box-sizing: border-box;
+    justify-content: center;
+    border-radius: 12px;
+  }
+
+  .ls-plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .ls-plan-card {
+    padding: 12px 9px 11px;
+    border-radius: 15px;
+  }
+
+  .ls-plan-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .ls-plan-brand {
+    max-width: 100%;
+  }
+
+  .ls-plan-brand-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+
+  .ls-plan-brand-text {
+    font-size: 9px;
+    letter-spacing: 0.3px;
+    overflow-wrap: anywhere;
+  }
+
+  .ls-plan-pill {
+    font-size: 8.5px;
+    padding: 3px 7px;
+    letter-spacing: 0.4px;
+  }
+
+  .ls-plan-head {
+    margin-bottom: 9px;
+  }
+
+  .ls-plan-title {
+    font-size: 14.5px;
+    margin-bottom: 4px;
+    white-space: normal;
+  }
+
+  .ls-plan-summary {
+    font-size: 10.5px;
+    line-height: 1.35;
+    margin-bottom: 9px;
+    white-space: normal;
+    overflow: visible;
+    overflow-wrap: break-word;
+  }
+
+  .ls-plan-price-wrap {
+    padding: 7px 8px;
+    border-radius: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ls-plan-currency {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+
+  .ls-plan-amount {
+    font-size: 20px;
+  }
+
+  .ls-plan-period {
+    font-size: 10.5px;
+  }
+
+  .ls-plan-billing-tag {
+    font-size: 9px;
+    padding: 3px 6px;
+    white-space: normal;
+    line-height: 1.25;
+    border-radius: 7px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ls-plan-visual {
+    aspect-ratio: 16 / 10;
+    border-radius: 10px;
+    margin-bottom: 9px;
+  }
+
+  .ls-plan-features-block {
+    margin-bottom: 10px;
+  }
+
+  .ls-plan-features-label {
+    font-size: 9px;
+    margin-bottom: 5px;
+  }
+
+  .ls-plan-features {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  /* Keep mobile compact by showing first 5 features on card and full list in modal */
+  .ls-plan-features li.ls-feat-desktop-extra {
+    display: none;
+  }
+
+  .ls-plan-features li {
+    font-size: 10.5px;
+    line-height: 1.3;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .ls-plan-features li span:last-child {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ls-plan-features li.feat-free-domain-highlight {
+    padding: 3px 5px;
+  }
+
+  .ls-plan-features li .ls-feat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 7.5px;
+    margin-top: 1px;
+  }
+
+  .ls-plan-mobile-more-btn {
+    display: inline-flex;
+    font-size: 11px;
+  }
+
+  .ls-plan-cta {
+    padding: 9px 6px;
+    font-size: 11px;
+    border-radius: 9px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .ls-plan-trust-pill {
+    font-size: 9px;
+    padding: 4px 6px;
+    line-height: 1.25;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ls-enterprise-card {
+    margin-top: 16px;
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+
+  .ls-enterprise-sub {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .ls-enterprise-features {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .ls-enterprise-cta-row {
+    gap: 8px;
+  }
+
+  .ls-enterprise-btn {
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+
+  .ls-enterprise-wa-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ls-pricing-trust {
+    margin-top: 16px;
+  }
+
+  .plan-feats-mobile-box {
+    max-height: 82vh;
+    margin-bottom: 24px;
+  }
+
+  .plan-feats-mobile-list li.ls-feat-desktop-extra {
+    display: flex !important;
+  }
+}
+
+/* Very small phones (<= 359px): single column stack to avoid cramped text */
+@media (max-width: 359.98px) {
+  .ls-plans-grid {
+    grid-template-columns: 1fr;
+  }
+}

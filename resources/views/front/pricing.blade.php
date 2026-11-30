@@ -3,7 +3,7 @@
 @section('custom_title', 'Pricing Plans | Launchshop')
 @section('pagename', 'Pricing Plans')
 
-@section('meta-description', 'Affordable ecommerce plans starting at ₹199/month. Transparent pricing, no hidden costs, 0% transaction fees, and free domain with yearly plans on Launchshop.')
+@section('meta-description', 'Transparent yearly ecommerce plans on Launchshop — Ecom Standard at ₹3,999/year and Ecom Premium at ₹7,999/year with 0% transaction fees and free domain options.')
 @section('meta-keywords', 'launchshop pricing, pricing plans, ecommerce pricing, shopify alternative india, online store plans')
 
 @section('styles')
@@ -53,15 +53,17 @@
 
       <!-- Detailed compare plans section -->
       @php
-        // Task 2: Show ALL plans – Basic (monthly) + Standard (yearly) + Premium (yearly)
+        // Compare ONLY active Yearly plans: Ecom Standard + Ecom Premium (with Enterprise column)
         $comparePackages = collect();
-        $basicPkg = \App\Models\Package::where('status','1')->where('title','Basic')->orderBy('price','asc')->first();
-        if ($basicPkg) $comparePackages->push($basicPkg);
-        $stdPkg = \App\Models\Package::where('status','1')->where('title','Standard')->where('term','yearly')->first();
-        if (!$stdPkg) $stdPkg = \App\Models\Package::where('status','1')->where('title','Standard')->first();
+        $stdPkg = \App\Models\Package::where('status', '1')
+            ->whereRaw('LOWER(term) = ?', ['yearly'])
+            ->whereRaw('LOWER(title) LIKE ?', ['%standard%'])
+            ->first();
         if ($stdPkg) $comparePackages->push($stdPkg);
-        $premPkg = \App\Models\Package::where('status','1')->where('title','Premium')->where('term','yearly')->first();
-        if (!$premPkg) $premPkg = \App\Models\Package::where('status','1')->where('title','Premium')->first();
+        $premPkg = \App\Models\Package::where('status', '1')
+            ->whereRaw('LOWER(term) = ?', ['yearly'])
+            ->whereRaw('LOWER(title) LIKE ?', ['%premium%'])
+            ->first();
         if ($premPkg) $comparePackages->push($premPkg);
 
         // Build comparison rows
@@ -418,28 +420,9 @@
 <script>
   // ── New V2: See More Features toggle per card ──
   function togglePlanFeatures(pkgId, btn) {
-    if (window.innerWidth <= 767 && typeof openMobilePlanFeaturesModal === 'function') {
-      if (openMobilePlanFeaturesModal(pkgId, btn)) return;
-    }
-    var $extra = document.getElementById('extra-' + pkgId);
-    var $txt   = btn.querySelector('.see-more-txt');
-    var $icon  = btn.querySelector('.see-more-icon');
-    if (!$extra) return;
-    if ($extra.classList.contains('open')) {
-      $extra.classList.remove('open');
-      if ($txt) $txt.textContent = 'See More Features';
-      if ($icon) {
-        $icon.className = 'fas fa-arrow-right see-more-icon d-none d-md-inline-block';
-        $icon.style.fontSize = '11px';
+      if (window.innerWidth <= 767 && typeof openMobilePlanFeaturesModal === 'function') {
+        openMobilePlanFeaturesModal(pkgId, btn);
       }
-    } else {
-      $extra.classList.add('open');
-      if ($txt) $txt.textContent = 'See Less Features';
-      if ($icon) {
-        $icon.className = 'fas fa-arrow-up see-more-icon d-none d-md-inline-block';
-        $icon.style.fontSize = '11px';
-      }
-    }
   }
 
   $(document).ready(function() {
@@ -467,28 +450,6 @@
           $toggleBtn.html('Show Less Features <i class="fas fa-chevron-up ms-2"></i>');
         }
       });
-    }
-
-    // Activate Yearly tab if requested via query parameter
-    var urlParams = new URLSearchParams(window.location.search);
-    var term = urlParams.get('term') || window.location.hash.replace('#', '');
-    if (term === 'yearly') {
-      var yearlyTab = document.getElementById('yearly-tab');
-      var yearlyPane = document.getElementById('tab-yearly');
-      if (yearlyTab && yearlyPane) {
-        // Remove active class from other tabs
-        document.querySelectorAll('#pricing-tabs .nav-link').forEach(function(btn) {
-          btn.classList.remove('active');
-          btn.setAttribute('aria-selected', 'false');
-        });
-        document.querySelectorAll('#pricing-tabs-content .tab-pane').forEach(function(pane) {
-          pane.classList.remove('show', 'active');
-        });
-        // Activate yearly
-        yearlyTab.classList.add('active');
-        yearlyTab.setAttribute('aria-selected', 'true');
-        yearlyPane.classList.add('show', 'active');
-      }
     }
 
   });
