@@ -62,7 +62,7 @@
               <div class="col-lg-6">
                 <div class="form-group">
                   <label class="font-weight-bold">{{ __('Price Display Text') }} <span class="text-danger">*</span></label>
-                  <input type="text" name="enterprise_price" class="form-control" value="{{ $customPackage->enterprise_price ?? 'Custom Development' }}" required placeholder="e.g. Custom Development">
+                  <input type="text" name="enterprise_price" class="form-control" value="{{ $customPackage->enterprise_price ?? 'Custom Web Development' }}" required placeholder="e.g. Custom Web Development">
                   <small class="text-muted">{{ __('Displayed in large bold font in place of price amount.') }}</small>
                 </div>
               </div>

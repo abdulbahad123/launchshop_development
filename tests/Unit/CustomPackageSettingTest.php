@@ -11,7 +11,7 @@ class CustomPackageSettingTest extends TestCase
     {
         $defaults = CustomPackageSetting::defaultData();
 
-        $this->assertSame('Custom Development', $defaults['enterprise_price']);
+        $this->assertSame('Custom Web Development', $defaults['enterprise_price']);
         $this->assertSame('Mobile App Development', $defaults['enterprise_billing_note']);
         $this->assertSame('FULL ECOMMERCE', $defaults['enterprise_badge_text']);
         $this->assertSame('RECOMMENDED', $defaults['standard_badge_text']);
@@ -45,3 +45,4 @@ class CustomPackageSettingTest extends TestCase
         }
     }
 }
+

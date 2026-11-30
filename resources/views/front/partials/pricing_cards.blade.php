@@ -300,7 +300,7 @@
             : __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.');
         $entPrice = !empty(trim((string) ($customSetting->enterprise_price ?? '')))
             ? trim($customSetting->enterprise_price)
-            : __('Custom Development');
+            : __('Custom Web Development');
         $entBillingNote = !empty(trim((string) ($customSetting->enterprise_billing_note ?? '')))
             ? trim($customSetting->enterprise_billing_note)
             : __('Mobile App Development');
@@ -348,6 +348,7 @@
               <span class="ls-plan-amount ls-plan-amount-custom">{{ $entPrice }}</span>
             </div>
             <div class="ls-plan-billing-tag">
+              <i class="fas fa-plus"></i>
               <i class="fas fa-mobile-alt"></i>
               <span>{{ $entBillingNote }}</span>
             </div>

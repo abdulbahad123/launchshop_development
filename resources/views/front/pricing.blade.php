@@ -31,7 +31,7 @@
       <!-- Hero Header Section – centered to match reference -->
       <div class="pricing-hero-center" data-aos="fade-up">
         <div class="pricing-eyebrow-badge">SIMPLE, TRANSPARENT PRICING</div>
-        <h1>Choose the <strong>perfect plan</strong> for your business</h1>
+        <h1>Choose the <strong>perfect plan</strong> for your Ecommerce</h1>
         <p class="subtitle font-weight-medium">Launch your store in minutes and scale as your business grows.</p>
       </div>
 

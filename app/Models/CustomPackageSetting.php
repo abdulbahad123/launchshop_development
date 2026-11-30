@@ -69,7 +69,7 @@ class CustomPackageSetting extends Model
             'enterprise_status' => 1,
             'enterprise_title' => 'Enterprise',
             'enterprise_subtitle' => 'Tailored yearly SLA, custom integrations, and dedicated account onboarding.',
-            'enterprise_price' => 'Custom Development',
+            'enterprise_price' => 'Custom Web Development',
             'enterprise_billing_note' => 'Mobile App Development',
             'enterprise_features' => "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support",
             'enterprise_button_text' => 'Talk to Sales',
@@ -111,7 +111,7 @@ class CustomPackageSetting extends Model
                     $table->tinyInteger('enterprise_status')->default(1);
                     $table->string('enterprise_title')->nullable()->default('Enterprise');
                     $table->string('enterprise_subtitle')->nullable()->default('Tailored yearly SLA, custom integrations, and dedicated account onboarding.');
-                    $table->string('enterprise_price')->nullable()->default('Custom Development');
+                    $table->string('enterprise_price')->nullable()->default('Custom Web Development');
                     $table->string('enterprise_billing_note')->nullable()->default('Mobile App Development');
                     $table->text('enterprise_features')->nullable();
                     $table->string('enterprise_button_text')->nullable()->default('Talk to Sales');
@@ -172,12 +172,21 @@ class CustomPackageSetting extends Model
             }
 
             if ($isFirstBadgeUpgrade) {
-                self::whereIn('enterprise_price', ['Custom', ''])
+                self::whereIn('enterprise_price', ['Custom', 'Custom Development', ''])
                     ->orWhereNull('enterprise_price')
-                    ->update(['enterprise_price' => 'Custom Development']);
+                    ->update(['enterprise_price' => 'Custom Web Development']);
                 self::whereIn('enterprise_billing_note', ['Tailored to your needs', 'Tailored Annual Quote', ''])
                     ->orWhereNull('enterprise_billing_note')
                     ->update(['enterprise_billing_note' => 'Mobile App Development']);
+            }
+
+            if (!Schema::hasColumn('custom_package_settings', 'copy_rev')) {
+                Schema::table('custom_package_settings', function (Blueprint $table) {
+                    $table->tinyInteger('copy_rev')->default(1);
+                });
+                self::whereIn('enterprise_price', ['Custom', 'Custom Development', ''])
+                    ->orWhereNull('enterprise_price')
+                    ->update(['enterprise_price' => 'Custom Web Development']);
             }
         } catch (\Throwable $e) {}
     }
