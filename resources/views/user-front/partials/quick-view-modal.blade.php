@@ -220,118 +220,53 @@
       </div>
 
       <div class="product-action">
-        @if (count($product_variations) > 0)
-          @php
-            $seen_qv_variations = [];
-          @endphp
+        @php
+          $resolved_qv_groups = getProductVariantGroups($item_id ?? $product->item_id, $uLang ?? null);
+        @endphp
+        @if (count($resolved_qv_groups) > 0)
           <div class="product-list-group mb-20 variant-groups-container" id="variantListUL" style="display: flex !important; flex-direction: column !important; gap: 18px !important; width: 100% !important;">
-            @foreach ($product_variations as $product_variation)
+            @foreach ($resolved_qv_groups as $group)
               @php
-                $product_variation_content = App\Models\User\ProductVariationContent::where([
-                    ['product_variation_id', $product_variation->id],
-                    ['language_id', $uLang],
-                ])->first();
-
-                if (!$product_variation_content) {
-                    $product_variation_content = App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)->first();
+                $product_variation = $group['variation'];
+                $variantLabel = $group['label'];
+                $isColor = $group['is_color'];
+                $displayHeading = ucfirst($variantLabel);
+                if (!str_starts_with(strtolower($displayHeading), 'select')) {
+                    $displayHeading = __('Select') . ' ' . $displayHeading;
                 }
-
-                $variant_content = null;
-                if ($product_variation_content) {
-                    $variant_content = App\Models\VariantContent::where('id', $product_variation_content->variation_name)->first();
-                }
-
-                $variantLabel = $variant_content ? trim((string) $variant_content->name) : '';
-                if ($variantLabel === '' && $product_variation_content && !empty($product_variation_content->variation_name) && !is_numeric($product_variation_content->variation_name)) {
-                    $variantLabel = trim((string) $product_variation_content->variation_name);
-                }
-
-                $vName = $variantLabel !== '' ? $variantLabel : ('Option ' . $product_variation->id);
-                if (isset($seen_qv_variations[$vName])) {
-                    continue;
-                }
-                $seen_qv_variations[$vName] = true;
-
-                $variant_content_options = App\Models\User\ProductVariantOption::where([
-                    ['product_variation_id', $product_variation->id],
-                ])->get();
               @endphp
-
-              @if ($product_variation_content && count($variant_content_options) > 0)
-                @php
-                  $isColor = in_array(strtolower(trim($variantLabel)), ['color', 'colors', 'colour', 'colours']) 
-                          || str_contains(strtolower($variantLabel), 'color') 
-                          || str_contains(strtolower($variantLabel), 'colour');
-                  $displayHeading = ucfirst($variantLabel);
-                  if (!str_starts_with(strtolower($displayHeading), 'select')) {
-                      $displayHeading = __('Select') . ' ' . $displayHeading;
-                  }
-                @endphp
-                <div class="list-item variant-group-row" data-variant_name="{{ $variantLabel }}" style="display: block !important; width: 100% !important;">
-                  @if ($variantLabel !== '')
-                    <h4 class="list-item-title color-primary mb-2" style="font-weight: 700; font-size: 15px; color: #1e293b;">
-                      {{ $displayHeading }}:
-                    </h4>
-                  @endif
-                  <ul class="variantUL d-flex flex-wrap align-items-center gap-2 mb-2" id="variantUL" style="padding-left:0 !important; list-style:none !important; margin:0 !important;">
-                    @foreach ($variant_content_options as $variant_content_option)
-                      @php
-                        $variant_option_contents = App\Models\User\ProductVariantOptionContent::where([
-                            ['product_variant_option_id', $variant_content_option->id],
-                            ['language_id', $uLang],
-                        ])->first();
-
-                        if (!$variant_option_contents) {
-                            $variant_option_contents = App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)->first();
-                        }
-
-                        $opt_name = '';
-                        $colorHex = null;
-                        if ($variant_option_contents) {
-                            if ($variant_option_contents->option_content) {
-                                $opt_name = $variant_option_contents->option_content->option_name;
-                                if (!empty($variant_option_contents->option_content->color_code)) {
-                                    $colorHex = $variant_option_contents->option_content->color_code;
-                                }
-                            } elseif (!empty($variant_option_contents->option_name)) {
-                                $vContent = App\Models\VariantOptionContent::find($variant_option_contents->option_name);
-                                if ($vContent) {
-                                    $opt_name = $vContent->option_name;
-                                    if (!empty($vContent->color_code)) {
-                                        $colorHex = $vContent->color_code;
-                                    }
-                                } else {
-                                    $opt_name = $variant_option_contents->option_name;
-                                }
-                            }
-                        }
-
-                        $sup_option_content = make_input_name($opt_name);
-                        $id_name = make_input_name($opt_name);
-                        $main_id = $sup_option_content . '_' . $id_name . '_' . $variant_content_option->id;
-                        if (empty($colorHex)) {
-                            $colorHex = ($isColor || !empty(getColorHex($opt_name))) ? getColorHex($opt_name) : null;
-                        }
-                      @endphp
-                      <li class="variant-item-wrap">
-                        <input id="radio_{{ $main_id }}" type="radio"
-                          name="{{ make_input_name($variantLabel !== '' ? $variantLabel : ('option_' . $product_variation->id)) }}[]"
-                          class="{{ $main_id }} product-variant custom-variant-radio"
-                          value="{{ $opt_name }}:{{ currency_converter($variant_content_option->price) }}:{{ $variant_content_option->stock }}:{{ $variant_content_option->id }}:{{ $product_variation->id }}">
-                        @if ($isColor && $colorHex)
-                          <label class="variant-color-swatch" for="radio_{{ $main_id }}" title="{{ $opt_name }}" data-bs-toggle="tooltip">
-                            <span class="color-circle" style="background-color: {{ $colorHex }};"></span>
-                          </label>
-                        @else
-                          <label class="variant-pill-btn" for="radio_{{ $main_id }}">
-                            <span class="variant-text">{{ $opt_name }}</span>
-                          </label>
-                        @endif
-                      </li>
-                    @endforeach
-                  </ul>
-                </div>
-              @endif
+              <div class="list-item variant-group-row" data-variant_name="{{ $variantLabel }}" style="display: block !important; width: 100% !important;">
+                <h4 class="list-item-title color-primary mb-2" style="font-weight: 700; font-size: 15px; color: #1e293b;">
+                  {{ $displayHeading }}:
+                </h4>
+                <ul class="variantUL d-flex flex-wrap align-items-center gap-2 mb-2" id="variantUL" style="padding-left:0 !important; list-style:none !important; margin:0 !important;">
+                  @foreach ($group['options'] as $optItem)
+                    @php
+                      $variant_content_option = $optItem['option'];
+                      $opt_name = $optItem['label'];
+                      $colorHex = $optItem['color_hex'];
+                      $sup_option_content = make_input_name($opt_name);
+                      $id_name = make_input_name($opt_name);
+                      $main_id = $sup_option_content . '_' . $id_name . '_' . $variant_content_option->id;
+                    @endphp
+                    <li class="variant-item-wrap">
+                      <input id="radio_{{ $main_id }}" type="radio"
+                        name="{{ make_input_name($variantLabel) }}[]"
+                        class="{{ $main_id }} product-variant custom-variant-radio"
+                        value="{{ $opt_name }}:{{ currency_converter($variant_content_option->price) }}:{{ $variant_content_option->stock }}:{{ $variant_content_option->id }}:{{ $product_variation->id }}">
+                      @if ($isColor && $colorHex)
+                        <label class="variant-color-swatch" for="radio_{{ $main_id }}" title="{{ $opt_name }}" data-bs-toggle="tooltip">
+                          <span class="color-circle" style="background-color: {{ $colorHex }};"></span>
+                        </label>
+                      @else
+                        <label class="variant-pill-btn" for="radio_{{ $main_id }}">
+                          <span class="variant-text">{{ $opt_name }}</span>
+                        </label>
+                      @endif
+                    </li>
+                  @endforeach
+                </ul>
+              </div>
             @endforeach
           </div>
         @endif

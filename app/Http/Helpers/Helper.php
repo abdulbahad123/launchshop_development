@@ -1949,31 +1949,215 @@ if (!function_exists('paytabInfo')) {
     }
 
 
-    function check_variation($item_id)
+if (!function_exists('resolveProductVariationLabel')) {
+    /**
+     * Resolve a product variation group's display title, ignoring orphaned numeric FK IDs.
+     */
+    function resolveProductVariationLabel($product_variation, $uLang = null)
     {
-        $product_variations = \App\Models\User\ProductVariation::where('item_id', $item_id)->get();
-        if ($product_variations->isEmpty()) {
-            return 0;
+        if (!$product_variation) {
+            return '';
         }
-        $distinct_variations = [];
-        foreach ($product_variations as $pv) {
-            $hasOptions = \App\Models\User\ProductVariantOption::where('product_variation_id', $pv->id)->exists();
-            if (!$hasOptions) {
-                continue;
+
+        $pvc = null;
+        if (!empty($uLang)) {
+            $pvc = \App\Models\User\ProductVariationContent::where([
+                ['product_variation_id', $product_variation->id],
+                ['language_id', $uLang],
+            ])->first();
+        }
+        if (!$pvc) {
+            $pvc = \App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)->first();
+        }
+        if (!$pvc || empty($pvc->variation_name)) {
+            return '';
+        }
+
+        $raw = trim((string) $pvc->variation_name);
+        if ($raw === '') {
+            return '';
+        }
+
+        if (!is_numeric($raw)) {
+            return $raw;
+        }
+
+        $ownerUserId = !empty($product_variation->user_id)
+            ? (int) $product_variation->user_id
+            : (!empty($pvc->user_id) ? (int) $pvc->user_id : null);
+
+        $vc = \App\Models\VariantContent::where('id', (int) $raw)
+            ->when($ownerUserId, function ($q) use ($ownerUserId) {
+                return $q->where('user_id', $ownerUserId);
+            })
+            ->first();
+
+        if (!$vc) {
+            return '';
+        }
+
+        if (!empty($uLang) && (int) $vc->language_id !== (int) $uLang) {
+            $translated = \App\Models\VariantContent::where('variant_id', $vc->variant_id)
+                ->where('language_id', $uLang)
+                ->when($ownerUserId, function ($q) use ($ownerUserId) {
+                    return $q->where('user_id', $ownerUserId);
+                })
+                ->first();
+            if ($translated && trim((string) $translated->name) !== '') {
+                $vc = $translated;
             }
-            $pvc = \App\Models\User\ProductVariationContent::where('product_variation_id', $pv->id)->first();
-            $variantLabel = '';
-            if ($pvc) {
-                $vc = \App\Models\VariantContent::find($pvc->variation_name);
-                $variantLabel = $vc ? trim((string) $vc->name) : '';
-                if ($variantLabel === '' && !empty($pvc->variation_name) && !is_numeric($pvc->variation_name)) {
-                    $variantLabel = trim((string) $pvc->variation_name);
+        }
+
+        return trim((string) $vc->name);
+    }
+}
+
+if (!function_exists('resolveProductVariantOptionData')) {
+    /**
+     * Resolve a product variant option label and optional hex color, skipping orphaned numeric IDs.
+     */
+    function resolveProductVariantOptionData($variant_content_option, $uLang = null, $ownerUserId = null, $isColor = false)
+    {
+        if (!$variant_content_option) {
+            return null;
+        }
+
+        $pvoc = null;
+        if (!empty($uLang)) {
+            $pvoc = \App\Models\User\ProductVariantOptionContent::where([
+                ['product_variant_option_id', $variant_content_option->id],
+                ['language_id', $uLang],
+            ])->first();
+        }
+        if (!$pvoc) {
+            $pvoc = \App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)->first();
+        }
+
+        if (!$pvoc || empty($pvoc->option_name)) {
+            return null;
+        }
+
+        $raw = trim((string) $pvoc->option_name);
+        if ($raw === '') {
+            return null;
+        }
+
+        $optName = '';
+        $colorHex = null;
+
+        if (is_numeric($raw)) {
+            $voc = \App\Models\VariantOptionContent::where('id', (int) $raw)
+                ->when($ownerUserId, function ($q) use ($ownerUserId) {
+                    return $q->where('user_id', $ownerUserId);
+                })
+                ->first();
+
+            if (!$voc) {
+                return null;
+            }
+
+            if (!empty($uLang) && (int) $voc->language_id !== (int) $uLang) {
+                $translated = \App\Models\VariantOptionContent::where('variant_id', $voc->variant_id)
+                    ->where('index_key', $voc->index_key)
+                    ->where('language_id', $uLang)
+                    ->when($ownerUserId, function ($q) use ($ownerUserId) {
+                        return $q->where('user_id', $ownerUserId);
+                    })
+                    ->first();
+                if ($translated && trim((string) $translated->option_name) !== '') {
+                    $voc = $translated;
                 }
             }
-            $key = $variantLabel !== '' ? strtolower($variantLabel) : ('option_' . $pv->id);
-            $distinct_variations[$key] = true;
+
+            $optName = trim((string) $voc->option_name);
+            if (!empty($voc->color_code)) {
+                $colorHex = $voc->color_code;
+            }
+        } else {
+            $optName = $raw;
         }
-        return count($distinct_variations);
+
+        if ($optName === '') {
+            return null;
+        }
+
+        if (empty($colorHex) && function_exists('getColorHex')) {
+            $colorHex = ($isColor || !empty(getColorHex($optName))) ? getColorHex($optName) : null;
+        }
+
+        return [
+            'option' => $variant_content_option,
+            'label' => $optName,
+            'color_hex' => $colorHex,
+        ];
+    }
+}
+
+if (!function_exists('getProductVariantGroups')) {
+    /**
+     * Return deduplicated, valid variation groups and resolved options for an item.
+     */
+    function getProductVariantGroups($item_id, $uLang = null)
+    {
+        if (empty($item_id)) {
+            return [];
+        }
+
+        $product_variations = \App\Models\User\ProductVariation::where('item_id', $item_id)->get();
+        if ($product_variations->isEmpty()) {
+            return [];
+        }
+
+        $groups = [];
+        foreach ($product_variations as $pv) {
+            $variantLabel = resolveProductVariationLabel($pv, $uLang);
+            if ($variantLabel === '') {
+                continue;
+            }
+
+            $dedupKey = strtolower($variantLabel);
+            if (isset($groups[$dedupKey])) {
+                continue;
+            }
+
+            $options = \App\Models\User\ProductVariantOption::where('product_variation_id', $pv->id)->get();
+            if ($options->isEmpty()) {
+                continue;
+            }
+
+            $ownerUserId = !empty($pv->user_id) ? (int) $pv->user_id : null;
+            $lowerLabel = strtolower($variantLabel);
+            $isColor = in_array($lowerLabel, ['color', 'colors', 'colour', 'colours'], true)
+                || str_contains($lowerLabel, 'color')
+                || str_contains($lowerLabel, 'colour');
+
+            $resolvedOptions = [];
+            foreach ($options as $option) {
+                $optData = resolveProductVariantOptionData($option, $uLang, $ownerUserId, $isColor);
+                if ($optData !== null) {
+                    $resolvedOptions[] = $optData;
+                }
+            }
+
+            if (empty($resolvedOptions)) {
+                continue;
+            }
+
+            $groups[$dedupKey] = [
+                'variation' => $pv,
+                'label' => $variantLabel,
+                'is_color' => $isColor,
+                'options' => $resolvedOptions,
+            ];
+        }
+
+        return array_values($groups);
+    }
+}
+
+    function check_variation($item_id)
+    {
+        return count(getProductVariantGroups($item_id));
     }
 }
 
@@ -2024,23 +2208,17 @@ if (!function_exists('flasSaleActive')) {
 if (!function_exists('VariationStock')) {
     function VariationStock($item_id)
     {
-        $product_variations = App\Models\User\ProductVariation::where([
-            ['item_id', $item_id],
-        ])->get();
+        $groups = getProductVariantGroups($item_id);
         $varitaion_stock = [
             'has_variation' => 'no',
             'stock' => 'no'
         ];
-        if (count($product_variations) > 0) {
+        if (!empty($groups)) {
             $varitaion_stock['has_variation'] = 'yes';
             $has_stock = false;
-            foreach ($product_variations as $product_variation) {
-                $product_variation_options = App\Models\User\ProductVariantOption::where(
-                    'product_variation_id',
-                    $product_variation->id,
-                )->get();
-                foreach ($product_variation_options as $product_variation_option) {
-                    if ($product_variation_option->stock > 0) {
+            foreach ($groups as $group) {
+                foreach ($group['options'] as $optItem) {
+                    if ($optItem['option']->stock > 0) {
                         $has_stock = true;
                         break 2;
                     }

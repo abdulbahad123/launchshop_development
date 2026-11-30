@@ -183,74 +183,29 @@
                                 <div class="modal-body">
                                   <div class="row">
                                     @php
-                                      $seen_compare_variations = [];
+                                      $firstCompareVar = $product_variations->first();
+                                      $compareGroups = $firstCompareVar ? getProductVariantGroups($firstCompareVar->item_id, $userCurrentLang->id ?? null) : [];
                                     @endphp
-                                    @foreach ($product_variations as $product_variation)
-                                      @php
-                                        $product_variation_content = App\Models\User\ProductVariationContent::where([
-                                            ['product_variation_id', $product_variation->id],
-                                            ['language_id', $userCurrentLang->id],
-                                        ])->first();
-
-                                        if (!$product_variation_content) {
-                                            $product_variation_content = App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)->first();
-                                        }
-
-                                        $variant_content = null;
-                                        if ($product_variation_content) {
-                                            $variant_content = App\Models\VariantContent::where('id', $product_variation_content->variation_name)->first();
-                                        }
-
-                                        $vName = $variant_content ? $variant_content->name : ('Option ' . $product_variation->id);
-                                        if (isset($seen_compare_variations[$vName])) {
-                                            continue;
-                                        }
-                                        $seen_compare_variations[$vName] = true;
-
-                                        $variant_content_options = App\Models\User\ProductVariantOption::where([
-                                            ['product_variation_id', $product_variation->id],
-                                        ])->get();
-                                      @endphp
-                                      @if ($product_variation_content && count($variant_content_options) > 0)
-                                        <div class="col-lg-6">
-                                          <div class="variation-header">
-                                            <h6 class="title mb-0">{{ @$variant_content->name }}</h6>
-                                            <h6 class="title mb-0">{{ $keywords['Price'] ?? __('Price') }}</h6>
-                                          </div>
-                                          <div class="body">
-                                             @foreach ($variant_content_options as $variant_content_option)
-                                               @php
-                                                 $variant_option_contents = App\Models\User\ProductVariantOptionContent::where(
-                                                     [
-                                                         ['product_variant_option_id', $variant_content_option->id],
-                                                         ['language_id', $userCurrentLang->id],
-                                                     ],
-                                                 )->first();
-
-                                                 if (!$variant_option_contents) {
-                                                     $variant_option_contents = App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)->first();
-                                                 }
-
-                                                 $opt_name = '';
-                                                 if ($variant_option_contents) {
-                                                     if ($variant_option_contents->option_content) {
-                                                         $opt_name = $variant_option_contents->option_content->option_name;
-                                                     } elseif (!empty($variant_option_contents->option_name)) {
-                                                         $vContent = App\Models\VariantOptionContent::find($variant_option_contents->option_name);
-                                                         $opt_name = $vContent ? $vContent->option_name : $variant_option_contents->option_name;
-                                                     }
-                                                 }
-                                               @endphp
-                                               <div class="variation-item">
-                                                 <p>{{ $opt_name }}</p>
-                                                 <p>
-                                                   {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($variant_content_option->price)) }}
-                                                 </p>
-                                               </div>
-                                             @endforeach
-                                          </div>
+                                    @foreach ($compareGroups as $group)
+                                      <div class="col-lg-6">
+                                        <div class="variation-header">
+                                          <h6 class="title mb-0">{{ $group['label'] }}</h6>
+                                          <h6 class="title mb-0">{{ $keywords['Price'] ?? __('Price') }}</h6>
                                         </div>
-                                      @endif
+                                        <div class="body">
+                                          @foreach ($group['options'] as $optItem)
+                                            @php
+                                              $variant_content_option = $optItem['option'];
+                                            @endphp
+                                            <div class="variation-item">
+                                              <p>{{ $optItem['label'] }}</p>
+                                              <p>
+                                                {{ symbolPrice($userCurrentCurr->symbol_position, $userCurrentCurr->symbol, currency_converter($variant_content_option->price)) }}
+                                              </p>
+                                            </div>
+                                          @endforeach
+                                        </div>
+                                      </div>
                                     @endforeach
                                   </div>
                                 </div>

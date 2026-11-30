@@ -4,6 +4,10 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\User\Language;
+use App\Models\User\ProductVariantOption;
+use App\Models\User\ProductVariantOptionContent;
+use App\Models\User\ProductVariation;
+use App\Models\User\ProductVariationContent;
 use App\Models\User\UserItemCategory;
 use App\Models\User\UserItemSubCategory;
 use App\Models\Variant;
@@ -382,26 +386,10 @@ class VariantController extends Controller
     public function delete($id)
     {
         $user_id = Auth::guard('web')->user()->id;
-        $variant = Variant::where('id', $id)->where('user_id', $user_id)->first();
-        if (!$variant) {
-            $variantContent = VariantContent::where('variant_id', $id)->where('user_id', $user_id)->first();
-            if (!$variantContent) {
-                $variantContent = VariantContent::where('id', $id)->where('user_id', $user_id)->first();
-            }
-            if ($variantContent) {
-                $variant = Variant::where('id', $variantContent->variant_id)->first();
-            }
-        }
+        $variant = $this->resolveVariantForUser($id, $user_id);
 
         if ($variant) {
-            VariantContent::where('variant_id', $variant->id)->delete();
-            $variant_options = VariantOption::where('variant_id', $variant->id)->get();
-            foreach ($variant_options as $variant_option) {
-                VariantOptionContent::where('variant_option_id', $variant_option->id)->delete();
-                $variant_option->delete();
-            }
-            VariantOptionContent::where('variant_id', $variant->id)->delete();
-            $variant->delete();
+            $this->deleteVariantRecord($variant, $user_id);
             Session::flash('success', __('Deleted successfully'));
         } else {
             Session::flash('warning', __('Variant not found'));
@@ -417,25 +405,9 @@ class VariantController extends Controller
 
         if (is_array($ids)) {
             foreach ($ids as $id) {
-                $variant = Variant::where('id', $id)->where('user_id', $user_id)->first();
-                if (!$variant) {
-                    $variantContent = VariantContent::where('variant_id', $id)->where('user_id', $user_id)->first();
-                    if (!$variantContent) {
-                        $variantContent = VariantContent::where('id', $id)->where('user_id', $user_id)->first();
-                    }
-                    if ($variantContent) {
-                        $variant = Variant::where('id', $variantContent->variant_id)->first();
-                    }
-                }
+                $variant = $this->resolveVariantForUser($id, $user_id);
                 if ($variant) {
-                    VariantContent::where('variant_id', $variant->id)->delete();
-                    $variant_options = VariantOption::where('variant_id', $variant->id)->get();
-                    foreach ($variant_options as $variant_option) {
-                        VariantOptionContent::where('variant_option_id', $variant_option->id)->delete();
-                        $variant_option->delete();
-                    }
-                    VariantOptionContent::where('variant_id', $variant->id)->delete();
-                    $variant->delete();
+                    $this->deleteVariantRecord($variant, $user_id);
                 }
             }
             Session::flash('success', __('Deleted successfully'));
@@ -445,11 +417,107 @@ class VariantController extends Controller
 
     public function delete_option(Request $request)
     {
-        $options = VariantOptionContent::where('index_key', $request->index)->get();
+        $user_id = Auth::guard('web')->user()->id;
+        $options = VariantOptionContent::where('index_key', $request->index)
+            ->where('user_id', $user_id)
+            ->get();
+
+        $optionContentIds = $options->pluck('id')->all();
         foreach ($options as $option) {
             $option->delete();
         }
+
+        $this->purgeProductVariationLinks($user_id, [], $optionContentIds);
         return 'success';
+    }
+
+    private function resolveVariantForUser($id, $user_id)
+    {
+        $variant = Variant::where('id', $id)->where('user_id', $user_id)->first();
+        if ($variant) {
+            return $variant;
+        }
+
+        $variantContent = VariantContent::where('variant_id', $id)->where('user_id', $user_id)->first();
+        if (!$variantContent) {
+            $variantContent = VariantContent::where('id', $id)->where('user_id', $user_id)->first();
+        }
+
+        return $variantContent
+            ? Variant::where('id', $variantContent->variant_id)->where('user_id', $user_id)->first()
+            : null;
+    }
+
+    private function deleteVariantRecord(Variant $variant, $user_id)
+    {
+        $variantContentIds = VariantContent::where('variant_id', $variant->id)->pluck('id')->all();
+        $variantOptionContentIds = VariantOptionContent::where('variant_id', $variant->id)->pluck('id')->all();
+
+        $this->purgeProductVariationLinks($user_id, $variantContentIds, $variantOptionContentIds);
+
+        VariantContent::where('variant_id', $variant->id)->delete();
+        $variant_options = VariantOption::where('variant_id', $variant->id)->get();
+        foreach ($variant_options as $variant_option) {
+            VariantOptionContent::where('variant_option_id', $variant_option->id)->delete();
+            $variant_option->delete();
+        }
+        VariantOptionContent::where('variant_id', $variant->id)->delete();
+        $variant->delete();
+    }
+
+    /**
+     * Remove dangling item-level variation/option links after a master variant or option is deleted.
+     */
+    private function purgeProductVariationLinks($userId, array $variantContentIds = [], array $variantOptionContentIds = [])
+    {
+        $affectedVariationIds = [];
+        $affectedOptionIds = [];
+
+        if (!empty($variantContentIds)) {
+            $pvcQuery = ProductVariationContent::where('user_id', $userId)
+                ->whereIn('variation_name', $variantContentIds);
+            $affectedVariationIds = array_merge($affectedVariationIds, $pvcQuery->pluck('product_variation_id')->all());
+            $pvcQuery->delete();
+        }
+
+        if (!empty($variantOptionContentIds)) {
+            $userVariationIds = ProductVariation::where('user_id', $userId)->pluck('id')->all();
+            if (!empty($userVariationIds)) {
+                $userOptionIds = ProductVariantOption::whereIn('product_variation_id', $userVariationIds)->pluck('id')->all();
+                if (!empty($userOptionIds)) {
+                    $pvocQuery = ProductVariantOptionContent::whereIn('product_variant_option_id', $userOptionIds)
+                        ->whereIn('option_name', $variantOptionContentIds);
+                    $affectedOptionIds = array_merge($affectedOptionIds, $pvocQuery->pluck('product_variant_option_id')->all());
+                    $pvocQuery->delete();
+                }
+            }
+        }
+
+        foreach (array_unique($affectedVariationIds) as $pvId) {
+            if (!ProductVariationContent::where('product_variation_id', $pvId)->exists()) {
+                $opts = ProductVariantOption::where('product_variation_id', $pvId)->get();
+                foreach ($opts as $opt) {
+                    ProductVariantOptionContent::where('product_variant_option_id', $opt->id)->delete();
+                    $opt->delete();
+                }
+                ProductVariation::where('id', $pvId)->where('user_id', $userId)->delete();
+            }
+        }
+
+        foreach (array_unique($affectedOptionIds) as $pvoId) {
+            $opt = ProductVariantOption::find($pvoId);
+            if (!$opt) {
+                continue;
+            }
+            if (!ProductVariantOptionContent::where('product_variant_option_id', $opt->id)->exists()) {
+                $pvId = $opt->product_variation_id;
+                $opt->delete();
+                if ($pvId && !ProductVariantOption::where('product_variation_id', $pvId)->exists()) {
+                    ProductVariationContent::where('product_variation_id', $pvId)->delete();
+                    ProductVariation::where('id', $pvId)->where('user_id', $userId)->delete();
+                }
+            }
+        }
     }
 
     public function getValidation($user_languages, $request)

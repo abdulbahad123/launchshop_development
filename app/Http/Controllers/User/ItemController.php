@@ -1006,21 +1006,23 @@ class ItemController extends Controller
                         $_variant_options = VariantOptionContent::where('id', $option_name)->select('variant_id', 'index_key')->first();
 
 
-                        foreach ($languages as $language) {
-                            $variation_name = VariantOptionContent::where([['variant_id', $_variant_options->variant_id], ['language_id', $language->id], ['index_key', $_variant_options->index_key]])->select('id', 'language_id', 'option_name')->first();
+                        if ($_variant_options) {
+                            foreach ($languages as $language) {
+                                $variation_name = VariantOptionContent::where([['variant_id', $_variant_options->variant_id], ['language_id', $language->id], ['index_key', $_variant_options->index_key]])->select('id', 'language_id', 'option_name')->first();
 
-                            if ($variation_name !== null) {
-                                $variantOptionContent = ProductVariantOptionContent::where([['product_variant_option_id', intval($variantOption->id)], ['language_id', $language->id]])->first();
+                                if ($variation_name !== null) {
+                                    $variantOptionContent = ProductVariantOptionContent::where([['product_variant_option_id', intval($variantOption->id)], ['language_id', $language->id]])->first();
 
-                                if (is_null($variantOptionContent)) {
-                                    $variantOptionContent = new ProductVariantOptionContent();
+                                    if (is_null($variantOptionContent)) {
+                                        $variantOptionContent = new ProductVariantOptionContent();
+                                    }
+                                    $variantOptionContent->product_variant_option_id = $variantOption->id;
+                                    $variantOptionContent->user_id = $user_id;
+                                    $variantOptionContent->item_id = $item_id;
+                                    $variantOptionContent->language_id = $language->id;
+                                    $variantOptionContent->option_name = $variation_name->id;
+                                    $variantOptionContent->save();
                                 }
-                                $variantOptionContent->product_variant_option_id = $variantOption->id;
-                                $variantOptionContent->user_id = $user_id;
-                                $variantOptionContent->item_id = $item_id;
-                                $variantOptionContent->language_id = $language->id;
-                                $variantOptionContent->option_name = $variation_name->id;
-                                $variantOptionContent->save();
                             }
                         }
                     }
@@ -1035,11 +1037,12 @@ class ItemController extends Controller
 
     public function variationDelete($id)
     {
+        $user_id = Auth::guard('web')->user()->id;
         //get_product_variation first
-        $product_variation = ProductVariation::where('unique_id', $id)->first();
+        $product_variation = ProductVariation::where('unique_id', $id)->where('user_id', $user_id)->first();
         if ($product_variation) {
             //get product varition contents
-            $product_variation_contents = ProductVariationContent::where('product_variation_id', $id)->get();
+            $product_variation_contents = ProductVariationContent::where('product_variation_id', $product_variation->id)->get();
             foreach ($product_variation_contents as $item) {
                 $item->delete();
             }
