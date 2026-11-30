@@ -5,14 +5,18 @@
   $isJewelleryTheme = (!empty($userBs) && $userBs->theme == 'jewellery');
   $isPetTheme = (!empty($userBs) && $userBs->theme == 'pet');
 
-  if ($isUrbanTheme) {
+  $customBreadcrumb = (!is_null($userBe) && !empty($userBe->breadcrumb) && file_exists(public_path('assets/front/img/user/' . $userBe->breadcrumb)))
+    ? asset('assets/front/img/user/' . $userBe->breadcrumb)
+    : null;
+
+  if (!is_null($customBreadcrumb)) {
+    $breadcrumbBgImg = $customBreadcrumb;
+  } elseif ($isUrbanTheme) {
     $breadcrumbBgImg = asset('assets/front/img/shop_banner_bg.png');
   } elseif ($isFashionTheme) {
     $breadcrumbBgImg = asset('assets/front/img/fashion_banner_bg.png');
   } else {
-    $breadcrumbBgImg = (!is_null($userBe) && !empty($userBe->breadcrumb) && file_exists(public_path('assets/front/img/user/' . $userBe->breadcrumb)))
-      ? asset('assets/front/img/user/' . $userBe->breadcrumb)
-      : asset('assets/front/img/default_shop_banner.png');
+    $breadcrumbBgImg = asset('assets/front/img/default_shop_banner.png');
   }
 @endphp
 
@@ -115,10 +119,12 @@
 </style>
 
 <div class="page-title-area header-next" style="background-image: url('{{ $breadcrumbBgImg }}'); background-size: cover; background-position: center center; position: relative;">
-  @if($isUrbanTheme)
-    <div class="page-title-overlay" style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(248, 245, 240, 0.65) 100%); pointer-events: none;"></div>
-  @elseif($isFashionTheme)
-    <div class="page-title-overlay" style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(250, 247, 242, 0.7) 100%); pointer-events: none;"></div>
+  @if(is_null($customBreadcrumb))
+    @if($isUrbanTheme)
+      <div class="page-title-overlay" style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, rgba(248, 245, 240, 0.65) 100%); pointer-events: none;"></div>
+    @elseif($isFashionTheme)
+      <div class="page-title-overlay" style="position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255, 255, 255, 0.5) 0%, rgba(250, 247, 242, 0.7) 100%); pointer-events: none;"></div>
+    @endif
   @endif
   <img class="bg-img" src="{{ $breadcrumbBgImg }}" data-src="{{ $breadcrumbBgImg }}" alt="Banner" style="display:none;">
   <div class="container position-relative" style="z-index: 2;">

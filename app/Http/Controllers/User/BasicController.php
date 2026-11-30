@@ -71,8 +71,10 @@ class BasicController extends Controller
     public function breadcrumb(Request $request)
     {
         $authId = Auth::guard('web')->user()->id;
-        $uLang = Language::where('code', $request->language)->where('user_id', $authId)->first();
-        $userCurrentLang = $uLang->id;
+        $uLang = Language::where('code', $request->language)->where('user_id', $authId)->first()
+            ?: Language::where('user_id', $authId)->where('is_default', 1)->first()
+            ?: Language::where('user_id', $authId)->first();
+        $userCurrentLang = $uLang ? $uLang->id : 0;
 
         $data['breadcrumb'] = BasicExtende::where([['language_id', $userCurrentLang], ['user_id', $authId]])->pluck('breadcrumb')->first();
         $data['u_langs'] = Language::where('user_id', $authId)->get();
@@ -81,35 +83,25 @@ class BasicController extends Controller
 
     public function updatebreadcrumb(Request $request)
     {
-        $img = $request->file('breadcrumb');
-        $allowedExts = array('jpg', 'png', 'jpeg');
-
         $rules = [
             'ai_generated_breadcrumb' => 'nullable|string',
-            'breadcrumb' => [
-                function ($attribute, $value, $fail) use ($img, $allowedExts) {
-                    if (!empty($img)) {
-                        $ext = $img->getClientOriginalExtension();
-                        if (!in_array($ext, $allowedExts)) {
-                            return $fail(__("Only png, jpg, jpeg image is allowed"));
-                        }
-                    }
-                },
-            ],
+            'breadcrumb' => ['nullable', new ImageMimeTypeRule()],
         ];
 
         $request->validate($rules);
 
         $authId = Auth::guard('web')->user()->id;
-        $uLang = Language::where('code', $request->language)->where('user_id', $authId)->first();
-        $userCurrentLang = $uLang->id;
+        $uLang = Language::where('code', $request->language)->where('user_id', $authId)->first()
+            ?: Language::where('user_id', $authId)->where('is_default', 1)->first()
+            ?: Language::where('user_id', $authId)->first();
+        $userCurrentLang = $uLang ? $uLang->id : 0;
 
         $dir = public_path('assets/front/img/user/');
         $bss = BasicExtende::where([['language_id', $userCurrentLang], ['user_id', $authId]])->first();
         $filename = null;
 
         if ($request->hasFile('breadcrumb')) {
-            $filename = Uploader::upload_picture($dir, $img);
+            $filename = Uploader::upload_picture($dir, $request->file('breadcrumb'));
         } elseif (!empty($request->ai_generated_breadcrumb)) {
             $filename = moveAiStorageImageToPublicAssets($request->ai_generated_breadcrumb, $dir);
         }
