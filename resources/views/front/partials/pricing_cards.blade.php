@@ -249,7 +249,15 @@
             ? $customSetting->enterprise_features
             : "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support";
         $entLines = array_values(array_filter(array_map('trim', explode("\n", $entRaw))));
-        $entHref = Route::has('front.contact') ? route('front.contact') : url('/');
+        $entRawPhone = !empty($be->contact_numbers) ? trim(explode(',', $be->contact_numbers)[0]) : '917200770351';
+        $entWaDigits = preg_replace('/[^0-9]/', '', $entRawPhone);
+        if (strlen($entWaDigits) === 10) {
+            $entWaDigits = '91' . $entWaDigits;
+        } elseif ($entWaDigits === '') {
+            $entWaDigits = '917200770351';
+        }
+        $entWaMessage = rawurlencode("Hi LaunchShop team, I want to enquire about the Enterprise Plan (Custom Architecture & Dedicated Support). Please share more details.");
+        $entHref = 'https://wa.me/' . $entWaDigits . '?text=' . $entWaMessage;
       @endphp
       <article class="ls-plan-card ls-plan-enterprise pricing-card-v2 card-enterprise package-enterprise">
         <div class="ls-plan-topbar">
@@ -302,11 +310,11 @@
 
         <footer class="ls-plan-footer">
           <div class="ls-enterprise-cta-row">
-            <a href="{{ $entHref }}" class="ls-plan-cta ls-plan-cta-enterprise">
+            <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-plan-cta ls-plan-cta-enterprise">
               <span>{{ __('Talk to Sales') }}</span>
               <i class="fas fa-arrow-right"></i>
             </a>
-            <a href="https://wa.me/917200770351?text=Hi%2C%20I%20want%20to%20enquire%20about%20the%20Enterprise%20Plan%20for%20LaunchShop." target="_blank" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about Enterprise Plan">
+            <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about Enterprise Plan">
               <i class="fab fa-whatsapp"></i>
             </a>
           </div>
