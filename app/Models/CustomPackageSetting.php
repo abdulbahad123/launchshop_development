@@ -103,6 +103,11 @@ class CustomPackageSetting extends Model
     {
         $rawNum = $this->enterprise_whatsapp_number ?: '917200770351';
         $cleanNum = preg_replace('/[^0-9]/', '', $rawNum);
+        if (strlen($cleanNum) === 10) {
+            $cleanNum = '91' . $cleanNum;
+        } elseif ($cleanNum === '') {
+            $cleanNum = '917200770351';
+        }
         $rawMsg = $this->enterprise_whatsapp_message ?: 'Hi, I want to enquire about the Enterprise Plan for LaunchShop.';
         return 'https://wa.me/' . $cleanNum . '?text=' . rawurlencode($rawMsg);
     }

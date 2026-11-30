@@ -29,6 +29,9 @@
   if ($premiumPkg) {
       $plans->push($premiumPkg);
   }
+  if ($plans->isEmpty()) {
+      $plans = $yearlyActivePkgs->take(2)->values();
+  }
 
   $formatPlanFeatures = function ($package) use ($allFeatures) {
       $pFeatures = json_decode($package->features, true) ?: [];
@@ -134,16 +137,23 @@
   <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }}">
     @foreach ($plans as $package)
       @php
-        $titleKey = strtolower(trim($package->title));
+        $rawPkgTitle = trim((string) ($package->title ?? ''));
+        $titleKey = strtolower($rawPkgTitle);
         $isPremium = str_contains($titleKey, 'premium');
-        $displayTitle = $isPremium ? __('Ecom Premium') : __('Ecom Standard');
+        $displayTitle = $rawPkgTitle !== ''
+            ? (stripos($rawPkgTitle, 'ecom ') === 0 ? __($rawPkgTitle) : 'Ecom ' . __($rawPkgTitle))
+            : ($isPremium ? __('Ecom Premium') : __('Ecom Standard'));
         $defaultPrice = $isPremium ? 7999 : 3999;
         $rawPrice = (is_numeric($package->price) && (float) $package->price > 0) ? (float) $package->price : $defaultPrice;
         $formattedPrice = number_format($rawPrice, 0);
+        $isMonthlyTerm = strtolower((string) ($package->term ?? '')) === 'monthly';
 
-        $planSummary = $isPremium
-            ? __('Best for growing brands needing full customization, automation, and a free domain.')
-            : __('Launch your complete online store with products, checkout, and custom domain support.');
+        $customSummary = trim((string) ($package->meta_description ?? ''));
+        $planSummary = $customSummary !== ''
+            ? $customSummary
+            : ($isPremium
+                ? __('Best for growing brands needing full customization, automation, and a free domain.')
+                : __('Launch your complete online store with products, checkout, and custom domain support.'));
 
         $planVisual = asset('assets/front/img/' . ($isPremium ? 'plan-ecom-premium.webp' : 'plan-ecom-standard.webp'));
         $cardClasses = $isPremium
@@ -178,11 +188,11 @@
           <div class="ls-plan-price-wrap">
             <div class="ls-plan-price-main">
               <span class="ls-plan-currency">{{ $currencySymbol }}</span><span class="ls-plan-amount">{{ $formattedPrice }}</span>
-              <span class="ls-plan-period">/ {{ __('year') }}</span>
+              <span class="ls-plan-period">/ {{ $isMonthlyTerm ? __('month') : __('year') }}</span>
             </div>
             <div class="ls-plan-billing-tag">
               <i class="fas fa-check-circle"></i>
-              <span>{{ __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ $isPremium ? __('Free Custom Domain') : __('0% Transaction Fee') }}</span></span>
+              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ $isPremium ? __('Free Custom Domain') : __('0% Transaction Fee') }}</span></span>
             </div>
           </div>
         </header>
@@ -249,15 +259,37 @@
             ? $customSetting->enterprise_features
             : "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support";
         $entLines = array_values(array_filter(array_map('trim', explode("\n", $entRaw))));
-        $entRawPhone = !empty($be->contact_numbers) ? trim(explode(',', $be->contact_numbers)[0]) : '917200770351';
+
+        $entTitle = !empty(trim((string) ($customSetting->enterprise_title ?? '')))
+            ? trim($customSetting->enterprise_title)
+            : __('Enterprise');
+        $entSubtitle = !empty(trim((string) ($customSetting->enterprise_subtitle ?? '')))
+            ? trim($customSetting->enterprise_subtitle)
+            : __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.');
+        $entPrice = !empty(trim((string) ($customSetting->enterprise_price ?? '')))
+            ? trim($customSetting->enterprise_price)
+            : __('Custom');
+        $entBillingNote = !empty(trim((string) ($customSetting->enterprise_billing_note ?? '')))
+            ? trim($customSetting->enterprise_billing_note)
+            : __('Tailored Annual Quote');
+        $entBtnText = !empty(trim((string) ($customSetting->enterprise_button_text ?? '')))
+            ? trim($customSetting->enterprise_button_text)
+            : __('Talk to Sales');
+
+        $entWaFallbackNum = !empty($be->contact_numbers) ? trim(explode(',', $be->contact_numbers)[0]) : '917200770351';
+        $entRawPhone = !empty(trim((string) ($customSetting->enterprise_whatsapp_number ?? '')))
+            ? trim($customSetting->enterprise_whatsapp_number)
+            : $entWaFallbackNum;
         $entWaDigits = preg_replace('/[^0-9]/', '', $entRawPhone);
         if (strlen($entWaDigits) === 10) {
             $entWaDigits = '91' . $entWaDigits;
         } elseif ($entWaDigits === '') {
             $entWaDigits = '917200770351';
         }
-        $entWaMessage = rawurlencode("Hi LaunchShop team, I want to enquire about the Enterprise Plan (Custom Architecture & Dedicated Support). Please share more details.");
-        $entHref = 'https://wa.me/' . $entWaDigits . '?text=' . $entWaMessage;
+        $entWaRawMsg = !empty(trim((string) ($customSetting->enterprise_whatsapp_message ?? '')))
+            ? trim($customSetting->enterprise_whatsapp_message)
+            : "Hi LaunchShop team, I want to enquire about the " . $entTitle . " Plan (Custom Architecture & Dedicated Support). Please share more details.";
+        $entHref = 'https://wa.me/' . $entWaDigits . '?text=' . rawurlencode($entWaRawMsg);
       @endphp
       <article class="ls-plan-card ls-plan-enterprise pricing-card-v2 card-enterprise package-enterprise">
         <div class="ls-plan-topbar">
@@ -267,20 +299,20 @@
             </span>
             <span class="ls-plan-brand-text">{{ __('CUSTOM SCALE') }}</span>
           </span>
-          <span class="ls-plan-pill ls-plan-pill-enterprise">{{ __('ENTERPRISE') }}</span>
+          <span class="ls-plan-pill ls-plan-pill-enterprise">{{ strtoupper($entTitle) }}</span>
         </div>
 
         <header class="ls-plan-head">
-          <h3 class="ls-plan-title">{{ __('Enterprise') }}</h3>
-          <p class="ls-plan-summary">{{ __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.') }}</p>
+          <h3 class="ls-plan-title">{{ $entTitle }}</h3>
+          <p class="ls-plan-summary">{{ $entSubtitle }}</p>
 
           <div class="ls-plan-price-wrap">
             <div class="ls-plan-price-main">
-              <span class="ls-plan-amount ls-plan-amount-custom">{{ __('Custom') }}</span>
+              <span class="ls-plan-amount ls-plan-amount-custom">{{ $entPrice }}</span>
             </div>
             <div class="ls-plan-billing-tag">
               <i class="fas fa-headset"></i>
-              <span>{{ __('Tailored Annual Quote') }}</span>
+              <span>{{ $entBillingNote }}</span>
             </div>
           </div>
         </header>
@@ -311,10 +343,10 @@
         <footer class="ls-plan-footer">
           <div class="ls-enterprise-cta-row">
             <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-plan-cta ls-plan-cta-enterprise">
-              <span>{{ __('Talk to Sales') }}</span>
+              <span>{{ $entBtnText }}</span>
               <i class="fas fa-arrow-right"></i>
             </a>
-            <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about Enterprise Plan">
+            <a href="{{ $entHref }}" target="_blank" rel="noopener noreferrer" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about {{ $entTitle }} Plan">
               <i class="fab fa-whatsapp"></i>
             </a>
           </div>

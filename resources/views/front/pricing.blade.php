@@ -154,18 +154,21 @@
               <tr>
                 <th style="width: 35%;">Features</th>
                 @foreach ($comparePackages as $pkg)
+                  @php
+                    $pkgCompareName = stripos(trim($pkg->title), 'ecom ') === 0 ? __($pkg->title) : 'Ecom ' . __($pkg->title);
+                  @endphp
                   <th style="text-align: center;" class="{{ strtolower($pkg->title) == 'standard' ? 'highlight-column-header' : '' }}">
                     @if (strtolower($pkg->title) == 'standard')
                       <div class="highlight-wrapper">
-                        <i class="fas fa-star text-orange me-1"></i> Ecom {{ __($pkg->title) }}
+                        <i class="fas fa-star text-orange me-1"></i> {{ $pkgCompareName }}
                       </div>
                     @else
-                      Ecom {{ __($pkg->title) }}
+                      {{ $pkgCompareName }}
                     @endif
                     <div style="font-size:11px;font-weight:600;color:#94a3b8;">{{ strtolower($pkg->term) == 'monthly' ? 'Monthly' : 'Yearly' }}</div>
                   </th>
                 @endforeach
-                <th style="text-align:center;">Enterprise</th>
+                <th style="text-align:center;">{{ \App\Models\CustomPackageSetting::getSettings()->enterprise_title ?: __('Enterprise') }}</th>
               </tr>
             </thead>
             <tbody>
