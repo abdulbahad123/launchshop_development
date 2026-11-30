@@ -1,7 +1,15 @@
 /* ─── LAUNCHSHOP YEARLY PRODUCT-CARD PRICING SHOWCASE ─── */
+@media (min-width: 1200px) {
+  #home-pricing-section .container,
+  .modern-pricing-page-wrapper .container {
+    max-width: 1280px;
+    width: 94%;
+  }
+}
+
 .ls-pricing-showcase {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 8px 0 12px;
   box-sizing: border-box;
@@ -32,13 +40,47 @@
   color: #ff5a2c;
 }
 
-/* ── Desktop 2-Column Balanced Product Grid ── */
+/* ── Laptop / Desktop (min-width: 992px): 3-Column Row (Standard | Premium | Enterprise) ── */
 .ls-plans-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
+  gap: 24px;
   align-items: stretch;
   width: 100%;
+}
+
+@media (min-width: 992px) {
+  .ls-plans-grid.has-enterprise {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-card {
+    padding: 22px 20px 20px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-summary {
+    min-height: 44px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-price-wrap {
+    padding: 10px 12px;
+    gap: 8px;
+    min-height: 66px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-amount {
+    font-size: 30px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-amount-custom {
+    font-size: 27px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-billing-tag {
+    font-size: 10.5px;
+    padding: 4px 9px;
+  }
 }
 
 .ls-plan-card {
@@ -50,7 +92,7 @@
   background: #ffffff;
   border: 2px solid #e2e8f0;
   border-radius: 22px;
-  padding: 26px 26px 24px;
+  padding: 26px 24px 24px;
   color: #0f172a;
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
@@ -79,30 +121,36 @@
   box-shadow: 0 14px 36px rgba(245, 158, 11, 0.12);
 }
 
+.ls-plan-card.ls-plan-enterprise {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 34%);
+  border-color: #0f172a;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+}
+
 /* Card Top Row: Brand tag + Tier Pill */
 .ls-plan-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .ls-plan-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
 .ls-plan-brand-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 14px;
   flex-shrink: 0;
   background: #fff1ec;
   color: #ff5a2c;
@@ -113,8 +161,13 @@
   color: #d97706;
 }
 
+.ls-plan-enterprise .ls-plan-brand-icon {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
 .ls-plan-brand-text {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.7px;
   text-transform: uppercase;
@@ -125,11 +178,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 12px;
+  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.7px;
   text-transform: uppercase;
   white-space: nowrap;
   flex-shrink: 0;
@@ -145,6 +198,11 @@
   color: #ffffff;
 }
 
+.ls-plan-pill-enterprise {
+  background: #0f172a;
+  color: #ffffff;
+}
+
 /* Plan Head: Title, Summary & Prominent Yearly Price */
 .ls-plan-head {
   margin-bottom: 16px;
@@ -152,16 +210,16 @@
 
 .ls-plan-title {
   margin: 0 0 6px;
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 800;
   line-height: 1.2;
   color: #0f172a;
 }
 
 .ls-plan-summary {
-  margin: 0 0 14px;
-  font-size: 14.5px;
-  line-height: 1.5;
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  line-height: 1.48;
   color: #475569;
 }
 
@@ -170,11 +228,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
-  padding: 12px 16px;
+  gap: 8px 10px;
+  padding: 11px 14px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
+  border-radius: 13px;
 }
 
 .ls-plan-standard .ls-plan-price-wrap {
@@ -187,6 +245,11 @@
   border-color: #fde68a;
 }
 
+.ls-plan-enterprise .ls-plan-price-wrap {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
 .ls-plan-price-main {
   display: inline-flex;
   align-items: baseline;
@@ -195,7 +258,7 @@
 }
 
 .ls-plan-currency {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
   color: #0f172a;
   align-self: flex-start;
@@ -203,14 +266,14 @@
 }
 
 .ls-plan-amount {
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 900;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.7px;
   color: #0f172a;
 }
 
 .ls-plan-period {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #64748b;
   margin-left: 2px;
@@ -219,12 +282,12 @@
 .ls-plan-billing-tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #16a34a;
 }
@@ -235,15 +298,20 @@
   color: #15803d;
 }
 
+.ls-plan-enterprise .ls-plan-billing-tag {
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
 /* Product Visual Showcase */
 .ls-plan-visual {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 16px;
+  border-radius: 15px;
   overflow: hidden;
   border: 1px solid #e2e8f0;
   background: #f8fafc;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,6 +327,11 @@
   border-color: #fde68a;
 }
 
+.ls-plan-enterprise .ls-plan-visual {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+  border-color: #cbd5e1;
+}
+
 .ls-plan-visual img {
   width: 100%;
   height: 100%;
@@ -271,16 +344,16 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .ls-plan-features-label {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
   color: #64748b;
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .ls-plan-features {
@@ -288,8 +361,8 @@
   padding: 0;
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 16px;
+  grid-template-columns: 1fr;
+  gap: 7px;
 }
 
 .ls-plan-features li {
@@ -297,7 +370,7 @@
   align-items: flex-start;
   gap: 8px;
   font-size: 13.5px;
-  line-height: 1.4;
+  line-height: 1.38;
   color: #1e293b;
   font-weight: 500;
 }
@@ -324,6 +397,11 @@
 .ls-plan-premium .ls-plan-features li .ls-feat-icon {
   background: #fef3c7;
   color: #d97706;
+}
+
+.ls-plan-enterprise .ls-plan-features li .ls-feat-icon {
+  background: #e6faf2;
+  color: #10b981;
 }
 
 .ls-plan-features li.feat-disabled {
@@ -396,9 +474,9 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
-  padding: 14px 18px;
+  padding: 13px 16px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   text-decoration: none !important;
   color: #ffffff !important;
@@ -426,170 +504,34 @@
   transform: translateY(-1px);
 }
 
-.ls-plan-trust-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 14px;
-  border-radius: 999px;
-  background: #fff7ed;
-  border: 1px solid #fed7aa;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #9a3412;
-  text-align: center;
-}
-
-/* ── Enterprise Custom Card (Full Width Below the 2 Plans) ── */
-.ls-enterprise-card {
-  margin-top: 28px;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  background: #ffffff;
-  border: 2px solid #0f172a;
-  border-radius: 22px;
-  padding: 26px 28px;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.45fr) minmax(200px, 0.9fr);
-  gap: 24px;
-  align-items: center;
-  box-sizing: border-box;
-}
-
-.ls-enterprise-card > *,
-.ls-enterprise-head > div {
-  min-width: 0;
-}
-
-.ls-enterprise-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.ls-enterprise-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.ls-enterprise-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #fff1ec;
-  color: #ff5a2c;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  flex-shrink: 0;
-}
-
-.ls-enterprise-title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.2;
-}
-
-.ls-enterprise-sub {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: #64748b;
-}
-
-.ls-enterprise-price {
-  font-size: 28px;
-  font-weight: 900;
-  color: #0f172a;
-  line-height: 1.15;
-  margin-top: 4px;
-}
-
-.ls-enterprise-note {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #64748b;
-}
-
-.ls-enterprise-features {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 14px;
-}
-
-.ls-enterprise-features li {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  font-size: 13.5px;
-  line-height: 1.35;
-  color: #1e293b;
-  font-weight: 500;
-}
-
-.ls-enterprise-features li i {
-  color: #10b981;
-  font-size: 13px;
-  margin-top: 2px;
-  flex-shrink: 0;
-}
-
-.ls-enterprise-features li.is-domain-highlight {
-  color: #047857;
-  font-weight: 700;
-}
-
-.ls-enterprise-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .ls-enterprise-cta-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  width: 100%;
 }
 
-.ls-enterprise-btn {
+.ls-plan-cta-enterprise {
   flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 13px 16px;
-  border-radius: 12px;
-  border: 2px solid #0f172a;
   background: #0f172a;
-  color: #ffffff !important;
-  font-size: 14.5px;
-  font-weight: 700;
-  text-decoration: none !important;
-  transition: background 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
 }
 
-.ls-enterprise-btn:hover {
+.ls-plan-cta-enterprise:hover {
   background: #1e293b;
   transform: translateY(-1px);
 }
 
 .ls-enterprise-wa-btn {
   width: 48px;
-  height: 48px;
+  height: 46px;
   border-radius: 12px;
   background: #22c55e;
   color: #ffffff !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
+  font-size: 21px;
   text-decoration: none !important;
   flex-shrink: 0;
   transition: background 0.2s ease, transform 0.2s ease;
@@ -598,6 +540,26 @@
 .ls-enterprise-wa-btn:hover {
   background: #16a34a;
   transform: scale(1.04);
+}
+
+.ls-plan-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9a3412;
+  text-align: center;
+}
+
+.ls-plan-enterprise .ls-plan-trust-pill {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
 }
 
 /* ── Bottom Trust Row ── */
@@ -657,9 +619,10 @@
   margin-top: 2px;
 }
 
-/* ── Tablet Adjustments (768px - 991px) ── */
+/* ── Tablet View (768px - 991.98px): 2-Column Standard+Premium + Full-Width Enterprise Below ── */
 @media (max-width: 991.98px) {
   .ls-plans-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
   }
 
@@ -667,14 +630,13 @@
     padding: 20px 18px 18px;
   }
 
-  .ls-plan-features {
-    grid-template-columns: 1fr;
+  .ls-plan-card.ls-plan-enterprise {
+    grid-column: 1 / -1;
   }
 
-  .ls-enterprise-card {
-    grid-template-columns: 1fr;
-    gap: 18px;
-    padding: 22px 20px;
+  .ls-plan-card.ls-plan-enterprise .ls-plan-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
   }
 
   .ls-pricing-trust {
@@ -701,7 +663,7 @@
   }
 }
 
-/* ── Mobile Compact Layout (<= 767.98px): 2-Column Side-by-Side Product Cards, Zero Clipping ── */
+/* ── Mobile View (<= 767.98px): 2-Column Compact Product Cards + Full-Width Enterprise Below ── */
 @media (max-width: 767.98px) {
   .ls-pricing-showcase {
     padding: 4px 0 18px;
@@ -730,6 +692,36 @@
   .ls-plan-card {
     padding: 12px 9px 11px;
     border-radius: 15px;
+  }
+
+  .ls-plan-card.ls-plan-enterprise {
+    grid-column: 1 / -1;
+    margin-top: 8px;
+    padding: 16px 14px;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-topbar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-visual {
+    display: none;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-features {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-features li {
+    font-size: 12.5px;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-cta {
+    padding: 11px 12px;
+    font-size: 13px;
   }
 
   .ls-plan-topbar {
@@ -882,31 +874,6 @@
     line-height: 1.25;
     max-width: 100%;
     box-sizing: border-box;
-  }
-
-  .ls-enterprise-card {
-    margin-top: 16px;
-    padding: 16px 14px;
-    border-radius: 16px;
-  }
-
-  .ls-enterprise-sub {
-    white-space: normal;
-    overflow-wrap: break-word;
-  }
-
-  .ls-enterprise-features {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-
-  .ls-enterprise-cta-row {
-    gap: 8px;
-  }
-
-  .ls-enterprise-btn {
-    padding: 11px 12px;
-    font-size: 13px;
   }
 
   .ls-enterprise-wa-btn {

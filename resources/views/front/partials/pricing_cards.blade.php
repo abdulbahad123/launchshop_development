@@ -1,4 +1,4 @@
-<!-- ─── PRICING SHOWCASE SECTION (YEARLY ONLY) ─── -->
+<!-- ─── PRICING SHOWCASE SECTION (YEARLY PLANS + ENTERPRISE) ─── -->
 @php
   $selectedTemplate = request()->query('template');
   if (!isset($be) || empty($be)) {
@@ -105,7 +105,6 @@
           }
       }
 
-      // Filter and keep included features listed first for clear scannability
       $filtered = array_values(array_filter($formatted, function ($feat) {
           $txt = $feat['text'] ?? '';
           return stripos($txt, 'tawk') === false && stripos($txt, 'language') === false;
@@ -117,6 +116,9 @@
 
       return $filtered;
   };
+
+  $customSetting = \App\Models\CustomPackageSetting::getSettings();
+  $showEnterprise = ($customSetting->enterprise_status ?? 1) == 1;
 @endphp
 
 <section class="ls-pricing-showcase pricing-v2-section" data-aos="fade-up">
@@ -127,8 +129,9 @@
     </span>
   </div>
 
-  <!-- 2-Column Yearly Product Cards -->
-  <div class="ls-plans-grid">
+  <!-- Laptop: 3-Column Row (Ecom Standard | Ecom Premium | Enterprise) -->
+  <!-- Mobile: 2-Column Row (Ecom Standard | Ecom Premium) + Enterprise Full Width Below -->
+  <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }}">
     @foreach ($plans as $package)
       @php
         $titleKey = strtolower(trim($package->title));
@@ -156,7 +159,6 @@
       @endphp
 
       <article class="{{ $cardClasses }}">
-        <!-- Top Brand Tag & Tier Pill -->
         <div class="ls-plan-topbar">
           <span class="ls-plan-brand">
             <span class="ls-plan-brand-icon">
@@ -169,7 +171,6 @@
           </span>
         </div>
 
-        <!-- Title, Summary & Prominent Yearly Price Placement -->
         <header class="ls-plan-head">
           <h3 class="ls-plan-title">{{ $displayTitle }}</h3>
           <p class="ls-plan-summary">{{ $planSummary }}</p>
@@ -186,12 +187,10 @@
           </div>
         </header>
 
-        <!-- Product Preview Image -->
         <div class="ls-plan-visual">
           <img src="{{ $planVisual }}" alt="{{ $displayTitle }} Store Preview" loading="lazy">
         </div>
 
-        <!-- Expanded Features List (All shown on Desktop; compact + popup on Mobile) -->
         <div class="ls-plan-features-block">
           <div class="ls-plan-features-label">{{ __('INCLUDED FEATURES:') }}</div>
           <ul class="ls-plan-features">
@@ -232,7 +231,6 @@
           @endif
         </div>
 
-        <!-- Bottom-Aligned CTA & Trust Pill -->
         <footer class="ls-plan-footer">
           <a href="{{ $ctaHref }}" class="ls-plan-cta {{ $isPremium ? 'ls-plan-cta-premium' : 'ls-plan-cta-standard' }}">
             <span>{{ __('Select') }} {{ $displayTitle }}</span>
@@ -244,62 +242,79 @@
         </footer>
       </article>
     @endforeach
+
+    @if ($showEnterprise)
+      @php
+        $entRaw = !empty($customSetting->enterprise_features)
+            ? $customSetting->enterprise_features
+            : "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support";
+        $entLines = array_values(array_filter(array_map('trim', explode("\n", $entRaw))));
+        $entHref = Route::has('front.contact') ? route('front.contact') : url('/');
+      @endphp
+      <article class="ls-plan-card ls-plan-enterprise pricing-card-v2 card-enterprise package-enterprise">
+        <div class="ls-plan-topbar">
+          <span class="ls-plan-brand">
+            <span class="ls-plan-brand-icon">
+              <i class="fas fa-building"></i>
+            </span>
+            <span class="ls-plan-brand-text">{{ __('CUSTOM SCALE') }}</span>
+          </span>
+          <span class="ls-plan-pill ls-plan-pill-enterprise">{{ __('ENTERPRISE') }}</span>
+        </div>
+
+        <header class="ls-plan-head">
+          <h3 class="ls-plan-title">{{ __('Enterprise') }}</h3>
+          <p class="ls-plan-summary">{{ __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.') }}</p>
+
+          <div class="ls-plan-price-wrap">
+            <div class="ls-plan-price-main">
+              <span class="ls-plan-amount ls-plan-amount-custom">{{ __('Custom') }}</span>
+            </div>
+            <div class="ls-plan-billing-tag">
+              <i class="fas fa-headset"></i>
+              <span>{{ __('Tailored Annual Quote') }}</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="ls-plan-visual">
+          <img src="{{ asset('assets/front/img/plan-ecom-enterprise.webp') }}" alt="{{ __('Enterprise Commerce Control Center') }}" loading="lazy">
+        </div>
+
+        <div class="ls-plan-features-block">
+          <div class="ls-plan-features-label">{{ __('INCLUDED FEATURES:') }}</div>
+          <ul class="ls-plan-features">
+            @foreach ($entLines as $line)
+              @php
+                $isDomainLine = (stripos($line, 'domain') !== false);
+                $lineClean = str_ireplace(['Free .com Domain Every Year', 'Free .in Domain Every Year', 'Free .com Domain', 'Free .in Domain'], 'Free Domain', $line);
+                $lineClean = str_ireplace('Unlimiters Products', 'Unlimited Products', $lineClean);
+              @endphp
+              <li class="{{ $isDomainLine ? 'feat-free-domain-highlight' : '' }}">
+                <span class="ls-feat-icon">
+                  <i class="fas {{ $isDomainLine ? 'fa-globe' : 'fa-check' }}"></i>
+                </span>
+                <span>{{ $lineClean }}</span>
+              </li>
+            @endforeach
+          </ul>
+        </div>
+
+        <footer class="ls-plan-footer">
+          <div class="ls-enterprise-cta-row">
+            <a href="{{ $entHref }}" class="ls-plan-cta ls-plan-cta-enterprise">
+              <span>{{ __('Talk to Sales') }}</span>
+              <i class="fas fa-arrow-right"></i>
+            </a>
+            <a href="https://wa.me/917200770351?text=Hi%2C%20I%20want%20to%20enquire%20about%20the%20Enterprise%20Plan%20for%20LaunchShop." target="_blank" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about Enterprise Plan">
+              <i class="fab fa-whatsapp"></i>
+            </a>
+          </div>
+          <div class="ls-plan-trust-pill">{{ __('Custom Architecture & Dedicated Support') }}</div>
+        </footer>
+      </article>
+    @endif
   </div>
-
-  @php
-    $customSetting = \App\Models\CustomPackageSetting::getSettings();
-    $showEnterprise = ($customSetting->enterprise_status ?? 1) == 1;
-  @endphp
-
-  @if ($showEnterprise)
-    @php
-      $entRaw = !empty($customSetting->enterprise_features)
-          ? $customSetting->enterprise_features
-          : "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support";
-      $entLines = array_values(array_filter(array_map('trim', explode("\n", $entRaw))));
-    @endphp
-    <article class="ls-enterprise-card pricing-card-v2 card-enterprise package-enterprise">
-      <div class="ls-enterprise-intro">
-        <div class="ls-enterprise-head">
-          <div class="ls-enterprise-icon">
-            <i class="fas fa-building"></i>
-          </div>
-          <div>
-            <h3 class="ls-enterprise-title">{{ __('Enterprise') }}</h3>
-            <p class="ls-enterprise-sub">{{ __('Kickstart & scale your custom commerce business.') }}</p>
-          </div>
-        </div>
-        <div class="ls-enterprise-price">{{ __('Custom') }}</div>
-        <div class="ls-enterprise-note">{{ __('Tailored yearly SLA, integrations & dedicated onboarding') }}</div>
-      </div>
-
-      <ul class="ls-enterprise-features">
-        @foreach ($entLines as $line)
-          @php
-            $isDomainLine = (stripos($line, 'domain') !== false);
-            $lineClean = str_ireplace(['Free .com Domain Every Year', 'Free .in Domain Every Year', 'Free .com Domain', 'Free .in Domain'], 'Free Domain', $line);
-            $lineClean = str_ireplace('Unlimiters Products', 'Unlimited Products', $lineClean);
-          @endphp
-          <li class="{{ $isDomainLine ? 'is-domain-highlight' : '' }}">
-            <i class="fas {{ $isDomainLine ? 'fa-globe' : 'fa-check' }}"></i>
-            <span>{{ $lineClean }}</span>
-          </li>
-        @endforeach
-      </ul>
-
-      <div class="ls-enterprise-actions">
-        <div class="ls-enterprise-cta-row">
-          <a href="{{ Route::has('front.contact') ? route('front.contact') : url('/') }}" class="ls-enterprise-btn">
-            {{ __('Talk to Sales') }}
-          </a>
-          <a href="https://wa.me/917200770351?text=Hi%2C%20I%20want%20to%20enquire%20about%20the%20Enterprise%20Plan%20for%20LaunchShop." target="_blank" class="ls-enterprise-wa-btn" aria-label="Chat on WhatsApp about Enterprise Plan">
-            <i class="fab fa-whatsapp"></i>
-          </a>
-        </div>
-        <div class="ls-plan-trust-pill">{{ __('Custom Architecture & Dedicated Support') }}</div>
-      </div>
-    </article>
-  @endif
 
   <!-- Trust Guarantees Row -->
   <div class="ls-pricing-trust">
