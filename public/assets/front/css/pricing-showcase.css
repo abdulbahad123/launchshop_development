@@ -65,12 +65,12 @@
 
   .ls-plans-grid.has-enterprise .ls-plan-price-wrap {
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     text-align: center;
-    padding: 12px 14px;
-    gap: 8px;
-    min-height: 82px;
+    padding: 14px 14px 12px;
+    gap: 10px;
+    min-height: 92px;
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-price-main {
@@ -78,17 +78,40 @@
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-amount {
-    font-size: 32px;
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-currency {
+    font-size: 22px;
+    margin-top: 5px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-period {
+    font-size: 14px;
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-amount-custom {
-    font-size: 29px;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.4px;
   }
 
   .ls-plans-grid.has-enterprise .ls-plan-billing-tag {
-    font-size: 11px;
-    padding: 4px 10px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    padding: 6px 10px;
     justify-content: center;
+  }
+
+  /* Laptop only: make bottom trust badge bigger and flush full-width with no left/right gap */
+  .ls-plans-grid.has-enterprise .ls-plan-trust-pill {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 10px;
   }
 
   /* Laptop: display each plan's features in 2 columns (left & right) */
@@ -184,20 +207,30 @@
   box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
 }
 
-/* Card Top Row: Brand tag + Tier Pill */
+/* Card Top Row: Icon + Package Name on left, Tier Pill on right */
 .ls-plan-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .ls-plan-brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ls-plan-topbar .ls-plan-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #0f172a;
+  overflow-wrap: break-word;
 }
 
 .ls-plan-brand-icon {
@@ -603,11 +636,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 14px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: #fff7ed;
   border: 1px solid #fed7aa;
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #9a3412;
   text-align: center;
@@ -617,6 +650,27 @@
   background: #f1f5f9;
   border-color: #cbd5e1;
   color: #334155;
+}
+
+.ls-trust-tc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ff5a2c !important;
+  text-decoration: none !important;
+  margin-top: 3px;
+  transition: color 0.18s ease;
+}
+
+.ls-trust-tc-link:hover {
+  color: #c2410c !important;
+  text-decoration: underline !important;
+}
+
+.ls-trust-tc-link i {
+  font-size: 12px;
 }
 
 /* ── Bottom Trust Row ── */
@@ -785,6 +839,16 @@
 
   .ls-plan-brand {
     max-width: 100%;
+    gap: 6px;
+  }
+
+  .ls-plan-topbar .ls-plan-title {
+    font-size: 13.5px !important;
+    line-height: 1.2 !important;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-topbar .ls-plan-title {
+    font-size: 17px !important;
   }
 
   .ls-plan-brand-icon {

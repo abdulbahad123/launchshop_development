@@ -122,6 +122,39 @@
 
   $customSetting = \App\Models\CustomPackageSetting::getSettings();
   $showEnterprise = ($customSetting->enterprise_status ?? 1) == 1;
+
+  $standardBadgeText = !empty(trim((string) ($customSetting->standard_badge_text ?? '')))
+      ? trim($customSetting->standard_badge_text)
+      : __('RECOMMENDED');
+  $standardTrustText = !empty(trim((string) ($customSetting->standard_trust_text ?? '')))
+      ? trim($customSetting->standard_trust_text)
+      : __('Trusted by Ecommerce Sellers');
+
+  $premiumBadgeText = !empty(trim((string) ($customSetting->premium_badge_text ?? '')))
+      ? trim($customSetting->premium_badge_text)
+      : __('BEST VALUE');
+  $premiumTrustText = !empty(trim((string) ($customSetting->premium_trust_text ?? '')))
+      ? trim($customSetting->premium_trust_text)
+      : __('Trusted by High-Growth Brands');
+
+  $trustGuaranteeTitle = !empty(trim((string) ($customSetting->trust_guarantee_title ?? '')))
+      ? trim($customSetting->trust_guarantee_title)
+      : __('10-Days Money Back Guarantee');
+  $trustGuaranteeSub = !empty(trim((string) ($customSetting->trust_guarantee_subtext ?? '')))
+      ? trim($customSetting->trust_guarantee_subtext)
+      : __('T&C Applied');
+  $trustBillingTitle = !empty(trim((string) ($customSetting->trust_billing_title ?? '')))
+      ? trim($customSetting->trust_billing_title)
+      : __('Transparent Annual Billing');
+  $trustBillingSub = !empty(trim((string) ($customSetting->trust_billing_subtext ?? '')))
+      ? trim($customSetting->trust_billing_subtext)
+      : __('No hidden charges or transaction fees');
+  $trustSecurityTitle = !empty(trim((string) ($customSetting->trust_security_title ?? '')))
+      ? trim($customSetting->trust_security_title)
+      : __('Secure Checkout');
+  $trustSecuritySub = !empty(trim((string) ($customSetting->trust_security_subtext ?? '')))
+      ? trim($customSetting->trust_security_subtext)
+      : __('Your store and customer data stay protected');
 @endphp
 
 <section class="ls-pricing-showcase pricing-v2-section" data-aos="fade-up">
@@ -174,15 +207,14 @@
             <span class="ls-plan-brand-icon">
               <i class="fas {{ $isPremium ? 'fa-crown' : 'fa-rocket' }}"></i>
             </span>
-            <span class="ls-plan-brand-text">{{ $isPremium ? __('FLAGSHIP SUITE') : __('STORE BUILDER') }}</span>
+            <h3 class="ls-plan-title">{{ $displayTitle }}</h3>
           </span>
           <span class="ls-plan-pill {{ $isPremium ? 'ls-plan-pill-premium' : 'ls-plan-pill-standard' }}">
-            {{ $isPremium ? __('BEST VALUE') : __('RECOMMENDED') }}
+            {{ $isPremium ? $premiumBadgeText : $standardBadgeText }}
           </span>
         </div>
 
         <header class="ls-plan-head">
-          <h3 class="ls-plan-title">{{ $displayTitle }}</h3>
           <p class="ls-plan-summary">{{ $planSummary }}</p>
 
           <div class="ls-plan-price-wrap">
@@ -247,7 +279,7 @@
             <i class="fas fa-arrow-right"></i>
           </a>
           <div class="ls-plan-trust-pill">
-            {{ $isPremium ? __('Trusted by High-Growth Brands') : __('Trusted by Ecommerce Sellers') }}
+            {{ $isPremium ? $premiumTrustText : $standardTrustText }}
           </div>
         </footer>
       </article>
@@ -268,10 +300,16 @@
             : __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.');
         $entPrice = !empty(trim((string) ($customSetting->enterprise_price ?? '')))
             ? trim($customSetting->enterprise_price)
-            : __('Custom');
+            : __('Custom Development');
         $entBillingNote = !empty(trim((string) ($customSetting->enterprise_billing_note ?? '')))
             ? trim($customSetting->enterprise_billing_note)
-            : __('Tailored Annual Quote');
+            : __('Mobile App Development');
+        $entBadgeText = !empty(trim((string) ($customSetting->enterprise_badge_text ?? '')))
+            ? trim($customSetting->enterprise_badge_text)
+            : __('FULL ECOMMERCE');
+        $entTrustText = !empty(trim((string) ($customSetting->enterprise_trust_text ?? '')))
+            ? trim($customSetting->enterprise_trust_text)
+            : __('Custom Architecture & Dedicated Support');
         $entBtnText = !empty(trim((string) ($customSetting->enterprise_button_text ?? '')))
             ? trim($customSetting->enterprise_button_text)
             : __('Talk to Sales');
@@ -297,13 +335,12 @@
             <span class="ls-plan-brand-icon">
               <i class="fas fa-building"></i>
             </span>
-            <span class="ls-plan-brand-text">{{ __('CUSTOM SCALE') }}</span>
+            <h3 class="ls-plan-title">{{ $entTitle }}</h3>
           </span>
-          <span class="ls-plan-pill ls-plan-pill-enterprise">{{ strtoupper($entTitle) }}</span>
+          <span class="ls-plan-pill ls-plan-pill-enterprise">{{ strtoupper($entBadgeText) }}</span>
         </div>
 
         <header class="ls-plan-head">
-          <h3 class="ls-plan-title">{{ $entTitle }}</h3>
           <p class="ls-plan-summary">{{ $entSubtitle }}</p>
 
           <div class="ls-plan-price-wrap">
@@ -311,7 +348,7 @@
               <span class="ls-plan-amount ls-plan-amount-custom">{{ $entPrice }}</span>
             </div>
             <div class="ls-plan-billing-tag">
-              <i class="fas fa-headset"></i>
+              <i class="fas fa-mobile-alt"></i>
               <span>{{ $entBillingNote }}</span>
             </div>
           </div>
@@ -350,7 +387,7 @@
               <i class="fab fa-whatsapp"></i>
             </a>
           </div>
-          <div class="ls-plan-trust-pill">{{ __('Custom Architecture & Dedicated Support') }}</div>
+          <div class="ls-plan-trust-pill">{{ $entTrustText }}</div>
         </footer>
       </article>
     @endif
@@ -361,22 +398,25 @@
     <div class="ls-trust-item">
       <span class="ls-trust-icon green"><i class="fas fa-shield-alt"></i></span>
       <div class="ls-trust-copy">
-        <strong>{{ __('10-Days Money Back Guarantee') }}</strong>
-        <small>{{ __('Risk-free, no questions asked') }}</small>
+        <strong>{{ $trustGuaranteeTitle }}</strong>
+        <a href="{{ Route::has('front.terms-conditions') ? route('front.terms-conditions') : url('/terms-conditions') }}" class="ls-trust-tc-link">
+          <i class="fas fa-info-circle"></i>
+          <span>{{ $trustGuaranteeSub }}</span>
+        </a>
       </div>
     </div>
     <div class="ls-trust-item">
       <span class="ls-trust-icon orange"><i class="fas fa-sync-alt"></i></span>
       <div class="ls-trust-copy">
-        <strong>{{ __('Transparent Annual Billing') }}</strong>
-        <small>{{ __('No hidden charges or transaction fees') }}</small>
+        <strong>{{ $trustBillingTitle }}</strong>
+        <small>{{ $trustBillingSub }}</small>
       </div>
     </div>
     <div class="ls-trust-item">
       <span class="ls-trust-icon purple"><i class="fas fa-lock"></i></span>
       <div class="ls-trust-copy">
-        <strong>{{ __('Secure Checkout') }}</strong>
-        <small>{{ __('Your store and customer data stay protected') }}</small>
+        <strong>{{ $trustSecurityTitle }}</strong>
+        <small>{{ $trustSecuritySub }}</small>
       </div>
     </div>
   </div>

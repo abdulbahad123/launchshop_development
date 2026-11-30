@@ -62,15 +62,30 @@
               <div class="col-lg-6">
                 <div class="form-group">
                   <label class="font-weight-bold">{{ __('Price Display Text') }} <span class="text-danger">*</span></label>
-                  <input type="text" name="enterprise_price" class="form-control" value="{{ $customPackage->enterprise_price ?? 'Custom' }}" required placeholder="e.g. Custom or Contact Us">
+                  <input type="text" name="enterprise_price" class="form-control" value="{{ $customPackage->enterprise_price ?? 'Custom Development' }}" required placeholder="e.g. Custom Development">
                   <small class="text-muted">{{ __('Displayed in large bold font in place of price amount.') }}</small>
                 </div>
               </div>
               <div class="col-lg-6">
                 <div class="form-group">
-                  <label class="font-weight-bold">{{ __('Billing Note / Frequency') }}</label>
-                  <input type="text" name="enterprise_billing_note" class="form-control" value="{{ $customPackage->enterprise_billing_note ?? 'Tailored to your needs' }}" placeholder="e.g. Tailored to your needs">
-                  <small class="text-muted">{{ __('Small note directly below the price text.') }}</small>
+                  <label class="font-weight-bold">{{ __('Billing Note / Short Text') }}</label>
+                  <input type="text" name="enterprise_billing_note" class="form-control" value="{{ $customPackage->enterprise_billing_note ?? 'Mobile App Development' }}" placeholder="e.g. Mobile App Development">
+                  <small class="text-muted">{{ __('Short label shown directly below the price text.') }}</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Enterprise Badge Name (Top-Right Pill)') }}</label>
+                  <input type="text" name="enterprise_badge_text" class="form-control" value="{{ $customPackage->enterprise_badge_text ?? 'FULL ECOMMERCE' }}" placeholder="e.g. FULL ECOMMERCE">
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Enterprise Bottom Trust Badge Text') }}</label>
+                  <input type="text" name="enterprise_trust_text" class="form-control" value="{{ $customPackage->enterprise_trust_text ?? 'Custom Architecture & Dedicated Support' }}" placeholder="e.g. Custom Architecture & Dedicated Support">
                 </div>
               </div>
             </div>
@@ -198,6 +213,80 @@
               </div>
             </div>
 
+          </div>
+        </div>
+
+        {{-- Pricing Plan Badges & Trust Guarantees Section --}}
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-secondary text-white font-weight-bold">
+            <i class="fas fa-award mr-2"></i> {{ __('Pricing Card Badges & Trust Bar Settings') }}
+          </div>
+          <div class="card-body pt-4 pb-4">
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Standard Card Badge Name') }}</label>
+                  <input type="text" name="standard_badge_text" class="form-control" value="{{ $customPackage->standard_badge_text ?? 'RECOMMENDED' }}" placeholder="e.g. RECOMMENDED">
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Standard Bottom Trust Badge Text') }}</label>
+                  <input type="text" name="standard_trust_text" class="form-control" value="{{ $customPackage->standard_trust_text ?? 'Trusted by Ecommerce Sellers' }}" placeholder="e.g. Trusted by Ecommerce Sellers">
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Premium Card Badge Name') }}</label>
+                  <input type="text" name="premium_badge_text" class="form-control" value="{{ $customPackage->premium_badge_text ?? 'BEST VALUE' }}" placeholder="e.g. BEST VALUE">
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Premium Bottom Trust Badge Text') }}</label>
+                  <input type="text" name="premium_trust_text" class="form-control" value="{{ $customPackage->premium_trust_text ?? 'Trusted by High-Growth Brands' }}" placeholder="e.g. Trusted by High-Growth Brands">
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="row">
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Trust Item 1 Title') }}</label>
+                  <input type="text" name="trust_guarantee_title" class="form-control" value="{{ $customPackage->trust_guarantee_title ?? '10-Days Money Back Guarantee' }}" placeholder="10-Days Money Back Guarantee">
+                </div>
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Trust Item 1 Clickable T&C Text') }}</label>
+                  <input type="text" name="trust_guarantee_subtext" class="form-control" value="{{ $customPackage->trust_guarantee_subtext ?? 'T&C Applied' }}" placeholder="T&C Applied">
+                  <small class="text-muted">{{ __('Links directly to the Terms & Conditions page.') }}</small>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Trust Item 2 Title') }}</label>
+                  <input type="text" name="trust_billing_title" class="form-control" value="{{ $customPackage->trust_billing_title ?? 'Transparent Annual Billing' }}" placeholder="Transparent Annual Billing">
+                </div>
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Trust Item 2 Subtext') }}</label>
+                  <input type="text" name="trust_billing_subtext" class="form-control" value="{{ $customPackage->trust_billing_subtext ?? 'No hidden charges or transaction fees' }}" placeholder="No hidden charges or transaction fees">
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Trust Item 3 Title') }}</label>
+                  <input type="text" name="trust_security_title" class="form-control" value="{{ $customPackage->trust_security_title ?? 'Secure Checkout' }}" placeholder="Secure Checkout">
+                </div>
+                <div class="form-group">
+                  <label class="font-weight-bold">{{ __('Trust Item 3 Subtext') }}</label>
+                  <input type="text" name="trust_security_subtext" class="form-control" value="{{ $customPackage->trust_security_subtext ?? 'Your store and customer data stay protected' }}" placeholder="Your store and customer data stay protected">
+                </div>
+              </div>
+            </div>
           </div>
           <div class="card-footer bg-white border-top text-center py-3">
             <button type="submit" class="btn btn-success btn-lg px-5 font-weight-bold shadow-sm">
