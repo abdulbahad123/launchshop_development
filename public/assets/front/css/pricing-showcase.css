@@ -119,6 +119,25 @@
   .ls-plans-grid.has-enterprise .ls-plan-features li.feat-free-domain-highlight {
     padding: 3px 6px;
   }
+
+  /* Enterprise plan: single-column features (one item per line) */
+  .ls-plans-grid.has-enterprise .ls-plan-enterprise .ls-plan-features {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-enterprise .ls-plan-features li {
+    font-size: 13.5px;
+    line-height: 1.4;
+    gap: 8px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-enterprise .ls-plan-features li .ls-feat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+    margin-top: 2px;
+  }
 }
 
 .ls-plan-card {
@@ -670,11 +689,6 @@
 
   .ls-plan-card.ls-plan-enterprise {
     grid-column: 1 / -1;
-  }
-
-  .ls-plan-card.ls-plan-enterprise .ls-plan-features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 16px;
   }
 
   .ls-pricing-trust {
