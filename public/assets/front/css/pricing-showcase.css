@@ -81,6 +81,35 @@
     font-size: 10.5px;
     padding: 4px 9px;
   }
+
+  /* Laptop: display each plan's features in 2 columns (left & right) */
+  .ls-plans-grid.has-enterprise .ls-plan-features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-features li {
+    font-size: 12px;
+    line-height: 1.32;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-features li span:last-child {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-features li .ls-feat-icon {
+    width: 15px;
+    height: 15px;
+    font-size: 7.5px;
+    margin-top: 2px;
+  }
+
+  .ls-plans-grid.has-enterprise .ls-plan-features li.feat-free-domain-highlight {
+    padding: 3px 6px;
+  }
 }
 
 .ls-plan-card {
