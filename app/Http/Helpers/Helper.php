@@ -1861,7 +1861,12 @@ if (!function_exists('detailsUrl')) {
 
         $reservedSubdomains = ['launchshop', 'checkout', 'www', 'app', 'admin', 'websitebuilder', 'website-builder', 'whatsappbulk', 'whatsapp', 'ecombuilder', 'ecom-builder'];
 
-        if (!empty($baseHost) && !empty($username) && !in_array($username, $reservedSubdomains, true)) {
+        // Temporary toggle: open template previews via path (https://domain.com/username) until wildcard SSL is renewed.
+        // Set TEMPLATE_PREVIEW_USE_SUBDOMAIN=true in .env to re-enable subdomain previews.
+        $useSubdomainForTemplates = filter_var(env('TEMPLATE_PREVIEW_USE_SUBDOMAIN', false), FILTER_VALIDATE_BOOLEAN);
+        $isTemplatePreview = is_object($user) && !empty($user->preview_template);
+
+        if ((!$isTemplatePreview || $useSubdomainForTemplates) && !empty($baseHost) && !empty($username) && !in_array($username, $reservedSubdomains, true)) {
             $port = '';
             if (str_contains($httpHost, ':')) {
                 $parts = explode(':', $httpHost, 2);
@@ -1872,7 +1877,7 @@ if (!function_exists('detailsUrl')) {
             return $scheme . '://' . $username . '.' . $baseHost . $port;
         }
 
-        if (!empty($httpHost)) {
+        if (!empty($httpHost) && !in_array($reqHost, ['localhost', '127.0.0.1'], true)) {
             return $scheme . '://' . $httpHost . '/' . $username;
         }
 
