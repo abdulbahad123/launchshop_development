@@ -36,21 +36,10 @@ return [
         'redirect' => '',
     ],
 
-    'sms_otp_driver' => env('SMS_OTP_DRIVER', 'twofactor'),
-
     'twofactor' => [
         'api_key' => env('TWOFACTOR_API_KEY'),
         'template' => env('TWOFACTOR_OTP_TEMPLATE'),
         'base_url' => env('TWOFACTOR_BASE_URL', 'https://2factor.in/API/V1'),
         'international' => env('TWOFACTOR_INTERNATIONAL', false),
-    ],
-
-    'messagecentral' => [
-        'customer_id' => env('MESSAGECENTRAL_CUSTOMER_ID'),
-        'auth_token' => env('MESSAGECENTRAL_AUTH_TOKEN'),
-        'base64_key' => env('MESSAGECENTRAL_BASE64_KEY'),
-        'base_url' => env('MESSAGECENTRAL_BASE_URL', 'https://cpaas.messagecentral.com'),
-        'otp_length' => env('MESSAGECENTRAL_OTP_LENGTH', 6),
-        'international' => env('MESSAGECENTRAL_INTERNATIONAL', true),
     ],
 ];

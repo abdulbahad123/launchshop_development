@@ -23,20 +23,17 @@ class SmsOtpServiceTest extends TestCase
         $app = new Container();
         $app->instance('config', new Repository([
             'services' => [
-                'sms_otp_driver' => 'twofactor',
                 'twofactor' => [
                     'api_key' => 'test-key-123',
                     'template' => 'SignupOtpTpl',
                     'base_url' => 'https://2factor.in/API/V1',
                     'international' => false,
                 ],
-                'messagecentral' => [
-                    'customer_id' => 'C-07TEST',
-                    'auth_token' => 'MC_testtoken',
-                    'base64_key' => '',
-                    'base_url' => 'https://cpaas.messagecentral.com',
-                    'otp_length' => 6,
-                    'international' => true,
+            ],
+            'logging' => [
+                'default' => 'null',
+                'channels' => [
+                    'null' => ['driver' => 'monolog', 'handler' => \Monolog\Handler\NullHandler::class],
                 ],
             ],
         ]));
@@ -64,7 +61,6 @@ class SmsOtpServiceTest extends TestCase
         $localTen = SmsOtpService::formatPhoneForSms('9360157880', '+91');
         $this->assertNull($localTen['error']);
         $this->assertSame('919360157880', $localTen['phone']);
-        $this->assertSame('9360157880', $localTen['mobile']);
 
         $leadingZero = SmsOtpService::formatPhoneForSms('09360157880', '91');
         $this->assertNull($leadingZero['error']);
@@ -77,7 +73,6 @@ class SmsOtpServiceTest extends TestCase
         $withPlus = SmsOtpService::formatPhoneForSms('+919360157880', '+91');
         $this->assertNull($withPlus['error']);
         $this->assertSame('919360157880', $withPlus['phone']);
-        $this->assertSame('9360157880', $withPlus['mobile']);
 
         $usBlocked = SmsOtpService::formatPhoneForSms('5551234567', '+1');
         $this->assertNotNull($usBlocked['error']);
@@ -122,48 +117,5 @@ class SmsOtpServiceTest extends TestCase
 
         $bad = SmsOtpService::verifyOtp('sess-uuid-999', '000000');
         $this->assertFalse($bad['success']);
-    }
-
-    public function testMessageCentralSendVerifyAndLimitReachedErrorSurfacing(): void
-    {
-        Container::getInstance()->make('config')->set('services.sms_otp_driver', 'messagecentral');
-
-        Http::fake([
-            'https://cpaas.messagecentral.com/verification/v3/send*mobileNumber=9360157880*' => Http::response([
-                'responseCode' => 200,
-                'message' => 'SUCCESS',
-                'data' => ['verificationId' => 'mc-verif-101', 'mobileNumber' => '9360157880'],
-            ], 200),
-            'https://cpaas.messagecentral.com/verification/v3/send*mobileNumber=9999999999*' => Http::response([
-                'responseCode' => 800,
-                'message' => 'MAXIMUM_LIMIT_REACHED',
-                'data' => null,
-            ], 400),
-            'https://cpaas.messagecentral.com/verification/v3/validateOtp*verificationId=mc-verif-101&code=654321' => Http::response([
-                'responseCode' => 200,
-                'message' => 'SUCCESS',
-                'data' => ['verificationStatus' => 'VERIFICATION_COMPLETED'],
-            ], 200),
-            'https://cpaas.messagecentral.com/verification/v3/validateOtp*verificationId=mc-verif-101&code=000000' => Http::response([
-                'responseCode' => 702,
-                'message' => 'WRONG_OTP_PROVIDED',
-                'data' => null,
-            ], 400),
-        ]);
-
-        $sent = SmsOtpService::sendOtp('9360157880', '+91');
-        $this->assertTrue($sent['success']);
-        $this->assertSame('mc-verif-101', $sent['session_id']);
-
-        $limitErr = SmsOtpService::sendOtp('9999999999', '+91');
-        $this->assertFalse($limitErr['success']);
-        $this->assertStringContainsString('limit', strtolower($limitErr['message']));
-
-        $verified = SmsOtpService::verifyOtp('mc-verif-101', '654321');
-        $this->assertTrue($verified['success']);
-
-        $mismatch = SmsOtpService::verifyOtp('mc-verif-101', '000000');
-        $this->assertFalse($mismatch['success']);
-        $this->assertStringContainsString('Invalid OTP', $mismatch['message']);
     }
 }
