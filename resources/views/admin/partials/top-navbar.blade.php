@@ -15,6 +15,8 @@
             $adminLogoUrl = asset('assets/front/img/logo.png');
         } elseif (file_exists(public_path('images/logo.png'))) {
             $adminLogoUrl = asset('images/logo.png');
+        } elseif (file_exists(public_path('images/Logo.png'))) {
+            $adminLogoUrl = asset('images/Logo.png');
         }
       @endphp
       @if($adminLogoUrl)

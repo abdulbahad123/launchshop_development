@@ -67,7 +67,7 @@
         "url": "https://launchshop.in/",
         "logo": {
           "@type": "ImageObject",
-          "url": "{{ asset('images/logo.png') }}"
+          "url": "{{ asset('images/Logo.png') }}"
         },
         "sameAs": [
           "https://www.instagram.com/launchshop.in/",
