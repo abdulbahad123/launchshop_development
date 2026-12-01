@@ -537,7 +537,7 @@
                         <img src="{{ asset('images/Logo.png') }}" alt="Logo">
                       </div>
                       <div class="whatsapp-badge-content">
-                        <p class="badge-desc">{{ __('Check Your Whatsapp For Launchshop Verification | Otp Recieve From Nooryak Technologies.') }}</p>
+                        <p class="badge-desc">{{ __('Check Your SMS Messages For LaunchShop Verification | OTP Sent to Your Mobile Number.') }}</p>
                       </div>
                     </div>
                   </div>
@@ -545,7 +545,7 @@
                   <!-- OTP Input Field (hidden initially) -->
                   <div class="form-group mb-20 d-none" id="otp-group">
                     <label id="otp-channel-label" class="form-label font-weight-bold small mb-2" style="color: #475569; display: block; text-align: left;">
-                      {{ __('Enter OTP sent to your Whatsapp Number') }} *
+                      {{ __('Enter OTP sent via SMS to your Mobile Number') }} *
                     </label>
                     <div class="row g-2 align-items-center">
                       <div class="col-8 col-sm-9">
@@ -1019,6 +1019,23 @@
         }, 1000);
       }
 
+      function applyOtpChannelNotice(response) {
+        $('#otp-whatsapp-badge').removeClass('d-none');
+        if (response.channel === 'sms' || response.sms_sent) {
+          $('#otp-channel-label').text(@json(__('Enter OTP sent via SMS to your Mobile Number')) + ' *');
+          $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check your SMS messages for LaunchShop Verification Code.')));
+        } else if (response.channel === 'both' || (response.whatsapp_sent && response.email_sent)) {
+          $('#otp-channel-label').text(@json(__('Enter OTP sent to your WhatsApp or Email')) + ' *');
+          $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check your WhatsApp and Email for LaunchShop Verification Code.')));
+        } else if (response.channel === 'email') {
+          $('#otp-channel-label').text(@json(__('Enter OTP sent to your Email Address')) + ' *');
+          $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Email (Inbox or Spam/Promotions folder) for LaunchShop Verification Code.')));
+        } else {
+          $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
+          $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your WhatsApp for LaunchShop Verification Code.')));
+        }
+      }
+
       $('#btn-send-otp').on('click', function(e) {
         e.preventDefault();
         let nameVal = $('#first_name').val().trim();
@@ -1080,18 +1097,8 @@
           }
           if (response.success) {
             $('#phone-feedback').html('<span class="text-success"><i class="fas fa-check-circle"></i> ' + response.message + '</span>');
-            $('#otp-whatsapp-badge').removeClass('d-none');
+            applyOtpChannelNotice(response);
             $('#otp-group').removeClass('d-none');
-            if (response.channel === 'both' || (response.whatsapp_sent && response.email_sent)) {
-              $('#otp-channel-label').text(@json(__('Enter OTP sent to your WhatsApp or Email')) + ' *');
-              $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check your WhatsApp and Email for LaunchShop Verification Code.')));
-            } else if (response.channel === 'email') {
-              $('#otp-channel-label').text(@json(__('Enter OTP sent to your Email Address')) + ' *');
-              $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Email (Inbox or Spam/Promotions folder) for LaunchShop Verification Code.')));
-            } else {
-              $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
-              $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your WhatsApp for LaunchShop Verification Code.')));
-            }
             $btn.text(@json(__('Sent')));
             startOtpTimer();
           } else {
@@ -1150,17 +1157,7 @@
           }
           if (response.success) {
             $('#phone-feedback').html('<span class="text-success"><i class="fas fa-check-circle"></i> ' + response.message + '</span>');
-            $('#otp-whatsapp-badge').removeClass('d-none');
-            if (response.channel === 'both' || (response.whatsapp_sent && response.email_sent)) {
-              $('#otp-channel-label').text(@json(__('Enter OTP sent to your WhatsApp or Email')) + ' *');
-              $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check your WhatsApp and Email for LaunchShop Verification Code.')));
-            } else if (response.channel === 'email') {
-              $('#otp-channel-label').text(@json(__('Enter OTP sent to your Email Address')) + ' *');
-              $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your Email (Inbox or Spam/Promotions folder) for LaunchShop Verification Code.')));
-            } else {
-              $('#otp-channel-label').text(@json(__('Enter OTP sent to your Whatsapp Number')) + ' *');
-              $('#otp-whatsapp-badge .badge-desc').text(@json(__('Check Your WhatsApp for LaunchShop Verification Code.')));
-            }
+            applyOtpChannelNotice(response);
             startOtpTimer();
           } else {
             $('#phone-feedback').html('<span class="text-danger"><i class="fas fa-times-circle"></i> ' + response.message + '</span>');

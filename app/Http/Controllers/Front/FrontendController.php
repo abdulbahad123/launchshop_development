@@ -404,99 +404,11 @@ class FrontendController extends Controller
         Session::put('otp_email', $email);
 
         // Reset verified status since they are initiating a new verification
-        Session::forget(['phone_verified', 'verified_phone', 'verified_email']);
+        Session::forget(['phone_verified', 'verified_phone', 'verified_email', 'otp_code', 'otp_session_id', 'otp_verify_attempts']);
 
-        // Clean and strip leading zeroes and formatting spaces
-        $rawDigits = preg_replace('/[^0-9]/', '', (string) $request->phone_number);
-        $cleanPhone = ltrim($rawDigits, '0');
-        $cleanCountryCode = preg_replace('/[^0-9]/', '', (string) $countryCode) ?: '91';
-
-        // Construct the full international number for WhatsApp API
-        if (strpos($cleanPhone, $cleanCountryCode) === 0 && strlen($cleanPhone) > 10) {
-            $mobileNo = $cleanPhone;
-        } else {
-            $mobileNo = $cleanCountryCode . $cleanPhone;
-        }
-
-        $otp = rand(100000, 999999);
-        $whatsappSent = false;
-        $productName = 'LaunchShop';
-
-        // 1. Simultaneous Channel 1: WhatsApp Gateway OTP dispatch
-        try {
-            $waResult = \App\Services\WhatsAppNotificationService::sendOtp($mobileNo, $otp, $productName);
-            Log::info("LaunchShop sendOtp WhatsApp result for {$mobileNo}: " . json_encode($waResult));
-            if ($waResult['success'] ?? false) {
-                $whatsappSent = true;
-            }
-        } catch (\Throwable $waEx) {
-            Log::error('WhatsApp OTP Gateway exception: ' . $waEx->getMessage());
-        }
-
-        // Always store OTP session so user can verify without restriction
-        Session::put('otp_code', $otp);
-        Session::put('otp_phone', $phone);
-        Session::put('otp_expires_at', time() + 300);
-        Session::put('otp_email', $email);
-
-        // 2. Simultaneous Channel 2: Email OTP dispatch (Sent simultaneously with WhatsApp)
-        $emailSent = false;
-        try {
-            $be = BE::first();
-            $bs = BS::first();
-            $smtpHost = config('mail.mailers.smtp.host') ?: env('MAIL_HOST', 'mail.launchshop.in');
-            $smtpUser = config('mail.mailers.smtp.username') ?: env('MAIL_USERNAME', 'admin@launchshop.in');
-            $smtpPass = config('mail.mailers.smtp.password') ?: env('MAIL_PASSWORD', '');
-            $smtpPort = (int) (config('mail.mailers.smtp.port') ?: env('MAIL_PORT', 465));
-            $smtpEnc  = config('mail.mailers.smtp.encryption') ?: env('MAIL_ENCRYPTION', 'ssl');
-            $fromMail = config('mail.from.address') ?: env('MAIL_FROM_ADDRESS', $smtpUser);
-            $fromName = config('mail.from.name') ?: $productName;
-
-            if ($be && $be->is_smtp == 1) {
-                if (!empty($be->smtp_host) && !str_contains($be->smtp_host, 'metroshop.in') && !str_contains($be->smtp_host, 'nooryak.in') && !str_contains($be->smtp_host, 'saasreselling.com')) {
-                    $smtpHost = $be->smtp_host;
-                }
-                if (!empty($be->smtp_username) && !str_contains($be->smtp_username, 'metroshop.in') && !str_contains($be->smtp_username, 'nooryak.in') && !str_contains($be->smtp_username, 'saasreselling.com')) {
-                    $smtpUser = $be->smtp_username;
-                }
-                if (!empty($be->smtp_password) && !str_contains((string) $be->smtp_username, 'nooryak.in') && !str_contains((string) $be->smtp_username, 'saasreselling.com')) {
-                    $smtpPass = $be->smtp_password;
-                }
-                if (!empty($be->smtp_port)) {
-                    $smtpPort = (int) $be->smtp_port;
-                }
-                if (!empty($be->encryption)) {
-                    $smtpEnc = $be->encryption;
-                }
-                if (!empty($be->from_mail) && !str_contains($be->from_mail, 'metroshop.in') && !str_contains($be->from_mail, 'nooryak.in') && !str_contains($be->from_mail, 'saasreselling.com')) {
-                    $fromMail = $be->from_mail;
-                }
-                if (!empty($be->from_name)) {
-                    $fromName = $be->from_name;
-                }
-            }
-
-            $otpBody = "<p style=\"font-size:15px;color:#334155;margin:0 0 10px 0;\">Your OTP verification code is <b style=\"font-size:22px;color:#ff6f61;letter-spacing:1px;\">" . $otp . "</b> for <b>" . htmlspecialchars($productName) . "</b>.</p>"
-                . "<p style=\"font-size:13px;color:#64748b;margin:0;\">Valid for <b>5 minutes</b>. Please do not share it with anyone.</p>";
-
-            $mailData = [
-                'smtp_status'   => 1,
-                'smtp_host'     => $smtpHost,
-                'smtp_username' => $smtpUser,
-                'smtp_password' => $smtpPass,
-                'encryption'    => $smtpEnc,
-                'smtp_port'     => $smtpPort,
-                'from_mail'     => $fromMail,
-                'from_name'     => $fromName,
-                'recipient'     => $email,
-                'subject'       => "Your OTP Verification Code - " . $productName,
-                'body'          => $otpBody,
-            ];
-            Config::set('mail.default', 'smtp');
-            $emailSent = (bool) BasicMailer::sendMail($mailData);
-        } catch (\Throwable $mailEx) {
-            Log::error('OTP Email send failed: ' . $mailEx->getMessage());
-        }
+        // Send signup OTP strictly via 2Factor SMS (no WhatsApp or Email OTP)
+        $smsResult = \App\Services\SmsOtpService::sendOtp((string) $request->phone_number, (string) $countryCode);
+        $mobileNo = $smsResult['phone'] ?: ((preg_replace('/[^0-9]/', '', (string) $countryCode) ?: '91') . ltrim(preg_replace('/[^0-9]/', '', (string) $request->phone_number), '0'));
 
         // Save / update phone lead in DB for admin visibility
         try {
@@ -506,31 +418,29 @@ class FrontendController extends Controller
             Log::warning('VerifiedPhoneLead save failed: ' . $leadEx->getMessage());
         }
 
-        if ($whatsappSent && $emailSent) {
-            $msg = __('OTP sent successfully to both your WhatsApp (+:number) and Email (:email)!', ['number' => $mobileNo, 'email' => $email]);
-            $channel = 'both';
-        } elseif ($whatsappSent) {
-            $msg = __('OTP sent successfully to your WhatsApp (+:number)!', ['number' => $mobileNo]);
-            $channel = 'whatsapp';
-        } elseif ($emailSent) {
-            $msg = __('OTP sent successfully to your Email address (:email)!', ['email' => $email]);
-            $channel = 'email';
-        } else {
+        if (!($smsResult['success'] ?? false) || empty($smsResult['session_id'])) {
             return response()->json([
                 'success' => false,
-                'message' => __('Unable to deliver OTP via WhatsApp or Email right now. Please check your WhatsApp gateway connection or try again.'),
-                'channel' => 'none',
+                'message' => $smsResult['message'] ?? __('Unable to deliver OTP via SMS right now. Please try again.'),
+                'channel' => 'sms',
+                'sms_sent' => false,
                 'whatsapp_sent' => false,
                 'email_sent' => false,
             ]);
         }
 
+        Session::put('otp_session_id', $smsResult['session_id']);
+        Session::put('otp_phone', $phone);
+        Session::put('otp_expires_at', time() + 300);
+        Session::put('otp_email', $email);
+
         return response()->json([
             'success' => true,
-            'message' => $msg,
-            'channel' => $channel,
-            'whatsapp_sent' => $whatsappSent,
-            'email_sent' => $emailSent
+            'message' => $smsResult['message'],
+            'channel' => 'sms',
+            'sms_sent' => true,
+            'whatsapp_sent' => false,
+            'email_sent' => false,
         ]);
     }
 
@@ -544,11 +454,11 @@ class FrontendController extends Controller
         $otp = $request->otp;
         $phone = ltrim($request->phone_number, '0');
 
-        $sessionOtp = Session::get('otp_code');
+        $sessionId = Session::get('otp_session_id');
         $sessionPhone = Session::get('otp_phone');
         $sessionExpiresAt = Session::get('otp_expires_at');
 
-        if (!$sessionOtp || !$sessionPhone || !$sessionExpiresAt) {
+        if (!$sessionId || !$sessionPhone || !$sessionExpiresAt) {
             return response()->json([
                 'success' => false,
                 'message' => __('No OTP request found. Please request a new OTP.')
@@ -565,34 +475,37 @@ class FrontendController extends Controller
         $cleanPhone = preg_replace('/[^0-9]/', '', $phone);
         $cleanSessionPhone = preg_replace('/[^0-9]/', '', $sessionPhone);
 
-        if (hash_equals((string) $sessionOtp, (string) $otp) && strlen($cleanSessionPhone) >= 10 && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
-            Session::forget('otp_verify_attempts');
-            Session::put('phone_verified', true);
-            Session::put('verified_phone', $phone);
-            Session::put('verified_email', Session::get('otp_email'));
-            Session::put('phone_verified_at', time());
+        if (strlen($cleanSessionPhone) >= 10 && substr($cleanPhone, -10) === substr($cleanSessionPhone, -10)) {
+            $verifyResult = \App\Services\SmsOtpService::verifyOtp((string) $sessionId, (string) $otp);
+            if ($verifyResult['success'] ?? false) {
+                Session::forget('otp_verify_attempts');
+                Session::put('phone_verified', true);
+                Session::put('verified_phone', $phone);
+                Session::put('verified_email', Session::get('otp_email'));
+                Session::put('phone_verified_at', time());
 
-            // Mark lead as verified in DB
-            try {
-                $cleanPhoneDigits = preg_replace('/[^0-9]/', '', $phone);
-                \App\Models\VerifiedPhoneLead::where('phone', 'like', '%' . $cleanPhoneDigits)->update([
-                    'is_verified' => true
+                // Mark lead as verified in DB
+                try {
+                    $cleanPhoneDigits = preg_replace('/[^0-9]/', '', $phone);
+                    \App\Models\VerifiedPhoneLead::where('phone', 'like', '%' . $cleanPhoneDigits)->update([
+                        'is_verified' => true
+                    ]);
+                } catch (\Exception $leadEx) {
+                    Log::warning('VerifiedPhoneLead verify mark failed: ' . $leadEx->getMessage());
+                }
+
+                Session::forget(['otp_code', 'otp_session_id', 'otp_phone', 'otp_expires_at']);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => __('Phone number verified successfully!')
                 ]);
-            } catch (\Exception $leadEx) {
-                Log::warning('VerifiedPhoneLead verify mark failed: ' . $leadEx->getMessage());
             }
-
-            Session::forget(['otp_code', 'otp_phone', 'otp_expires_at']);
-
-            return response()->json([
-                'success' => true,
-                'message' => __('Phone number and email verified successfully!')
-            ]);
         }
 
         $attempts = (int) Session::get('otp_verify_attempts', 0) + 1;
         if ($attempts >= 5) {
-            Session::forget(['otp_code', 'otp_phone', 'otp_expires_at', 'otp_verify_attempts']);
+            Session::forget(['otp_code', 'otp_session_id', 'otp_phone', 'otp_expires_at', 'otp_verify_attempts']);
             return response()->json([
                 'success' => false,
                 'message' => __('Too many failed OTP attempts. Please request a new OTP.')
@@ -602,7 +515,7 @@ class FrontendController extends Controller
 
         return response()->json([
             'success' => false,
-            'message' => __('Invalid OTP. Please try again.')
+            'message' => isset($verifyResult) ? ($verifyResult['message'] ?? __('Invalid OTP. Please try again.')) : __('Invalid OTP. Please try again.')
         ], 400);
     }
 
