@@ -35,11 +35,4 @@ return [
         'client_secret' => '',
         'redirect' => '',
     ],
-
-    'twofactor' => [
-        'api_key' => env('TWOFACTOR_API_KEY'),
-        'template' => env('TWOFACTOR_OTP_TEMPLATE'),
-        'base_url' => env('TWOFACTOR_BASE_URL', 'https://2factor.in/API/V1'),
-        'international' => env('TWOFACTOR_INTERNATIONAL', false),
-    ],
 ];
