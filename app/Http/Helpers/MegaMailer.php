@@ -125,10 +125,6 @@ class MegaMailer
                     'timeout' => 15,
                     'auth_mode' => null,
                 ];
-                Config::set('mail.mailers.smtp', $smtp);
-                Config::set('mail.default', 'smtp');
-                Mail::purge('smtp');
-
                 $mailData = [];
                 $mailData['from_mail'] = $fromMail;
                 $mailData['from_name'] = $fromName;
@@ -143,28 +139,30 @@ class MegaMailer
                     $mailData['membership_invoice'] = $data['membership_invoice'];
                 }
 
-                Mail::send([], [], function (Message $message) use ($mailData) {
-                    $message->to($mailData['toMail'], $mailData['toName'])
-                        ->from($mailData['from_mail'], $mailData['from_name'])
-                        ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
-                        ->subject($mailData['subject'])
-                        ->html($mailData['body'], 'utf-8');
+                BasicMailer::dispatchSmtpWithCertFallback($smtp, function () use ($mailData) {
+                    Mail::send([], [], function (Message $message) use ($mailData) {
+                        $message->to($mailData['toMail'], $mailData['toName'])
+                            ->from($mailData['from_mail'], $mailData['from_name'])
+                            ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
+                            ->subject($mailData['subject'])
+                            ->html($mailData['body'], 'utf-8');
 
-                    if (!empty($mailData['text'])) {
-                        $message->text($mailData['text'], 'utf-8');
-                    }
-
-                    try {
-                        $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
-                        $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
-                    } catch (\Throwable $headerEx) {}
-
-                    if (array_key_exists('membership_invoice', $mailData) && !empty($mailData['membership_invoice'])) {
-                        $filePath = public_path('assets/front/invoices/') . $mailData['membership_invoice'];
-                        if (file_exists($filePath)) {
-                            $message->attach($filePath);
+                        if (!empty($mailData['text'])) {
+                            $message->text($mailData['text'], 'utf-8');
                         }
-                    }
+
+                        try {
+                            $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+                            $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
+                        } catch (\Throwable $headerEx) {}
+
+                        if (array_key_exists('membership_invoice', $mailData) && !empty($mailData['membership_invoice'])) {
+                            $filePath = public_path('assets/front/invoices/') . $mailData['membership_invoice'];
+                            if (file_exists($filePath)) {
+                                $message->attach($filePath);
+                            }
+                        }
+                    });
                 });
                 $adminMailSent = true;
             } catch (\Throwable $e) {
@@ -545,10 +543,6 @@ class MegaMailer
                     'timeout' => 15,
                     'auth_mode' => null,
                 ];
-                Config::set('mail.mailers.smtp', $smtp);
-                Config::set('mail.default', 'smtp');
-                Mail::purge('smtp');
-
                 $mailData = [
                     'from_mail' => $fromMail,
                     'from_name' => $fromName,
@@ -561,31 +555,33 @@ class MegaMailer
                     'text' => $plainText,
                 ];
 
-                Mail::send([], [], function (Message $message) use ($mailData, $invoiceFileName) {
-                    $message->to($mailData['toMail'], $mailData['toName'])
-                        ->from($mailData['from_mail'], $mailData['from_name'])
-                        ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
-                        ->subject($mailData['subject'])
-                        ->html($mailData['body'], 'utf-8');
+                BasicMailer::dispatchSmtpWithCertFallback($smtp, function () use ($mailData, $invoiceFileName) {
+                    Mail::send([], [], function (Message $message) use ($mailData, $invoiceFileName) {
+                        $message->to($mailData['toMail'], $mailData['toName'])
+                            ->from($mailData['from_mail'], $mailData['from_name'])
+                            ->replyTo($mailData['reply_to_mail'], $mailData['reply_to_name'])
+                            ->subject($mailData['subject'])
+                            ->html($mailData['body'], 'utf-8');
 
-                    if (!empty($mailData['text'])) {
-                        $message->text($mailData['text'], 'utf-8');
-                    }
-
-                    try {
-                        $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
-                        $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
-                    } catch (\Throwable $headerEx) {}
-
-                    if (!empty($invoiceFileName)) {
-                        $invPath = public_path('assets/front/invoices/' . $invoiceFileName);
-                        if (file_exists($invPath)) {
-                            $message->attach($invPath, [
-                                'as' => 'Invoice-' . $invoiceFileName,
-                                'mime' => 'application/pdf',
-                            ]);
+                        if (!empty($mailData['text'])) {
+                            $message->text($mailData['text'], 'utf-8');
                         }
-                    }
+
+                        try {
+                            $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+                            $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
+                        } catch (\Throwable $headerEx) {}
+
+                        if (!empty($invoiceFileName)) {
+                            $invPath = public_path('assets/front/invoices/' . $invoiceFileName);
+                            if (file_exists($invPath)) {
+                                $message->attach($invPath, [
+                                    'as' => 'Invoice-' . $invoiceFileName,
+                                    'mime' => 'application/pdf',
+                                ]);
+                            }
+                        }
+                    });
                 });
                 $credentialsMailSent = true;
             } catch (\Throwable $e) {

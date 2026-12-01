@@ -500,18 +500,9 @@ class FrontendController extends Controller
 
         // Save / update phone lead in DB for admin visibility
         try {
-            $name = $request->input('name', '');
-            \App\Models\VerifiedPhoneLead::updateOrCreate(
-                ['phone' => $mobileNo],
-                [
-                    'name'         => $name,
-                    'country_code' => $countryCode,
-                    'email'        => $email,
-                    'is_verified'  => false,
-                    'otp_sent_at'  => now(),
-                ]
-            );
-        } catch (\Exception $leadEx) {
+            $name = (string) $request->input('name', '');
+            \App\Models\VerifiedPhoneLead::recordOtpLead($mobileNo, $name, (string) $countryCode, (string) $email);
+        } catch (\Throwable $leadEx) {
             Log::warning('VerifiedPhoneLead save failed: ' . $leadEx->getMessage());
         }
 
@@ -525,8 +516,13 @@ class FrontendController extends Controller
             $msg = __('OTP sent successfully to your Email address (:email)!', ['email' => $email]);
             $channel = 'email';
         } else {
-            $msg = __('OTP code generated! Check your email: :email', ['email' => $email]);
-            $channel = 'email';
+            return response()->json([
+                'success' => false,
+                'message' => __('Unable to deliver OTP via WhatsApp or Email right now. Please check your WhatsApp gateway connection or try again.'),
+                'channel' => 'none',
+                'whatsapp_sent' => false,
+                'email_sent' => false,
+            ]);
         }
 
         return response()->json([

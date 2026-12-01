@@ -406,6 +406,18 @@ class WhatsAppNotificationService
                     ];
 
                     $msgLower = strtolower($body['message'] ?? '');
+                    if (
+                        str_contains($msgLower, 'connection closed') ||
+                        str_contains($msgLower, 'not connected') ||
+                        str_contains($msgLower, 'token') ||
+                        str_contains($msgLower, 'instance') ||
+                        str_contains($msgLower, 'auth')
+                    ) {
+                        try {
+                            Cache::forget('whatsapp_gateway_config_launchshop');
+                            Cache::forget('dynamic_whatsapp_credentials_' . md5($dbName . $configuredEndpoint));
+                        } catch (\Throwable $cEx) {}
+                    }
                     if (!str_contains($msgLower, 'token') && !str_contains($msgLower, 'instance') && !str_contains($msgLower, 'auth')) {
                         return $lastResult;
                     }

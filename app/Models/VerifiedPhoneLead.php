@@ -29,4 +29,22 @@ class VerifiedPhoneLead extends Model
         'otp_sent_at' => 'datetime',
         'status_date' => 'datetime',
     ];
+
+    /**
+     * Upsert an OTP lead safely, restoring any soft-deleted row with the same phone number.
+     */
+    public static function recordOtpLead(string $phone, string $name, string $countryCode, string $email): void
+    {
+        self::withTrashed()->updateOrCreate(
+            ['phone' => $phone],
+            [
+                'name'         => $name,
+                'country_code' => $countryCode,
+                'email'        => $email,
+                'is_verified'  => false,
+                'otp_sent_at'  => now(),
+                'deleted_at'   => null,
+            ]
+        );
+    }
 }

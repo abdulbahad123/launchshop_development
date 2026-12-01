@@ -61,7 +61,7 @@ class BasicMailer
     // Try SMTP if host is present
     if (!empty($smtpHost) && ($smtpStatus == 1 || !empty(env('MAIL_HOST')))) {
       try {
-        $smtp = [
+        self::dispatchSmtpWithCertFallback([
           'transport' => 'smtp',
           'host' => $smtpHost,
           'port' => $smtpPort,
@@ -70,44 +70,41 @@ class BasicMailer
           'password' => $smtpPassword,
           'timeout' => 15,
           'auth_mode' => null,
-        ];
-        Config::set('mail.mailers.smtp', $smtp);
-        Config::set('mail.default', 'smtp');
-        Mail::purge('smtp');
+        ], function () use ($recipient, $fromMail, $fromName, $replyToEmail, $replyToName, $subject, $body, $data) {
+          Mail::send([], [], function (Message $message) use ($recipient, $fromMail, $fromName, $replyToEmail, $replyToName, $subject, $body, $data) {
+            $message->to($recipient)
+              ->from($fromMail, $fromName)
+              ->replyTo($replyToEmail, $replyToName)
+              ->subject($subject)
+              ->html($body, 'utf-8');
 
-        Mail::send([], [], function (Message $message) use ($recipient, $fromMail, $fromName, $replyToEmail, $replyToName, $subject, $body, $data) {
-          $message->to($recipient)
-            ->from($fromMail, $fromName)
-            ->replyTo($replyToEmail, $replyToName)
-            ->subject($subject)
-            ->html($body, 'utf-8');
+            // Generate clean text/plain alternative to satisfy anti-spam MIME multipart requirements
+            try {
+              $cleaned = preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/si', '', $body);
+              $cleaned = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)[^>]*>/i', "\n", (string) $cleaned);
+              $plainText = html_entity_decode(strip_tags((string) $cleaned), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+              $plainText = preg_replace('/\x{00A0}/u', ' ', (string) $plainText);
+              $plainText = preg_replace('/[ \t]+/', ' ', (string) $plainText);
+              $plainText = trim((string) preg_replace("/\n{2,}/", "\n", (string) $plainText));
+              if (!empty($plainText)) {
+                $message->text($plainText, 'utf-8');
+              }
+            } catch (\Throwable $e) {}
 
-          // Generate clean text/plain alternative to satisfy anti-spam MIME multipart requirements
-          try {
-            $cleaned = preg_replace('/<(head|title|style|script)[^>]*>.*?<\/\\1>/si', '', $body);
-            $cleaned = preg_replace('/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)[^>]*>/i', "\n", (string) $cleaned);
-            $plainText = html_entity_decode(strip_tags((string) $cleaned), ENT_QUOTES | ENT_HTML5, 'UTF-8');
-            $plainText = preg_replace('/\x{00A0}/u', ' ', (string) $plainText);
-            $plainText = preg_replace('/[ \t]+/', ' ', (string) $plainText);
-            $plainText = trim((string) preg_replace("/\n{2,}/", "\n", (string) $plainText));
-            if (!empty($plainText)) {
-              $message->text($plainText, 'utf-8');
+            // Standard RFC transactional headers (Gmail and Outlook recognize these as valid transactional receipts)
+            try {
+              $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
+              $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
+            } catch (\Throwable $e) {}
+
+            if (array_key_exists('invoice', $data) && !empty($data['invoice']) && file_exists($data['invoice'])) {
+              $orderNum = !empty($data['order_number']) ? $data['order_number'] : 'invoice';
+              $message->attach($data['invoice'], [
+                'as' => 'Invoice-' . $orderNum . '.pdf',
+                'mime' => 'application/pdf',
+              ]);
             }
-          } catch (\Throwable $e) {}
-
-          // Standard RFC transactional headers (Gmail and Outlook recognize these as valid transactional receipts)
-          try {
-            $message->getHeaders()->addTextHeader('Auto-Submitted', 'auto-generated');
-            $message->getHeaders()->addTextHeader('X-Auto-Response-Suppress', 'All');
-          } catch (\Throwable $e) {}
-
-          if (array_key_exists('invoice', $data) && !empty($data['invoice']) && file_exists($data['invoice'])) {
-            $orderNum = !empty($data['order_number']) ? $data['order_number'] : 'invoice';
-            $message->attach($data['invoice'], [
-              'as' => 'Invoice-' . $orderNum . '.pdf',
-              'mime' => 'application/pdf',
-            ]);
-          }
+          });
         });
         $sent = true;
       } catch (\Throwable $e) {
@@ -137,5 +134,31 @@ class BasicMailer
     }
 
     return $sent;
+  }
+
+  /**
+   * Run an SMTP send closure and retry once with verify_peer disabled on SSL certificate hostname mismatch.
+   */
+  public static function dispatchSmtpWithCertFallback(array $smtpConfig, callable $sendCallback): void
+  {
+    Config::set('mail.mailers.smtp', $smtpConfig);
+    Config::set('mail.default', 'smtp');
+    Mail::purge('smtp');
+
+    try {
+      $sendCallback();
+    } catch (\Throwable $e) {
+      $msg = strtolower($e->getMessage());
+      if (!str_contains($msg, 'certificate') && !str_contains($msg, 'subjectaltname') && !str_contains($msg, 'ssl')) {
+        throw $e;
+      }
+
+      $smtpConfig['verify_peer'] = false;
+      Config::set('mail.mailers.smtp', $smtpConfig);
+      Config::set('mail.default', 'smtp');
+      Mail::purge('smtp');
+
+      $sendCallback();
+    }
   }
 }
