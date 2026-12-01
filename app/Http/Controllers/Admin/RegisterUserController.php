@@ -592,16 +592,63 @@ class RegisterUserController extends Controller
             }
 
 
-            //send email to user
+            // Send congratulations, login credentials, and invoice to user (no OTP for admin-created users)
+            $plainPassword = (string) $request->input('password', '');
+            $planPrice = ($be->base_currency_symbol ?: ($be->base_currency_text ? $be->base_currency_text . ' ' : '')) . $package->price;
+            $phoneInput = trim((string) ($user->phone ?: $request->input('phone', '')));
+            $mobileNo = $phoneInput !== '' ? \App\Services\WhatsAppNotificationService::formatNumber($phoneInput, '91') : '';
+
+            if ($mobileNo !== '') {
+                try {
+                    \App\Services\WhatsAppNotificationService::sendWelcomeNotificationWithCredentials(
+                        $mobileNo,
+                        $user->username,
+                        $plainPassword,
+                        $package->title,
+                        $planPrice,
+                        $user->shop_name ?? $user->first_name,
+                        $user->email,
+                        $user->first_name
+                    );
+                } catch (\Throwable $waEx) {
+                    \Log::warning('Admin add user WhatsApp credentials failed for user ' . $user->id . ': ' . $waEx->getMessage());
+                }
+            }
+
+            $file_name = null;
             try {
                 $requestData = [
                     'start_date' => $startDate,
                     'expire_date' => $endDate,
                     'payment_method' => $request['payment_gateway']
                 ];
-                $file_name = Common::makeInvoice($requestData, "membership", $user, null, $package->price, $request['payment_gateway'], null, $be->base_currency_text_position, $be->base_currency_symbol, $be->base_currency_text, $transaction_id, $package->title, 2);
+                $file_name = Common::makeInvoice(
+                    $requestData,
+                    "membership",
+                    $user,
+                    $plainPassword,
+                    $package->price,
+                    $request['payment_gateway'],
+                    $mobileNo ?: $phoneInput,
+                    $be->base_currency_text_position,
+                    $be->base_currency_symbol,
+                    $be->base_currency_text,
+                    $transaction_id,
+                    $package->title,
+                    1
+                );
+            } catch (\Throwable $invEx) {
+                \Log::warning('Admin add user invoice generation failed for user ' . $user->id . ': ' . $invEx->getMessage());
+            }
 
-                $mailer = new MegaMailer();
+            $mailer = new MegaMailer();
+            try {
+                $mailer->sendWelcomeCredentialsEmail($user, $plainPassword, $package->title, $planPrice, $file_name);
+            } catch (\Throwable $credMailEx) {
+                \Log::warning('Admin add user welcome credentials email failed for user ' . $user->id . ': ' . $credMailEx->getMessage());
+            }
+
+            try {
                 $startDateObj = Carbon::parse($startDate);
                 $endDateObj = Carbon::parse($endDate);
                 $data = [

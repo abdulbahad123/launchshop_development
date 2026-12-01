@@ -799,65 +799,16 @@ class CheckoutController extends Controller
      */
     public function sendWelcomeWhatsApp(string $mobileNo, string $username, string $password, string $planName, string $planPrice, string $shopName, string $email, string $phone, ?string $firstName = null, ?string $invoiceFileName = null, ?string $otp = null): void
     {
-        $links = MegaMailer::getProductLinks($username);
-        $storeLiveLink = $links['store'];
-        $loginLink = $links['login'];
-
-        $storeDisplayName = !empty($shopName) ? $shopName : (!empty($firstName) ? $firstName : $username);
-        $planDisplay = $planName . ($planPrice ? " ({$planPrice})" : "");
-        $digitsOnly = \App\Services\WhatsAppNotificationService::formatNumber($mobileNo);
-
-        if (empty($digitsOnly)) {
-            Log::warning('sendWelcomeWhatsApp: Empty formatted number for input: ' . $mobileNo);
-            return;
-        }
-
-        // 1. Dispatch primary Store Launch Credentials via WhatsAppNotificationService
-        try {
-            \App\Services\WhatsAppNotificationService::sendWebsiteLaunchCredentials(
-                $digitsOnly,
-                $storeDisplayName,
-                $storeLiveLink,
-                $loginLink,
-                $email,
-                $password,
-                $planDisplay,
-                'LaunchShop'
-            );
-        } catch (\Throwable $waCredEx) {
-            Log::warning('WhatsApp credentials dispatch failed: ' . $waCredEx->getMessage());
-        }
-
-        // 2. Fallback / redundancy via MetaMerged cloud API
-        $greetingName = !empty($firstName) ? $firstName : $storeDisplayName;
-        $message = "🎉 *Congratulations! Your LaunchShop Store is Live!* 🚀\n\n"
-            . "Hello *" . $greetingName . "*,\n"
-            . "Congratulations on launching your store *" . $storeDisplayName . "*! Your online storefront and management dashboard are now fully ready.\n\n"
-            . "👤 *Store Name:* " . $storeDisplayName . "\n"
-            . "🌐 *Store Live Link:* " . $storeLiveLink . "\n"
-            . "🔐 *Store Admin Login:*\n" . $loginLink . "\n\n"
-            . "📋 *Your Login Credentials:*\n"
-            . "📧 *Username / Email:* " . $username . " (" . $email . ")\n"
-            . "🔑 *Password:* " . $password . "\n"
-            . "📦 *Membership Plan:* " . $planDisplay . "\n\n"
-            . "You can now add your products, customize your theme, and start accepting customer orders!\n\n"
-            . "Need help? Reply to this message or chat with our support anytime.\n"
-            . "– Team LaunchShop 🚀";
-
-        $apiKey = (string) env('METAMERGED_API_KEY', '');
-        if ($apiKey !== '') {
-            try {
-                Http::withHeaders([
-                    'Authorization' => 'Bearer ' . $apiKey,
-                    'Content-Type'  => 'application/json',
-                    'Accept'        => 'application/json'
-                ])->post('https://app.metamerged.com/api/send', [
-                    'number'  => $digitsOnly,
-                    'type'    => 'text',
-                    'message' => $message,
-                ]);
-            } catch (\Throwable $e) {}
-        }
+        \App\Services\WhatsAppNotificationService::sendWelcomeNotificationWithCredentials(
+            $mobileNo,
+            $username,
+            $password,
+            $planName,
+            $planPrice,
+            $shopName,
+            $email,
+            $firstName
+        );
     }
 }
 

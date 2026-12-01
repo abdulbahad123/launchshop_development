@@ -593,4 +593,105 @@ class WhatsAppNotificationService
 
         return self::sendMessage($phone, $message, null, null, $config);
     }
+
+    /**
+     * Send store launch congratulations and login credentials via WhatsApp (without OTP).
+     */
+    public static function sendWelcomeNotificationWithCredentials(
+        string $mobileNo,
+        string $username,
+        string $password,
+        string $planName = 'Standard Plan',
+        string $planPrice = '',
+        string $shopName = '',
+        string $email = '',
+        ?string $firstName = null
+    ): void {
+        $digitsOnly = self::formatNumber($mobileNo);
+        if (empty($digitsOnly)) {
+            Log::warning('sendWelcomeNotificationWithCredentials: Empty formatted number for input: ' . $mobileNo);
+            return;
+        }
+
+        $links = \App\Http\Helpers\MegaMailer::getProductLinks($username);
+        $storeLiveLink = $links['store'];
+        $loginLink = $links['login'];
+
+        $storeDisplayName = !empty($shopName) ? $shopName : (!empty($firstName) ? $firstName : $username);
+        $planDisplay = $planName . ($planPrice ? " ({$planPrice})" : '');
+
+        try {
+            self::sendWebsiteLaunchCredentials(
+                $digitsOnly,
+                $storeDisplayName,
+                $storeLiveLink,
+                $loginLink,
+                $email,
+                $password,
+                $planDisplay,
+                'LaunchShop',
+                null
+            );
+        } catch (\Throwable $waCredEx) {
+            Log::warning('WhatsApp credentials dispatch failed: ' . $waCredEx->getMessage());
+        }
+
+        $apiKey = (string) env('METAMERGED_API_KEY', '');
+        if ($apiKey !== '') {
+            $greetingName = !empty($firstName) ? $firstName : $storeDisplayName;
+            $message = self::buildMetaMergedWelcomeMessage(
+                $greetingName,
+                $storeDisplayName,
+                $storeLiveLink,
+                $loginLink,
+                $username,
+                $email,
+                $password,
+                $planDisplay,
+                'LaunchShop'
+            );
+
+            try {
+                Http::withHeaders([
+                    'Authorization' => 'Bearer ' . $apiKey,
+                    'Content-Type'  => 'application/json',
+                    'Accept'        => 'application/json',
+                ])->post('https://app.metamerged.com/api/send', [
+                    'number'  => $digitsOnly,
+                    'type'    => 'text',
+                    'message' => $message,
+                ]);
+            } catch (\Throwable $e) {
+            }
+        }
+    }
+
+    /**
+     * Build the WhatsApp congratulations and credentials message body without OTP.
+     */
+    public static function buildMetaMergedWelcomeMessage(
+        string $greetingName,
+        string $storeDisplayName,
+        string $storeLiveLink,
+        string $loginLink,
+        string $username,
+        string $email,
+        string $password,
+        string $planDisplay,
+        string $brandName = 'LaunchShop'
+    ): string {
+        return "🎉 *Congratulations! Your {$brandName} Store is Live!* 🚀\n\n"
+            . "Hello *{$greetingName}*,\n"
+            . "Congratulations on launching your store *{$storeDisplayName}*! Your online storefront and management dashboard are now fully ready.\n\n"
+            . "👤 *Store Name:* {$storeDisplayName}\n"
+            . "🌐 *Store Live Link:* {$storeLiveLink}\n"
+            . "🔐 *Store Admin Login:*\n{$loginLink}\n\n"
+            . "📋 *Your Login Credentials:*\n"
+            . "📧 *Username / Email:* {$username} ({$email})\n"
+            . "🔑 *Password:* {$password}\n"
+            . "📦 *Membership Plan:* {$planDisplay}\n\n"
+            . "You can now add your products, customize your theme, and start accepting customer orders!\n\n"
+            . "Need help? Reply to this message or chat with our support anytime.\n"
+            . "– Team {$brandName} 🚀";
+    }
 }
