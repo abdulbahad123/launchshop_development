@@ -65,26 +65,12 @@
               @php
                 $variationParts = [];
                 foreach ($item['variations'] as $k => $itm) {
-                    $vNameId = App\Models\User\ProductVariationContent::where(
-                        'product_variation_id',
-                        $itm['variation_id'],
-                    )->pluck('variation_name')->first();
+                    $pvModel = !empty($itm['variation_id']) ? App\Models\User\ProductVariation::find($itm['variation_id']) : null;
+                    $variation_name = $pvModel ? resolveProductVariationLabel($pvModel, $userCurrentLang->id ?? null) : (is_string($k) ? $k : '');
 
-                    $variant_id = App\Models\VariantContent::where('id', $vNameId)->pluck('variant_id')->first();
-                    $variation_name = App\Models\VariantContent::where([
-                        ['variant_id', $variant_id],
-                        ['language_id', $userCurrentLang->id],
-                    ])->pluck('name')->first();
-
-                    $vOptionId = App\Models\User\ProductVariantOptionContent::where([
-                        ['language_id', $userCurrentLang->id],
-                        ['product_variant_option_id', $itm['option_id']],
-                    ])->pluck('option_name')->first();
-
-                    $vOptionName = App\Models\VariantOptionContent::where([
-                        ['language_id', $userCurrentLang->id],
-                        ['id', $vOptionId],
-                    ])->pluck('option_name')->first();
+                    $pvoModel = !empty($itm['option_id']) ? App\Models\User\ProductVariantOption::find($itm['option_id']) : null;
+                    $optData = $pvoModel ? resolveProductVariantOptionData($pvoModel, $userCurrentLang->id ?? null, $pvModel->user_id ?? null) : null;
+                    $vOptionName = $optData ? $optData['label'] : ($itm['name'] ?? '');
 
                     if ($variation_name && $vOptionName) {
                         $variationParts[] = '<span class="text-secondary fw-semibold">' . e($variation_name) . ':</span> <span class="text-dark fw-bold">' . e($vOptionName) . '</span>';

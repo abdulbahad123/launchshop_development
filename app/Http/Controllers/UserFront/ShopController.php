@@ -497,6 +497,9 @@ class ShopController extends Controller
         $data['uLang'] = $uLang;
 
         $data['product'] = UserItemContent::with('item', 'item.sliders', 'variations')
+            ->when(!empty($user), function ($q) use ($user) {
+                return $q->where('user_id', $user->id);
+            })
             ->where('language_id', '=', $uLang)
             ->where('item_id', $itemId)
             ->first();
@@ -529,6 +532,7 @@ class ShopController extends Controller
         if (empty($slug)) {
             $slug = $domain;
         }
+        $user = app()->bound('user') ? app('user') : getUser();
         $userCurrentLang = app('userCurrentLang');
 
         session()->put('user_lang', $userCurrentLang->code);
@@ -537,13 +541,28 @@ class ShopController extends Controller
         $data['uLang'] = $uLang;
 
         $data['product'] = UserItemContent::with(['item', 'item.sliders', 'variations'])
+            ->when(!empty($user), function ($q) use ($user) {
+                return $q->where('user_id', $user->id);
+            })
             ->where('language_id', $uLang)
             ->where('slug', $slug)
             ->first();
-        $data['item_id'] = $data['product']->item_id;
 
-        $data['product_variations'] = ProductVariation::where('item_id', $data['product']->item_id)->get();
+        if (empty($data['product'])) {
+            $data['product'] = UserItemContent::with(['item', 'item.sliders', 'variations'])
+                ->when(!empty($user), function ($q) use ($user) {
+                    return $q->where('user_id', $user->id);
+                })
+                ->where('slug', $slug)
+                ->first();
+        }
+
+        if (empty($data['product'])) {
+            abort(404);
+        }
+
         $data['item_id'] = $data['product']->item_id;
+        $data['product_variations'] = ProductVariation::where('item_id', $data['product']->item_id)->get();
 
         return themeView('partials.quick-view-modal', $data);
     }

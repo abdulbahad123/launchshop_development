@@ -241,4 +241,68 @@ class ProductVariantResolutionTest extends TestCase
         $this->assertSame(1, check_variation(502));
         $this->assertSame(['has_variation' => 'yes', 'stock' => 'yes'], VariationStock(502));
     }
+
+    public function testFallbackResolvesAcrossMultipleLanguageRowsVariantIdsAndNullOwners(): void
+    {
+        $vc = VariantContent::create([
+            'variant_id' => 77,
+            'user_id' => 12,
+            'language_id' => 2,
+            'name' => 'Storage',
+        ]);
+        $voc = VariantOptionContent::create([
+            'variant_id' => 77,
+            'variant_option_id' => 88,
+            'user_id' => null,
+            'language_id' => 2,
+            'index_key' => 0,
+            'option_name' => '128GB',
+        ]);
+
+        // Variation 1 has an orphaned language 1 row before valid variant_id ref on language 2
+        $pv1 = ProductVariation::create(['user_id' => 12, 'item_id' => 503]);
+        ProductVariationContent::create([
+            'user_id' => 12,
+            'item_id' => 503,
+            'product_variation_id' => $pv1->id,
+            'language_id' => 1,
+            'variation_name' => '99998',
+        ]);
+        ProductVariationContent::create([
+            'user_id' => 12,
+            'item_id' => 503,
+            'product_variation_id' => $pv1->id,
+            'language_id' => 2,
+            'variation_name' => (string) $vc->variant_id,
+        ]);
+
+        $opt1 = ProductVariantOption::create([
+            'product_variation_id' => $pv1->id,
+            'item_id' => 503,
+            'price' => 150,
+            'stock' => 7,
+        ]);
+        ProductVariantOptionContent::create([
+            'product_variant_option_id' => $opt1->id,
+            'item_id' => 503,
+            'language_id' => 1,
+            'option_name' => '99997',
+        ]);
+        ProductVariantOptionContent::create([
+            'product_variant_option_id' => $opt1->id,
+            'item_id' => 503,
+            'language_id' => 2,
+            'option_name' => (string) $voc->variant_option_id,
+        ]);
+
+        $groups = getProductVariantGroups(503, 1);
+
+        $this->assertCount(1, $groups);
+        $this->assertSame('Storage', $groups[0]['label']);
+        $this->assertCount(1, $groups[0]['options']);
+        $this->assertSame('128GB', $groups[0]['options'][0]['label']);
+        $this->assertSame(1, check_variation(503));
+        $this->assertSame(['has_variation' => 'yes', 'stock' => 'yes'], VariationStock(503));
+    }
 }
+

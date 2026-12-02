@@ -1964,56 +1964,86 @@ if (!function_exists('resolveProductVariationLabel')) {
             return '';
         }
 
-        $pvc = null;
+        $pvcs = \App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)
+            ->orderBy('id')
+            ->get();
+
+        if ($pvcs->isEmpty()) {
+            return '';
+        }
+
         if (!empty($uLang)) {
-            $pvc = \App\Models\User\ProductVariationContent::where([
-                ['product_variation_id', $product_variation->id],
-                ['language_id', $uLang],
-            ])->first();
-        }
-        if (!$pvc) {
-            $pvc = \App\Models\User\ProductVariationContent::where('product_variation_id', $product_variation->id)->first();
-        }
-        if (!$pvc || empty($pvc->variation_name)) {
-            return '';
+            $pvcs = $pvcs->sortByDesc(function ($row) use ($uLang) {
+                return (int) $row->language_id === (int) $uLang ? 1 : 0;
+            })->values();
         }
 
-        $raw = trim((string) $pvc->variation_name);
-        if ($raw === '') {
-            return '';
-        }
+        foreach ($pvcs as $pvc) {
+            if (empty($pvc->variation_name)) {
+                continue;
+            }
 
-        if (!is_numeric($raw)) {
-            return $raw;
-        }
+            $raw = trim((string) $pvc->variation_name);
+            if ($raw === '') {
+                continue;
+            }
 
-        $ownerUserId = !empty($product_variation->user_id)
-            ? (int) $product_variation->user_id
-            : (!empty($pvc->user_id) ? (int) $pvc->user_id : null);
+            if (!is_numeric($raw)) {
+                return $raw;
+            }
 
-        $vc = \App\Models\VariantContent::where('id', (int) $raw)
-            ->when($ownerUserId, function ($q) use ($ownerUserId) {
-                return $q->where('user_id', $ownerUserId);
-            })
-            ->first();
+            $ownerUserId = !empty($product_variation->user_id)
+                ? (int) $product_variation->user_id
+                : (!empty($pvc->user_id) ? (int) $pvc->user_id : null);
 
-        if (!$vc) {
-            return '';
-        }
-
-        if (!empty($uLang) && (int) $vc->language_id !== (int) $uLang) {
-            $translated = \App\Models\VariantContent::where('variant_id', $vc->variant_id)
-                ->where('language_id', $uLang)
+            $vc = \App\Models\VariantContent::where('id', (int) $raw)
                 ->when($ownerUserId, function ($q) use ($ownerUserId) {
-                    return $q->where('user_id', $ownerUserId);
+                    return $q->where(function ($uq) use ($ownerUserId) {
+                        $uq->where('user_id', $ownerUserId)->orWhereNull('user_id');
+                    });
                 })
                 ->first();
-            if ($translated && trim((string) $translated->name) !== '') {
-                $vc = $translated;
+
+            // Support legacy/imported rows that stored variants.id (variant_id) instead of variant_contents.id
+            if (!$vc) {
+                $vcQuery = \App\Models\VariantContent::where('variant_id', (int) $raw)
+                    ->when($ownerUserId, function ($q) use ($ownerUserId) {
+                        return $q->where(function ($uq) use ($ownerUserId) {
+                            $uq->where('user_id', $ownerUserId)->orWhereNull('user_id');
+                        });
+                    });
+                if (!empty($uLang)) {
+                    $vc = (clone $vcQuery)->where('language_id', (int) $uLang)->first() ?? $vcQuery->first();
+                } else {
+                    $vc = $vcQuery->first();
+                }
+            }
+
+            if (!$vc) {
+                continue;
+            }
+
+            if (!empty($uLang) && (int) $vc->language_id !== (int) $uLang) {
+                $translated = \App\Models\VariantContent::where('variant_id', $vc->variant_id)
+                    ->where('language_id', $uLang)
+                    ->when($ownerUserId, function ($q) use ($ownerUserId) {
+                        return $q->where(function ($uq) use ($ownerUserId) {
+                            $uq->where('user_id', $ownerUserId)->orWhereNull('user_id');
+                        });
+                    })
+                    ->first();
+                if ($translated && trim((string) $translated->name) !== '') {
+                    $vc = $translated;
+                }
+            }
+
+            $resolved = trim((string) $vc->name);
+            if ($resolved !== '') {
+                return $resolved;
             }
         }
 
-        return trim((string) $vc->name);
+        return '';
     }
 }
 
@@ -2027,46 +2057,76 @@ if (!function_exists('resolveProductVariantOptionData')) {
             return null;
         }
 
-        $pvoc = null;
+        $pvocs = \App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)
+            ->orderBy('id')
+            ->get();
+
+        if ($pvocs->isEmpty()) {
+            return null;
+        }
+
         if (!empty($uLang)) {
-            $pvoc = \App\Models\User\ProductVariantOptionContent::where([
-                ['product_variant_option_id', $variant_content_option->id],
-                ['language_id', $uLang],
-            ])->first();
-        }
-        if (!$pvoc) {
-            $pvoc = \App\Models\User\ProductVariantOptionContent::where('product_variant_option_id', $variant_content_option->id)->first();
+            $pvocs = $pvocs->sortByDesc(function ($row) use ($uLang) {
+                return (int) $row->language_id === (int) $uLang ? 1 : 0;
+            })->values();
         }
 
-        if (!$pvoc || empty($pvoc->option_name)) {
-            return null;
-        }
-
-        $raw = trim((string) $pvoc->option_name);
-        if ($raw === '') {
-            return null;
-        }
-
+        $effectiveOwnerId = $ownerUserId ?? (!empty($variant_content_option->user_id) ? (int) $variant_content_option->user_id : null);
         $optName = '';
         $colorHex = null;
 
-        if (is_numeric($raw)) {
+        foreach ($pvocs as $pvoc) {
+            if (empty($pvoc->option_name)) {
+                continue;
+            }
+
+            $raw = trim((string) $pvoc->option_name);
+            if ($raw === '') {
+                continue;
+            }
+
+            $rowOwnerId = $effectiveOwnerId ?? (!empty($pvoc->user_id) ? (int) $pvoc->user_id : null);
+
+            if (!is_numeric($raw)) {
+                $optName = $raw;
+                break;
+            }
+
             $voc = \App\Models\VariantOptionContent::where('id', (int) $raw)
-                ->when($ownerUserId, function ($q) use ($ownerUserId) {
-                    return $q->where('user_id', $ownerUserId);
+                ->when($rowOwnerId, function ($q) use ($rowOwnerId) {
+                    return $q->where(function ($uq) use ($rowOwnerId) {
+                        $uq->where('user_id', $rowOwnerId)->orWhereNull('user_id');
+                    });
                 })
                 ->first();
 
+            // Support legacy/imported rows that stored variant_options.id (variant_option_id) instead of variant_option_contents.id
             if (!$voc) {
-                return null;
+                $vocQuery = \App\Models\VariantOptionContent::where('variant_option_id', (int) $raw)
+                    ->when($rowOwnerId, function ($q) use ($rowOwnerId) {
+                        return $q->where(function ($uq) use ($rowOwnerId) {
+                            $uq->where('user_id', $rowOwnerId)->orWhereNull('user_id');
+                        });
+                    });
+                if (!empty($uLang)) {
+                    $voc = (clone $vocQuery)->where('language_id', (int) $uLang)->first() ?? $vocQuery->first();
+                } else {
+                    $voc = $vocQuery->first();
+                }
+            }
+
+            if (!$voc) {
+                continue;
             }
 
             if (!empty($uLang) && (int) $voc->language_id !== (int) $uLang) {
                 $translated = \App\Models\VariantOptionContent::where('variant_id', $voc->variant_id)
                     ->where('index_key', $voc->index_key)
                     ->where('language_id', $uLang)
-                    ->when($ownerUserId, function ($q) use ($ownerUserId) {
-                        return $q->where('user_id', $ownerUserId);
+                    ->when($rowOwnerId, function ($q) use ($rowOwnerId) {
+                        return $q->where(function ($uq) use ($rowOwnerId) {
+                            $uq->where('user_id', $rowOwnerId)->orWhereNull('user_id');
+                        });
                     })
                     ->first();
                 if ($translated && trim((string) $translated->option_name) !== '') {
@@ -2074,12 +2134,14 @@ if (!function_exists('resolveProductVariantOptionData')) {
                 }
             }
 
-            $optName = trim((string) $voc->option_name);
-            if (!empty($voc->color_code)) {
-                $colorHex = $voc->color_code;
+            $candidate = trim((string) $voc->option_name);
+            if ($candidate !== '') {
+                $optName = $candidate;
+                if (!empty($voc->color_code)) {
+                    $colorHex = $voc->color_code;
+                }
+                break;
             }
-        } else {
-            $optName = $raw;
         }
 
         if ($optName === '') {
@@ -2108,6 +2170,13 @@ if (!function_exists('getProductVariantGroups')) {
             return [];
         }
 
+        if ($uLang === null && function_exists('app') && app()->bound('userCurrentLang')) {
+            $boundLang = app('userCurrentLang');
+            if ($boundLang && !empty($boundLang->id)) {
+                $uLang = $boundLang->id;
+            }
+        }
+
         $product_variations = \App\Models\User\ProductVariation::where('item_id', $item_id)->get();
         if ($product_variations->isEmpty()) {
             return [];
@@ -2117,11 +2186,6 @@ if (!function_exists('getProductVariantGroups')) {
         foreach ($product_variations as $pv) {
             $variantLabel = resolveProductVariationLabel($pv, $uLang);
             if ($variantLabel === '') {
-                continue;
-            }
-
-            $dedupKey = strtolower($variantLabel);
-            if (isset($groups[$dedupKey])) {
                 continue;
             }
 
@@ -2145,6 +2209,21 @@ if (!function_exists('getProductVariantGroups')) {
             }
 
             if (empty($resolvedOptions)) {
+                continue;
+            }
+
+            $dedupKey = strtolower($variantLabel);
+            if (isset($groups[$dedupKey])) {
+                $existingOptLabels = array_map(function ($item) {
+                    return strtolower(trim((string) $item['label']));
+                }, $groups[$dedupKey]['options']);
+                foreach ($resolvedOptions as $optData) {
+                    $optKey = strtolower(trim((string) $optData['label']));
+                    if (!in_array($optKey, $existingOptLabels, true)) {
+                        $groups[$dedupKey]['options'][] = $optData;
+                        $existingOptLabels[] = $optKey;
+                    }
+                }
                 continue;
             }
 

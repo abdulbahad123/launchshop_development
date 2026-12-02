@@ -63,7 +63,7 @@
               <figure class="product-img">
                 <a href="{{ route('front.user.productDetails', [getParam(), 'slug' => $item->slug]) }}"
                   class="ratio ratio-1-1">
-                  <img class="lazyload blur-up default-img" src="assets/images/placeholder.png"
+                  <img class="lazyload blur-up default-img" src="{{ asset('assets/front/images/placeholder.png') }}"
                     data-src="{{ asset('assets/front/img/user/items/thumbnail/' . $item->thumbnail) }}" alt="Product">
                 </a>
               </figure>

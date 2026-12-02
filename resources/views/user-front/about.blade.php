@@ -508,7 +508,7 @@
                       <div class="testimonial-author-info">
                         <div class="image">
                           <img class="lazyload" src="{{ asset('assets/front/images/placeholder.png') }}"
-                            data-src="{{ asset('assets/front/img/user/about/testimonial/' . @$testimonial->image) }}"
+                            data-src="{{ !empty($testimonial->image) ? asset('assets/front/img/user/about/testimonial/' . $testimonial->image) : asset('assets/front/images/placeholder.png') }}"
                             alt="testimonial">
                         </div>
                         <div>
