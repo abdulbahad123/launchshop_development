@@ -236,12 +236,15 @@
               <div class="ls-plan-renewal-row">
                 @if ($hasLowerRenewal)
                   <span class="ls-plan-renewal-badge">
-                    <i class="fas fa-sync-alt"></i>
-                    @if ($isPremium)
-                      <span>{{ __('Renewal at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
-                    @else
-                      <span>{{ __('Renews at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
-                    @endif
+                    <span class="ls-renewal-main">
+                      <i class="fas fa-sync-alt"></i>
+                      @if ($isPremium)
+                        <span>{{ __('Renewal at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr') }}</span>
+                      @else
+                        <span>{{ __('Renews at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr') }}</span>
+                      @endif
+                    </span>
+                    <span class="ls-renewal-sub">{{ __('every year') }}</span>
                   </span>
                 @endif
                 @if ($isPremium)
