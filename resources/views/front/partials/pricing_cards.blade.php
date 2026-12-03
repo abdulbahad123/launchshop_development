@@ -159,13 +159,6 @@
 @endphp
 
 <section class="ls-pricing-showcase pricing-v2-section" data-aos="fade-up">
-  <div class="ls-yearly-banner-note">
-    <span class="ls-yearly-banner-pill">
-      <i class="fas fa-gift"></i>
-      <span>{{ __('Annual E-Commerce Plans · Lower Yearly Renewals (Standard ₹2,999/yr · Premium ₹4,500/yr) · Free 1st-Yr Domain on Premium & Enterprise') }}</span>
-    </span>
-  </div>
-
   <!-- Laptop: 3-Column Row (Ecom Standard | Ecom Premium | Enterprise) -->
   <!-- Mobile: 2-Column Row (Ecom Standard | Ecom Premium) + Enterprise Full Width Below -->
   <div class="ls-plans-grid {{ $showEnterprise ? 'has-enterprise' : '' }}">
@@ -227,10 +220,6 @@
               <span class="ls-plan-currency">{{ $currencySymbol }}</span><span class="ls-plan-amount">{{ $formattedPrice }}</span>
               <span class="ls-plan-period">/ {{ $isMonthlyTerm ? __('month') : ($hasLowerRenewal ? __('1st year') : __('year')) }}</span>
             </div>
-            <div class="ls-plan-billing-tag">
-              <i class="fas fa-check-circle"></i>
-              <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ __('0% Transaction Fee') }}</span></span>
-            </div>
 
             @if ($hasLowerRenewal || $isPremium || $isStandard)
               <div class="ls-plan-renewal-row">
@@ -238,11 +227,7 @@
                   <span class="ls-plan-renewal-badge">
                     <span class="ls-renewal-main">
                       <i class="fas fa-sync-alt"></i>
-                      @if ($isPremium)
-                        <span>{{ __('Renewal at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr') }}</span>
-                      @else
-                        <span>{{ __('Renews at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr') }}</span>
-                      @endif
+                      <span>{{ __('Renews at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong></span>
                     </span>
                     <span class="ls-renewal-sub">{{ __('every year') }}</span>
                   </span>
@@ -299,7 +284,7 @@
                     class="ls-plan-mobile-more-btn"
                     data-plan-title="{{ $displayTitle }}"
                     data-plan-price="{{ $currencySymbol }}{{ $formattedPrice }} / {{ $hasLowerRenewal ? __('1st year') : __('year') }}"
-                    data-plan-renewal="{{ $hasLowerRenewal ? (($isPremium ? __('Renewal at') : __('Renews at')) . ' ' . $currencySymbol . $formattedRenewalPrice . '/' . __('yr every year')) : '' }}"
+                    data-plan-renewal="{{ $hasLowerRenewal ? (__('Renews at') . ' ' . $currencySymbol . $formattedRenewalPrice . ' ' . __('every year')) : '' }}"
                     data-plan-href="{{ $ctaHref }}"
                     data-plan-cta="{{ __('Select') }} {{ $displayTitle }}"
                     data-plan-tone="{{ $isPremium ? 'best-value' : 'recommended' }}"
