@@ -184,7 +184,6 @@
         $renewalPrice = $package->effectiveRenewalPrice();
         $formattedRenewalPrice = number_format($renewalPrice, 0);
         $hasLowerRenewal = $package->hasLowerRenewalPrice();
-        $renewalSavings = $hasLowerRenewal ? max(0, round($rawPrice - $renewalPrice)) : 0;
         $isMonthlyTerm = strtolower((string) ($package->term ?? '')) === 'monthly';
 
         $customSummary = trim((string) ($package->meta_description ?? ''));
@@ -239,14 +238,11 @@
                   <span class="ls-plan-renewal-badge">
                     <i class="fas fa-sync-alt"></i>
                     @if ($isPremium)
-                      <span>{{ __('Site Renewal') }}: <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
+                      <span>{{ __('Renewal at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
                     @else
                       <span>{{ __('Renews at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
                     @endif
                   </span>
-                  @if ($renewalSavings > 0)
-                    <span class="ls-plan-save-tag">{{ __('Save') }} {{ $currencySymbol }}{{ number_format($renewalSavings, 0) }}/{{ __('yr') }}</span>
-                  @endif
                 @endif
                 @if ($isPremium)
                   <div class="ls-plan-domain-note">
@@ -300,7 +296,7 @@
                     class="ls-plan-mobile-more-btn"
                     data-plan-title="{{ $displayTitle }}"
                     data-plan-price="{{ $currencySymbol }}{{ $formattedPrice }} / {{ $hasLowerRenewal ? __('1st year') : __('year') }}"
-                    data-plan-renewal="{{ $hasLowerRenewal ? (($isPremium ? __('Site Renewal') : __('Renews at')) . ' ' . $currencySymbol . $formattedRenewalPrice . '/' . __('yr every year')) : '' }}"
+                    data-plan-renewal="{{ $hasLowerRenewal ? (($isPremium ? __('Renewal at') : __('Renews at')) . ' ' . $currencySymbol . $formattedRenewalPrice . '/' . __('yr every year')) : '' }}"
                     data-plan-href="{{ $ctaHref }}"
                     data-plan-cta="{{ __('Select') }} {{ $displayTitle }}"
                     data-plan-tone="{{ $isPremium ? 'best-value' : 'recommended' }}"
