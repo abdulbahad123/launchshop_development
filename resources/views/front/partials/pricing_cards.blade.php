@@ -180,11 +180,18 @@
         $isMonthlyTerm = strtolower((string) ($package->term ?? '')) === 'monthly';
 
         $customSummary = trim((string) ($package->meta_description ?? ''));
-        $planSummary = $customSummary !== ''
-            ? $customSummary
-            : ($isPremium
-                ? __('Best for growing brands needing full customization, automation, and a free 1st-year domain.')
-                : __('Launch your complete online store with products, checkout, and custom domain support.'));
+        $legacySummaries = [
+            'Launch your complete online store with products, checkout, and custom domain support.',
+            'Best for growing brands needing full customization, automation, and a free domain.',
+            'Best for growing brands needing full customization, automation, and a free 1st-year domain.',
+        ];
+        if ($customSummary !== '' && !in_array($customSummary, $legacySummaries, true)) {
+            $planSummary = $customSummary;
+        } else {
+            $planSummary = $isPremium
+                ? __('Premium Ecommerce with advanced features, tracking, analytics, professional reports & advanced dashboard.')
+                : __('Intermediate Ecommerce store with product management, order reports, custom domain mapping & complete dashboard.');
+        }
 
         $planVisual = asset('assets/front/img/' . ($isPremium ? 'plan-ecom-premium.webp' : 'plan-ecom-standard.webp'));
         $cardClasses = $isPremium
@@ -233,14 +240,14 @@
                   </span>
                 @endif
                 @if ($isPremium)
-                  <div class="ls-plan-domain-note">
+                  <div class="ls-plan-domain-note ls-domain-included">
                     <i class="fas fa-globe"></i>
-                    <span>{{ __('Free Domain (1st Year Only) · Domain Renewal Separate') }}</span>
+                    <span>{{ __('Free Domain') }} <span class="ls-domain-meta">({{ __('1st Year Only') }})</span></span>
                   </div>
                 @elseif ($isStandard)
-                  <div class="ls-plan-domain-note">
-                    <i class="fas fa-info-circle"></i>
-                    <span>{{ __('No Free Domain · Domain Separate (Mapping Supported)') }}</span>
+                  <div class="ls-plan-domain-note ls-domain-mapping">
+                    <i class="fas fa-times-circle"></i>
+                    <span>{{ __('No Free Domain') }} <span class="ls-domain-meta">({{ __('Domain Mapping Supported') }})</span></span>
                   </div>
                 @endif
               </div>
@@ -318,9 +325,14 @@
         $entTitle = !empty(trim((string) ($customSetting->enterprise_title ?? '')))
             ? trim($customSetting->enterprise_title)
             : __('Enterprise');
-        $entSubtitle = !empty(trim((string) ($customSetting->enterprise_subtitle ?? '')))
-            ? trim($customSetting->enterprise_subtitle)
-            : __('Tailored yearly SLA, custom integrations, and dedicated account onboarding.');
+        $rawEntSubtitle = trim((string) ($customSetting->enterprise_subtitle ?? ''));
+        $legacyEntSubtitles = [
+            'Kickstart Your E-commerce Business.',
+            'Tailored yearly SLA, custom integrations, and dedicated account onboarding.',
+        ];
+        $entSubtitle = ($rawEntSubtitle !== '' && !in_array($rawEntSubtitle, $legacyEntSubtitles, true))
+            ? $rawEntSubtitle
+            : __('Full customization & workflow automations tailored professionally to scale your brand.');
         $entPrice = !empty(trim((string) ($customSetting->enterprise_price ?? '')))
             ? trim($customSetting->enterprise_price)
             : __('Custom Web Development');

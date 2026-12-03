@@ -68,7 +68,7 @@ class CustomPackageSetting extends Model
         return [
             'enterprise_status' => 1,
             'enterprise_title' => 'Enterprise',
-            'enterprise_subtitle' => 'Tailored yearly SLA, custom integrations, and dedicated account onboarding.',
+            'enterprise_subtitle' => 'Full customization & workflow automations tailored professionally to scale your brand.',
             'enterprise_price' => 'Custom Web Development',
             'enterprise_billing_note' => 'Mobile App Development',
             'enterprise_features' => "Free Domain\nEverything in Premium\nUnlimited Staff Accounts\nDedicated Account Manager\nCustom Integrations\nSLA & Uptime Guarantee\nPriority 24/7 Support",
@@ -178,6 +178,9 @@ class CustomPackageSetting extends Model
                 self::whereIn('enterprise_billing_note', ['Tailored to your needs', 'Tailored Annual Quote', ''])
                     ->orWhereNull('enterprise_billing_note')
                     ->update(['enterprise_billing_note' => 'Mobile App Development']);
+                self::whereIn('enterprise_subtitle', ['Kickstart Your E-commerce Business.', 'Tailored yearly SLA, custom integrations, and dedicated account onboarding.', ''])
+                    ->orWhereNull('enterprise_subtitle')
+                    ->update(['enterprise_subtitle' => 'Full customization & workflow automations tailored professionally to scale your brand.']);
             }
 
             if (!Schema::hasColumn('custom_package_settings', 'copy_rev')) {

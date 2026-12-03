@@ -313,6 +313,7 @@
   font-size: 13.5px;
   line-height: 1.48;
   color: #475569;
+  min-height: 60px;
 }
 
 .ls-plan-price-wrap {
@@ -416,12 +417,12 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 5px;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
   border: 1.5px solid #6ee7b7;
   color: #065f46;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
@@ -440,7 +441,7 @@
 }
 
 .ls-plan-renewal-badge i {
-  font-size: 12.5px;
+  font-size: 13px;
   color: #059669;
   flex-shrink: 0;
 }
@@ -452,15 +453,21 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 5px;
-  font-size: 11.5px;
+  gap: 6px;
+  font-size: 12.5px;
   font-weight: 600;
-  color: #64748b;
-  line-height: 1.3;
+  color: #475569;
+  line-height: 1.35;
 }
 
-.ls-plan-premium .ls-plan-domain-note i {
+.ls-plan-domain-note.ls-domain-included i {
   color: #d97706;
+  font-size: 12.5px;
+}
+
+.ls-plan-domain-note.ls-domain-mapping i {
+  color: #ef4444;
+  font-size: 12.5px;
 }
 
 /* Product Visual Showcase */
@@ -995,11 +1002,16 @@
   .ls-plan-summary {
     font-size: 10.5px;
     line-height: 1.35;
-    margin-bottom: 9px;
+    min-height: 56px;
+    margin-bottom: 8px;
     white-space: normal;
     overflow: visible;
     overflow-wrap: break-word;
     text-align: center;
+  }
+
+  .ls-plan-card.ls-plan-enterprise .ls-plan-summary {
+    min-height: 0;
   }
 
   .ls-plan-price-wrap {
@@ -1077,17 +1089,17 @@
 
   .ls-renewal-main {
     gap: 4px;
-    font-size: 9.8px;
+    font-size: 11px;
     white-space: nowrap;
   }
 
   .ls-plan-renewal-badge i {
-    font-size: 9.5px;
+    font-size: 10.5px;
   }
 
   .ls-renewal-sub {
     display: block;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 600;
     color: #047857;
     line-height: 1.15;
@@ -1095,9 +1107,24 @@
 
   .ls-plan-domain-note {
     justify-content: center;
+    align-items: center;
     text-align: center;
-    font-size: 9px;
-    line-height: 1.25;
+    font-size: 10px;
+    line-height: 1.3;
+    min-height: 28px;
+    gap: 4px;
+  }
+
+  .ls-plan-domain-note .ls-domain-meta {
+    display: block;
+    font-size: 9.5px;
+    color: #64748b;
+  }
+
+  .ls-plan-domain-note i {
+    align-self: flex-start;
+    margin-top: 2px;
+    font-size: 10px;
   }
 
   .ls-plan-visual {
