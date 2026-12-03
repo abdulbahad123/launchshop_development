@@ -337,6 +337,16 @@
                   });
             })->exists();
         $planDisplayTitle = $isWelcomePackage ? __('Welcome Plan') : __($package->title);
+        $isStandardPlan = stripos($package->title, 'standard') !== false;
+        $isPremiumPlan = stripos($package->title, 'premium') !== false;
+        $userPricing = \App\Models\Package::resolveCheckoutPricingForUser(
+            $package,
+            (int) Auth::id(),
+            $current_membership ?? null,
+            $current_package ?? null
+        );
+        $displayPrice = $userPricing['is_renewal'] ? $userPricing['renewal_price'] : $userPricing['first_year_price'];
+        $hasLowerRenewal = $package->hasLowerRenewalPrice();
       @endphp
       <div class="card-premium-plan {{ $colorClass }} {{ $isCurrent ? 'is-current' : '' }}">
         <div class="plan-header">
@@ -347,17 +357,51 @@
             <span class="plan-badge plan-badge-current">{{ __('Current') }}</span>
           @elseif ($isNext)
             <span class="plan-badge plan-badge-next">{{ __('Next') }}</span>
+          @elseif ($userPricing['is_renewal'] && $hasLowerRenewal)
+            <span class="plan-badge" style="background: #10b981; color: #fff;">{{ __('Renewal Rate') }}</span>
           @endif
         </div>
 
         <div class="hexagon-outer">
           <div class="hexagon-inner">
             <span class="hex-price-val">
-              {{ $package->price == 0 ? __('Free') : (($bex->base_currency_symbol_position == 'left' ? $bex->base_currency_symbol : '') . round($package->price) . ($bex->base_currency_symbol_position == 'right' ? ' ' . $bex->base_currency_symbol : '')) }}
+              {{ $displayPrice == 0 ? __('Free') : (($bex->base_currency_symbol_position == 'left' ? $bex->base_currency_symbol : '') . round($displayPrice) . ($bex->base_currency_symbol_position == 'right' ? ' ' . $bex->base_currency_symbol : '')) }}
             </span>
             <span class="hex-price-term">/{{ __($package->term) }}</span>
           </div>
         </div>
+
+        @if ($hasLowerRenewal || $isStandardPlan || $isPremiumPlan)
+          <div class="text-center mb-3" style="margin-top: -14px;">
+            @if ($hasLowerRenewal)
+              @php
+                $formattedRenewalPrice = ($bex->base_currency_symbol_position == 'left' ? $bex->base_currency_symbol : '')
+                    . number_format($userPricing['renewal_price'], 0)
+                    . ($bex->base_currency_symbol_position == 'right' ? ' ' . $bex->base_currency_symbol : '');
+                $formattedFirstYearPrice = ($bex->base_currency_symbol_position == 'left' ? $bex->base_currency_symbol : '')
+                    . number_format($userPricing['first_year_price'], 0)
+                    . ($bex->base_currency_symbol_position == 'right' ? ' ' . $bex->base_currency_symbol : '');
+              @endphp
+              <div style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-size: 12px; font-weight: 700;">
+                <i class="fas fa-sync-alt"></i>
+                @if ($userPricing['is_renewal'])
+                  {{ __('Your Renewal Rate') }} ({{ __('1st yr was') }} {{ $formattedFirstYearPrice }})
+                @else
+                  {{ __('Renews at') }} {{ $formattedRenewalPrice }}/{{ __('yr every year') }}
+                @endif
+              </div>
+            @endif
+            @if ($isPremiumPlan)
+              <div style="font-size: 11.5px; color: #64748b; font-weight: 600; margin-top: 6px;">
+                {{ __('Free Domain 1st Year Only · Domain Renewal Separate') }}
+              </div>
+            @elseif ($isStandardPlan)
+              <div style="font-size: 11.5px; color: #64748b; font-weight: 600; margin-top: 6px;">
+                {{ __('No Free Domain · Domain Separate') }}
+              </div>
+            @endif
+          </div>
+        @endif
 
         <ul class="features-list">
           <li class="feature-item">

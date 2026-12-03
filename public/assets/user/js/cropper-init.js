@@ -1,5 +1,35 @@
 "use strict";
 $(document).ready(function () {
+  window.__cropperThumbnailFile = null;
+  window.__cropperThumbnailDataUrl = '';
+  window.__cropperThumbnailCropData = null;
+
+  function isCanvasReadbackClean() {
+    try {
+      const probe = function () {
+        const c = document.createElement('canvas');
+        c.width = 8;
+        c.height = 8;
+        const ctx = c.getContext('2d');
+        if (!ctx) return null;
+        ctx.fillStyle = '#1a73e8';
+        ctx.fillRect(0, 0, 8, 8);
+        const px = ctx.getImageData(0, 0, 8, 8).data;
+        for (let i = 0; i < px.length; i += 4) {
+          if (px[i] !== 26 || px[i + 1] !== 115 || px[i + 2] !== 232 || px[i + 3] !== 255) {
+            return null;
+          }
+        }
+        return c.toDataURL('image/png');
+      };
+      const first = probe();
+      const second = probe();
+      return !!first && first === second;
+    } catch (e) {
+      return false;
+    }
+  }
+
   let cropper; // Declare cropper variable globally to access it
 
   $('.thumbnail-input').change(function (event) {
@@ -9,6 +39,10 @@ $(document).ready(function () {
     let errEl = document.getElementById('errthumbnail');
     if (errEl) errEl.innerHTML = '';
 
+    window.__cropperThumbnailFile = file;
+    window.__cropperThumbnailCropData = null;
+    $('#blob_image').text('');
+
     runCropper(file);
   });
 
@@ -16,6 +50,7 @@ $(document).ready(function () {
     let reader = new FileReader();
 
     reader.onload = function (e) {
+      window.__cropperThumbnailDataUrl = e.target.result || '';
       // Ensure .uploaded-img-2 element exists and set its src attribute
       $('.uploaded-thumbnail-img').attr('src', e.target.result);
 
@@ -26,6 +61,8 @@ $(document).ready(function () {
           cropper.destroy();
           cropper = null; // Clear cropper variable
         }
+
+        const canvasClean = isCanvasReadbackClean();
 
         // Initialize Cropper.js
         cropper = new Cropper(this, {
@@ -38,14 +75,18 @@ $(document).ready(function () {
           dragMode: 'move',
           cropBoxMovable: false,
           crop(event) {
-            // Get cropped canvas
-            const canvas = cropper.getCroppedCanvas({
-              width: 600, // set output width
-              height: 600, // set output height
-            });
-            // Update the content of #blob_image with cropped image data URL
-            $('#blob_image').text('');
-            $('#blob_image').text(canvas.toDataURL());
+            window.__cropperThumbnailCropData = cropper.getData(true);
+            if (canvasClean) {
+              const canvas = cropper.getCroppedCanvas({
+                width: 600,
+                height: 600,
+              });
+              if (canvas) {
+                $('#blob_image').text(canvas.toDataURL());
+              }
+            } else {
+              $('#blob_image').text('');
+            }
           }
         });
 
@@ -65,13 +106,25 @@ $(document).ready(function () {
   $('#thumbnail-image-modal').on('hidden.bs.modal', function () {
     // Check if cropper instance exists
     if (cropper) {
-      // Get cropped canvas
-      const canvas = cropper.getCroppedCanvas({
-        width: 600, // set output width
-        height: 600, // set output height
-      });
-      // Set cropped canvas as src for .uploaded-img-2
-      $('.cropped-thumbnail-image').attr('src', canvas.toDataURL());
+      window.__cropperThumbnailCropData = cropper.getData(true);
+
+      if (isCanvasReadbackClean()) {
+        const canvas = cropper.getCroppedCanvas({
+          width: 600,
+          height: 600,
+        });
+        if (canvas) {
+          const cleanUrl = canvas.toDataURL();
+          $('#blob_image').text(cleanUrl);
+          $('.cropped-thumbnail-image').attr('src', cleanUrl);
+        }
+      } else if (window.__cropperThumbnailDataUrl) {
+        // Privacy/anti-fingerprinting shields randomize canvas readback; keep original preview clean
+        $('#blob_image').text('');
+        $('.cropped-thumbnail-image')
+          .css('object-fit', 'cover')
+          .attr('src', window.__cropperThumbnailDataUrl);
+      }
 
       $('.uploaded-thumbnail-img').attr('src', $('.uploaded-thumbnail-img').attr('data-no_image'));
 

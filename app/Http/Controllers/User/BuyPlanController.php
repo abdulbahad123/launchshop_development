@@ -25,6 +25,7 @@ class BuyPlanController extends Controller
         }
         $data['bex'] = $currentLang->basic_extended;
         $data['allPfeatures'] = json_decode($data['bex']->package_features, true) ?: [];
+        Package::ensureRenewalPricingSchema();
         $data['packages'] = Package::where('status', '1')->get();
 
         $nextPackageCount = Membership::query()->where([
@@ -136,6 +137,7 @@ class BuyPlanController extends Controller
         $data['payment_methods'] = $online->toBase()->merge($offline->toBase())->unique(function ($item) {
             return strtolower($item->keyword ?? $item->name);
         });
+        Package::ensureRenewalPricingSchema();
         $data['checkout_package'] = Package::query()->findOrFail($package_id);
         $data['membership'] = Membership::query()->where([
             ['user_id', $user_id],
@@ -150,38 +152,19 @@ class BuyPlanController extends Controller
                 ->first();
         }
 
-        // Calculate Prorated Discount for Yearly-to-Yearly Upgrades
-        $data['discount'] = 0;
-        $data['final_price'] = $data['checkout_package']->price;
-
-        if (
-            !is_null($data['membership']) && 
-            !is_null($data['previousPackage']) && 
-            $data['previousPackage']->term === 'yearly' && 
-            $data['checkout_package']->term === 'yearly' &&
-            $data['previousPackage']->id !== $data['checkout_package']->id
-        ) {
-            $startDate = \Carbon\Carbon::parse($data['membership']->start_date);
-            $expireDate = \Carbon\Carbon::parse($data['membership']->expire_date);
-            $totalDays = $startDate->diffInDays($expireDate) + 1;
-            if ($totalDays <= 0) {
-                $totalDays = 365;
-            }
-
-            // Daily rate of the previous package
-            $dailyRate = floatval($data['membership']->price) / $totalDays;
-
-            // Remaining days of the previous package
-            $today = \Carbon\Carbon::today();
-            if ($today->lt($expireDate)) {
-                $remainingDays = $today->diffInDays($expireDate);
-                $calculatedDiscount = $dailyRate * $remainingDays;
-                
-                // Cap the discount to the price of the new package
-                $data['discount'] = round(min($calculatedDiscount, $data['checkout_package']->price), 2);
-                $data['final_price'] = round($data['checkout_package']->price - $data['discount'], 2);
-            }
-        }
+        // Resolve 1st-year vs returning renewal price and any prorated yearly upgrade discount
+        $pricing = Package::resolveCheckoutPricingForUser(
+            $data['checkout_package'],
+            (int) $user_id,
+            $data['membership'],
+            $data['previousPackage']
+        );
+        $data['is_renewal'] = $pricing['is_renewal'];
+        $data['first_year_price'] = $pricing['first_year_price'];
+        $data['renewal_price'] = $pricing['renewal_price'];
+        $data['base_price'] = $pricing['base_price'];
+        $data['discount'] = $pricing['discount'];
+        $data['final_price'] = $pricing['final_price'];
 
         $data['bex'] = $be;
         return view('user.buy_plan.checkout', $data);

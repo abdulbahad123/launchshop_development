@@ -25,7 +25,8 @@ class PackageUpdateRequest extends FormRequest
     {
         $rules =  [
             'title' => 'required|max:255',
-            'price' => 'required',
+            'price' => 'required|numeric|min:0',
+            'renewal_price' => 'nullable|numeric|min:0',
             'term' => 'required',
             'product_limit' => 'required',
             'categories_limit' => 'required',

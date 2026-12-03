@@ -302,7 +302,7 @@
 
 @section('scripts')
   <script src="{{ asset('assets/admin/js/plugin/cropper.js') }}"></script>
-  <script src="{{ asset('assets/user/js/blog-cropper-init.js') }}"></script>
+  <script src="{{ asset('assets/user/js/blog-cropper-init.js?v=' . @filemtime(public_path('assets/user/js/blog-cropper-init.js'))) }}"></script>
   <script src="{{ asset('assets/user/js/ai-image-modal.js') }}"></script>
   <script src="{{ asset('assets/user/js/ai-form-generator.js') }}"></script>
   <script>

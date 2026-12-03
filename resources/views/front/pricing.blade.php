@@ -3,7 +3,7 @@
 @section('custom_title', 'Pricing Plans | Launchshop')
 @section('pagename', 'Pricing Plans')
 
-@section('meta-description', 'Transparent yearly ecommerce plans on Launchshop — Ecom Standard at ₹3,999/year and Ecom Premium at ₹7,999/year with 0% transaction fees and free domain options.')
+@section('meta-description', 'Transparent yearly ecommerce plans on Launchshop — Ecom Standard at ₹3,999 1st year (renews at ₹2,999/yr) and Ecom Premium at ₹7,999 1st year (site renewal ₹4,500/yr) with 0% transaction fees.')
 @section('meta-keywords', 'launchshop pricing, pricing plans, ecommerce pricing, shopify alternative india, online store plans')
 
 @section('styles')
@@ -53,6 +53,7 @@
 
       <!-- Detailed compare plans section -->
       @php
+        \App\Models\Package::ensureRenewalPricingSchema();
         // Compare ONLY active Yearly plans: Ecom Standard + Ecom Premium (with Enterprise column)
         $comparePackages = collect();
         $stdPkg = \App\Models\Package::where('status', '1')
@@ -172,6 +173,52 @@
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td><strong>{{ __('1st Year Price') }}</strong></td>
+                @foreach ($comparePackages as $pkg)
+                  @php
+                    $cmpFirstYear = (float) ($pkg->price ?? 0);
+                  @endphp
+                  <td class="text-center {{ strtolower($pkg->title) == 'standard' ? 'highlight-column font-weight-bold text-dark' : 'font-weight-bold text-dark' }}">
+                    {{ format_price($cmpFirstYear) }} <small class="text-muted">/ {{ __('1st yr') }}</small>
+                  </td>
+                @endforeach
+                <td class="text-center font-weight-bold">{{ __('Custom Quote') }}</td>
+              </tr>
+              <tr>
+                <td><strong>{{ __('Yearly Renewal (Every Year)') }}</strong></td>
+                @foreach ($comparePackages as $pkg)
+                  @php
+                    $cmpRenewal = $pkg->effectiveRenewalPrice();
+                    $cmpIsPrem = stripos((string) $pkg->title, 'premium') !== false;
+                  @endphp
+                  <td class="text-center {{ strtolower($pkg->title) == 'standard' ? 'highlight-column' : '' }}">
+                    <span class="badge" style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 5px 10px; border-radius: 999px; font-weight: 700;">
+                      {{ format_price($cmpRenewal) }} / {{ __('yr') }}
+                      @if ($cmpIsPrem)
+                        ({{ __('Site only') }})
+                      @endif
+                    </span>
+                  </td>
+                @endforeach
+                <td class="text-center"><span class="text-muted">{{ __('Custom SLA') }}</span></td>
+              </tr>
+              <tr>
+                <td><strong>{{ __('Domain Coverage') }}</strong></td>
+                @foreach ($comparePackages as $pkg)
+                  @php
+                    $cmpIsPrem = stripos((string) $pkg->title, 'premium') !== false;
+                  @endphp
+                  <td class="text-center {{ strtolower($pkg->title) == 'standard' ? 'highlight-column' : '' }}">
+                    @if ($cmpIsPrem)
+                      <span class="text-success font-weight-bold">{{ __('Free 1st Yr Only (Renewal Separate)') }}</span>
+                    @else
+                      <span class="text-muted">{{ __('No Free Domain (Domain Separate)') }}</span>
+                    @endif
+                  </td>
+                @endforeach
+                <td class="text-center"><span class="text-success font-weight-bold">{{ __('Free Domain Included') }}</span></td>
+              </tr>
               @foreach ($visibleCompareRows as $row)
                 <tr>
                   <td>{{ __($row['label']) }}</td>

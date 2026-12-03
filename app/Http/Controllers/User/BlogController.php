@@ -196,7 +196,15 @@ class BlogController extends Controller
         $thumbnail_name = null;
         if ($request->hasFile('thumbnail')) {
             $dir = public_path('assets/front/img/user/blogs/');
-            $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 900, 600, 82);
+            $thumbnail_name = Uploader::upload_cropped_webp(
+                $dir,
+                $thumbnail,
+                $request->input('thumbnail_crop_data'),
+                uniqid(),
+                900,
+                600,
+                82
+            );
             $input['image'] = $thumbnail_name;
         } elseif (!empty($request->ai_generated_image)) {
             $dir = public_path('assets/front/img/user/blogs/');
@@ -427,7 +435,15 @@ class BlogController extends Controller
             if (!empty($blog->image) && file_exists($dir . $blog->image)) {
                 @unlink($dir . $blog->image);
             }
-            $thumbnail_name = Uploader::upload_webp($dir, $thumbnail, uniqid(), 900, 600, 82);
+            $thumbnail_name = Uploader::upload_cropped_webp(
+                $dir,
+                $thumbnail,
+                $request->input('thumbnail_crop_data'),
+                uniqid(),
+                900,
+                600,
+                82
+            );
             $input['image'] = $thumbnail_name;
         }
 

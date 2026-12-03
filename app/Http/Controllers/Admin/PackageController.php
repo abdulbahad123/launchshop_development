@@ -175,6 +175,7 @@ class PackageController extends Controller
      */
     public function index(Request $request)
     {
+        Package::ensureRenewalPricingSchema();
         if (session()->has('lang')) {
             $currentLang = Language::where('code', session()->get('lang'))->first();
         } else {
@@ -198,9 +199,14 @@ class PackageController extends Controller
     public function store(PackageStoreRequest $request)
     {
         try {
+            Package::ensureRenewalPricingSchema();
+            $renewalPrice = ($request->filled('renewal_price') && is_numeric($request->renewal_price))
+                ? round((float) $request->renewal_price, 2)
+                : null;
             $request->merge([
                 'is_trial' => 0,
                 'trial_days' => 0,
+                'renewal_price' => $renewalPrice,
             ]);
             if (!isset($request->featured)) $request["featured"] = "0";
             $featureList = is_array($request->features) ? $request->features : [];
@@ -237,6 +243,7 @@ class PackageController extends Controller
     public function edit($id)
     {
         try {
+            Package::ensureRenewalPricingSchema();
             if (session()->has('lang')) {
                 $currentLang = Language::where('code', session()->get('lang'))->first();
             } else {
@@ -261,9 +268,14 @@ class PackageController extends Controller
     public function update(PackageUpdateRequest $request)
     {
         try {
+            Package::ensureRenewalPricingSchema();
+            $renewalPrice = ($request->filled('renewal_price') && is_numeric($request->renewal_price))
+                ? round((float) $request->renewal_price, 2)
+                : null;
             $request->merge([
                 'is_trial' => 0,
                 'trial_days' => 0,
+                'renewal_price' => $renewalPrice,
             ]);
             if (!isset($request->featured)) $request["featured"] = "0";
             $featureList = is_array($request->features) ? $request->features : [];

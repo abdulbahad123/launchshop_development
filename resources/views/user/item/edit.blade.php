@@ -486,5 +486,5 @@
   <script src="{{ asset('assets/user/js/dropzone-slider.js?v=' . @filemtime(public_path('assets/user/js/dropzone-slider.js'))) }}"></script>
 
   <script src="{{ asset('assets/admin/js/plugin/cropper.js') }}"></script>
-  <script src="{{ asset('assets/user/js/cropper-init.js') }}"></script>
+  <script src="{{ asset('assets/user/js/cropper-init.js?v=' . @filemtime(public_path('assets/user/js/cropper-init.js'))) }}"></script>
 @endsection

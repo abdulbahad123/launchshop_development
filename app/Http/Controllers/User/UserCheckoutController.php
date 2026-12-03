@@ -55,6 +55,7 @@ class UserCheckoutController extends Controller
 
         // Recalculate Prorated Discount on Backend to prevent price tampering
         $user_id = auth()->user()->id;
+        Package::ensureRenewalPricingSchema();
         $checkout_package = Package::query()->findOrFail($request->package_id);
         $membership = Membership::query()->where([
             ['user_id', $user_id],
@@ -69,39 +70,21 @@ class UserCheckoutController extends Controller
                 ->first();
         }
 
-        $discount = 0;
-        $final_price = $checkout_package->price;
-
-        if (
-            !is_null($membership) && 
-            !is_null($previousPackage) && 
-            $previousPackage->term === 'yearly' && 
-            $checkout_package->term === 'yearly' &&
-            $previousPackage->id !== $checkout_package->id
-        ) {
-            $startDate = \Carbon\Carbon::parse($membership->start_date);
-            $expireDate = \Carbon\Carbon::parse($membership->expire_date);
-            $totalDays = $startDate->diffInDays($expireDate) + 1;
-            if ($totalDays <= 0) {
-                $totalDays = 365;
-            }
-
-            $dailyRate = floatval($membership->price) / $totalDays;
-            $today = \Carbon\Carbon::today();
-            if ($today->lt($expireDate)) {
-                $remainingDays = $today->diffInDays($expireDate);
-                $calculatedDiscount = $dailyRate * $remainingDays;
-                $discount = round(min($calculatedDiscount, $checkout_package->price), 2);
-                $final_price = round($checkout_package->price - $discount, 2);
-            }
-        }
+        $pricing = Package::resolveCheckoutPricingForUser(
+            $checkout_package,
+            (int) $user_id,
+            $membership,
+            $previousPackage
+        );
+        $discount = $pricing['discount'];
+        $final_price = $pricing['final_price'];
 
         // Force recalculated price to prevent any client-side tampering
         $request->merge(['price' => $final_price]);
 
         $title = "You are extending your membership";
         $description = "Congratulation you are going to join our membership.Please make a payment for confirming your membership now!";
-        if ($request->price == 0) {
+        if (round((float) $final_price, 2) == 0.0) {
             $request['price'] = 0.00;
             $request['payment_method'] = "-";
             $transaction_details = "Free";

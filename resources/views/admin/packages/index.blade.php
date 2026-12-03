@@ -86,6 +86,11 @@
                                                             {{ __('Free') }}
                                                         @else
                                                             {{ format_price($package->price) }}
+                                                            @if ($package->hasLowerRenewalPrice())
+                                                                <div class="text-success small font-weight-bold mt-1">
+                                                                    {{ __('Renewal') }}: {{ format_price($package->effectiveRenewalPrice()) }}/{{ __($package->term) }}
+                                                                </div>
+                                                            @endif
                                                         @endif
 
                                                     </td>
@@ -160,11 +165,11 @@
                                     <p id="errtitle" class="mb-0 text-danger em"></p>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
-                                    <label for="price">{{ __('Price') }} ({{ $bex->base_currency_text }}) <span
+                                    <label for="price">{{ __('1st Year Price') }} ({{ $bex->base_currency_text }}) <span
                                             class="text-danger">**</span></label>
-                                    <input id="price" type="number" class="form-control" name="price"
+                                    <input id="price" type="number" step="0.01" class="form-control" name="price"
                                         placeholder="{{ __('Enter Package price') }}" value="">
                                     <p class="text-warning mb-0">
                                         <small>{{ __('If price is 0 , than it will appear as free') }}</small>
@@ -172,7 +177,18 @@
                                     <p id="errprice" class="mb-0 text-danger em"></p>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label for="renewal_price">{{ __('Renewal Price') }} ({{ $bex->base_currency_text }})</label>
+                                    <input id="renewal_price" type="number" step="0.01" class="form-control" name="renewal_price"
+                                        placeholder="{{ __('Optional lower renewal price') }}" value="">
+                                    <p class="text-muted mb-0">
+                                        <small>{{ __('Leave blank to renew at 1st year price') }}</small>
+                                    </p>
+                                    <p id="errrenewal_price" class="mb-0 text-danger em"></p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label for="term">{{ __('Package term') }} <span
                                             class="text-danger">**</span></label>

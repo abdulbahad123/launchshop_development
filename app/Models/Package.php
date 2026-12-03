@@ -12,6 +12,7 @@ class Package extends Model
         'title',
         'slug',
         'price',
+        'renewal_price',
         'term',
         'featured',
         'recommended',
@@ -169,6 +170,154 @@ class Package extends Model
         } catch (\Throwable $e) {
             // Non-blocking
         }
+    }
+
+    private static bool $renewalSchemaChecked = false;
+
+    /**
+     * Ensure the packages table has the renewal_price column and default renewal prices seeded.
+     */
+    public static function ensureRenewalPricingSchema(): void
+    {
+        if (self::$renewalSchemaChecked) {
+            return;
+        }
+        self::$renewalSchemaChecked = true;
+
+        try {
+            if (!\Illuminate\Support\Facades\Schema::hasTable('packages')) {
+                return;
+            }
+
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('packages', 'renewal_price')) {
+                \Illuminate\Support\Facades\Schema::table('packages', function (\Illuminate\Database\Schema\Blueprint $table) {
+                    $table->decimal('renewal_price', 10, 2)->nullable()->after('price');
+                });
+            }
+
+            \Illuminate\Support\Facades\DB::table('packages')
+                ->whereRaw('LOWER(term) = ?', ['yearly'])
+                ->whereRaw('LOWER(title) LIKE ?', ['%standard%'])
+                ->whereNull('renewal_price')
+                ->update(['renewal_price' => 2999.00]);
+
+            \Illuminate\Support\Facades\DB::table('packages')
+                ->whereRaw('LOWER(term) = ?', ['yearly'])
+                ->whereRaw('LOWER(title) LIKE ?', ['%premium%'])
+                ->whereNull('renewal_price')
+                ->update(['renewal_price' => 4500.00]);
+        } catch (\Throwable $e) {
+            // Non-blocking
+        }
+    }
+
+    /**
+     * Resolve the package's renewal price (falling back to 1st-year price if no separate renewal rate is configured).
+     */
+    public function effectiveRenewalPrice(): float
+    {
+        if ($this->renewal_price !== null && $this->renewal_price !== '' && is_numeric($this->renewal_price)) {
+            return round((float) $this->renewal_price, 2);
+        }
+
+        $title = strtolower(trim((string) ($this->title ?? '')));
+        $term = strtolower(trim((string) ($this->term ?? '')));
+
+        if ($term === 'yearly') {
+            if (str_contains($title, 'standard')) {
+                return 2999.00;
+            }
+            if (str_contains($title, 'premium')) {
+                return 4500.00;
+            }
+        }
+
+        return round((float) ($this->price ?? 0), 2);
+    }
+
+    /**
+     * Determine whether this package renews at a strictly lower rate than its 1st-year signup price.
+     */
+    public function hasLowerRenewalPrice(): bool
+    {
+        $firstYear = round((float) ($this->price ?? 0), 2);
+        $renewal = $this->effectiveRenewalPrice();
+
+        return $firstYear > 0 && $renewal > 0 && $renewal < $firstYear;
+    }
+
+    /**
+     * Check if the given user already had a paid non-trial membership for this package (eligible for renewal rate).
+     */
+    public function isRenewalEligibleForUser(?int $userId): bool
+    {
+        if (empty($userId)) {
+            return false;
+        }
+
+        return Membership::query()
+            ->where('user_id', $userId)
+            ->where('package_id', $this->id)
+            ->where('status', 1)
+            ->where(function ($q) {
+                $q->whereNull('is_trial')->orWhere('is_trial', 0);
+            })
+            ->where('price', '>', 0)
+            ->whereYear('start_date', '<>', '9999')
+            ->exists();
+    }
+
+    /**
+     * Resolve authoritative renewal vs 1st-year pricing and any prorated yearly upgrade discount for a user.
+     */
+    public static function resolveCheckoutPricingForUser(
+        self $targetPackage,
+        int $userId,
+        ?Membership $activeMembership = null,
+        ?self $previousPackage = null
+    ): array {
+        $firstYearPrice = round((float) ($targetPackage->price ?? 0), 2);
+        $renewalPrice = $targetPackage->effectiveRenewalPrice();
+        $isRenewal = $targetPackage->isRenewalEligibleForUser($userId);
+
+        $basePrice = $isRenewal ? $renewalPrice : $firstYearPrice;
+        $discount = 0.0;
+        $finalPrice = $basePrice;
+
+        if (
+            !is_null($activeMembership) &&
+            !is_null($previousPackage) &&
+            strtolower((string) $previousPackage->term) === 'yearly' &&
+            strtolower((string) $targetPackage->term) === 'yearly' &&
+            (int) $previousPackage->id !== (int) $targetPackage->id &&
+            (int) ($activeMembership->is_trial ?? 0) !== 1 &&
+            floatval($activeMembership->price) > 0
+        ) {
+            $startDate = \Carbon\Carbon::parse($activeMembership->start_date);
+            $expireDate = \Carbon\Carbon::parse($activeMembership->expire_date);
+            $totalDays = $startDate->diffInDays($expireDate) + 1;
+            if ($totalDays <= 0) {
+                $totalDays = 365;
+            }
+
+            $dailyRate = floatval($activeMembership->price) / $totalDays;
+            $today = \Carbon\Carbon::today();
+            if ($today->lt($expireDate)) {
+                $remainingDays = $today->diffInDays($expireDate);
+                $calculatedDiscount = $dailyRate * $remainingDays;
+                $discount = round(min($calculatedDiscount, $basePrice), 2);
+                $finalPrice = max(0.0, round($basePrice - $discount, 2));
+            }
+        }
+
+        return [
+            'is_renewal'       => $isRenewal,
+            'first_year_price' => $firstYearPrice,
+            'renewal_price'    => $renewalPrice,
+            'base_price'       => $basePrice,
+            'discount'         => $discount,
+            'final_price'      => $finalPrice,
+        ];
     }
 
     public function memberships()

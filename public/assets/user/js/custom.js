@@ -643,6 +643,23 @@ $(function ($) {
 
 
     function appendCroppedThumbnail(fd) {
+        if ($('#blob_image').length === 0) {
+            return;
+        }
+        // Always prefer the raw File + CropperJS coordinates so privacy shields
+        // that randomize browser <canvas> readback cannot corrupt saved thumbnails.
+        if (window.__cropperThumbnailFile instanceof File) {
+            fd.delete('thumbnail');
+            fd.append(
+                'thumbnail',
+                window.__cropperThumbnailFile,
+                window.__cropperThumbnailFile.name || 'thumbnail.jpg'
+            );
+            if (window.__cropperThumbnailCropData) {
+                fd.set('thumbnail_crop_data', JSON.stringify(window.__cropperThumbnailCropData));
+            }
+            return;
+        }
         let blob_image_url = $('#blob_image').text().trim();
         if (blob_image_url.length === 0) {
             return;

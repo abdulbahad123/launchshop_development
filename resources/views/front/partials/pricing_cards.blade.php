@@ -1,5 +1,6 @@
 <!-- ─── PRICING SHOWCASE SECTION (YEARLY PLANS + ENTERPRISE) ─── -->
 @php
+  \App\Models\Package::ensureRenewalPricingSchema();
   $selectedTemplate = request()->query('template');
   if (!isset($be) || empty($be)) {
       $be = \App\Models\BasicExtended::first();
@@ -161,7 +162,7 @@
   <div class="ls-yearly-banner-note">
     <span class="ls-yearly-banner-pill">
       <i class="fas fa-gift"></i>
-      <span>{{ __('Annual E-Commerce Plans · Includes Free Domain on Ecom Premium & Enterprise') }}</span>
+      <span>{{ __('Annual E-Commerce Plans · Lower Yearly Renewals (Standard ₹2,999/yr · Premium ₹4,500/yr) · Free 1st-Yr Domain on Premium & Enterprise') }}</span>
     </span>
   </div>
 
@@ -173,19 +174,24 @@
         $rawPkgTitle = trim((string) ($package->title ?? ''));
         $titleKey = strtolower($rawPkgTitle);
         $isPremium = str_contains($titleKey, 'premium');
+        $isStandard = str_contains($titleKey, 'standard');
         $displayTitle = $rawPkgTitle !== ''
             ? (stripos($rawPkgTitle, 'ecom ') === 0 ? __($rawPkgTitle) : 'Ecom ' . __($rawPkgTitle))
             : ($isPremium ? __('Ecom Premium') : __('Ecom Standard'));
         $defaultPrice = $isPremium ? 7999 : 3999;
         $rawPrice = (is_numeric($package->price) && (float) $package->price > 0) ? (float) $package->price : $defaultPrice;
         $formattedPrice = number_format($rawPrice, 0);
+        $renewalPrice = $package->effectiveRenewalPrice();
+        $formattedRenewalPrice = number_format($renewalPrice, 0);
+        $hasLowerRenewal = $package->hasLowerRenewalPrice();
+        $renewalSavings = $hasLowerRenewal ? max(0, round($rawPrice - $renewalPrice)) : 0;
         $isMonthlyTerm = strtolower((string) ($package->term ?? '')) === 'monthly';
 
         $customSummary = trim((string) ($package->meta_description ?? ''));
         $planSummary = $customSummary !== ''
             ? $customSummary
             : ($isPremium
-                ? __('Best for growing brands needing full customization, automation, and a free domain.')
+                ? __('Best for growing brands needing full customization, automation, and a free 1st-year domain.')
                 : __('Launch your complete online store with products, checkout, and custom domain support.'));
 
         $planVisual = asset('assets/front/img/' . ($isPremium ? 'plan-ecom-premium.webp' : 'plan-ecom-standard.webp'));
@@ -220,12 +226,41 @@
           <div class="ls-plan-price-wrap">
             <div class="ls-plan-price-main">
               <span class="ls-plan-currency">{{ $currencySymbol }}</span><span class="ls-plan-amount">{{ $formattedPrice }}</span>
-              <span class="ls-plan-period">/ {{ $isMonthlyTerm ? __('month') : __('year') }}</span>
+              <span class="ls-plan-period">/ {{ $isMonthlyTerm ? __('month') : ($hasLowerRenewal ? __('1st year') : __('year')) }}</span>
             </div>
             <div class="ls-plan-billing-tag">
               <i class="fas fa-check-circle"></i>
               <span>{{ $isMonthlyTerm ? __('Monthly Billing') : __('Yearly Billing') }}<span class="ls-billing-extra"> · {{ __('0% Transaction Fee') }}</span></span>
             </div>
+
+            @if ($hasLowerRenewal || $isPremium || $isStandard)
+              <div class="ls-plan-renewal-row">
+                @if ($hasLowerRenewal)
+                  <span class="ls-plan-renewal-badge">
+                    <i class="fas fa-sync-alt"></i>
+                    @if ($isPremium)
+                      <span>{{ __('Site Renewal') }}: <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
+                    @else
+                      <span>{{ __('Renews at') }} <strong>{{ $currencySymbol }}{{ $formattedRenewalPrice }}</strong>/{{ __('yr every year') }}</span>
+                    @endif
+                  </span>
+                  @if ($renewalSavings > 0)
+                    <span class="ls-plan-save-tag">{{ __('Save') }} {{ $currencySymbol }}{{ number_format($renewalSavings, 0) }}/{{ __('yr') }}</span>
+                  @endif
+                @endif
+                @if ($isPremium)
+                  <div class="ls-plan-domain-note">
+                    <i class="fas fa-globe"></i>
+                    <span>{{ __('Free Domain (1st Year Only) · Domain Renewal Separate') }}</span>
+                  </div>
+                @elseif ($isStandard)
+                  <div class="ls-plan-domain-note">
+                    <i class="fas fa-info-circle"></i>
+                    <span>{{ __('No Free Domain · Domain Separate (Mapping Supported)') }}</span>
+                  </div>
+                @endif
+              </div>
+            @endif
           </div>
         </header>
 
@@ -240,6 +275,9 @@
               @php
                 $cleanFeatText = str_replace(['Free .in Domain', '.in Domain'], ['Free .com Domain', '.com Domain'], $feat['text']);
                 $isPremiumFreeDomain = ($isPremium && $feat['has'] && (stripos($cleanFeatText, 'Free .com Domain') !== false || stripos($cleanFeatText, 'Free Domain') !== false));
+                if ($isPremiumFreeDomain && stripos($cleanFeatText, '1st') === false) {
+                    $cleanFeatText .= ' (' . __('1st Year Only') . ')';
+                }
                 $isExtraOnMobile = ($featIdx >= $mobileVisibleCount);
               @endphp
               <li class="{{ !$feat['has'] ? 'feat-disabled' : '' }} {{ $isPremiumFreeDomain ? 'feat-free-domain-highlight' : '' }} {{ $isExtraOnMobile ? 'ls-feat-desktop-extra' : '' }}">
@@ -261,7 +299,8 @@
             <button type="button"
                     class="ls-plan-mobile-more-btn"
                     data-plan-title="{{ $displayTitle }}"
-                    data-plan-price="{{ $currencySymbol }}{{ $formattedPrice }} / {{ __('year') }}"
+                    data-plan-price="{{ $currencySymbol }}{{ $formattedPrice }} / {{ $hasLowerRenewal ? __('1st year') : __('year') }}"
+                    data-plan-renewal="{{ $hasLowerRenewal ? (($isPremium ? __('Site Renewal') : __('Renews at')) . ' ' . $currencySymbol . $formattedRenewalPrice . '/' . __('yr every year')) : '' }}"
                     data-plan-href="{{ $ctaHref }}"
                     data-plan-cta="{{ __('Select') }} {{ $displayTitle }}"
                     data-plan-tone="{{ $isPremium ? 'best-value' : 'recommended' }}"
@@ -479,6 +518,7 @@
 
       titleEl.textContent = (btn && btn.getAttribute('data-plan-title')) || '';
       var rawPrice = ((btn && btn.getAttribute('data-plan-price')) || '').trim();
+      var renewalText = ((btn && btn.getAttribute('data-plan-renewal')) || '').trim();
       var priceParts = rawPrice.split(/\s*\/\s*/);
       if (priceParts.length >= 2) {
         priceEl.innerHTML = '';
@@ -492,6 +532,13 @@
         priceEl.appendChild(perSpan);
       } else {
         priceEl.textContent = rawPrice;
+      }
+      if (renewalText) {
+        var renSpan = document.createElement('span');
+        renSpan.className = 'ls-plan-renewal-badge';
+        renSpan.style.marginTop = '4px';
+        renSpan.textContent = renewalText;
+        priceEl.appendChild(renSpan);
       }
 
       ctaEl.className = 'ls-plan-cta plan-feats-mobile-cta ' + (planTone === 'best-value' ? 'ls-plan-cta-premium' : 'ls-plan-cta-standard');

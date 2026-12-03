@@ -166,9 +166,36 @@ class Uploader
      */
     public static function upload_webp($directory, $img, $desiredBaseName = null, $maxWidth = null, $maxHeight = null, $quality = 82): string
     {
+        return self::upload_cropped_webp($directory, $img, null, $desiredBaseName, $maxWidth, $maxHeight, $quality);
+    }
+
+    /**
+     * Upload an image, optionally applying browser cropper coordinates server-side before saving as .webp.
+     * Applying the crop on the server avoids corrupted browser <canvas> readback on privacy-hardened browsers.
+     *
+     * @param string $directory
+     * @param mixed $img
+     * @param array|string|null $cropData Optional CropperJS data ({x, y, width, height, rotate, scaleX, scaleY})
+     * @param string|null $desiredBaseName
+     * @param int|null $maxWidth
+     * @param int|null $maxHeight
+     * @param int $quality
+     */
+    public static function upload_cropped_webp($directory, $img, $cropData = null, $desiredBaseName = null, $maxWidth = null, $maxHeight = null, $quality = 82): string
+    {
         $ext = self::assertSafeUpload($img, array_keys(self::IMAGE_MIME_MAP));
         @mkdir($directory, 0775, true);
         $base = self::sanitizeBaseName($desiredBaseName);
+
+        $parsedCrop = null;
+        if (is_string($cropData) && trim($cropData) !== '') {
+            $decoded = json_decode($cropData, true);
+            if (is_array($decoded)) {
+                $parsedCrop = $decoded;
+            }
+        } elseif (is_array($cropData)) {
+            $parsedCrop = $cropData;
+        }
 
         // SVG, GIF, and ICO are preserved as original vector / animated / icon formats
         if (in_array($ext, ['svg', 'gif', 'ico'], true) || !function_exists('imagewebp')) {
@@ -181,7 +208,7 @@ class Uploader
         $newFileName = $base . '.webp';
         $destPath = rtrim($directory, '/\\') . DIRECTORY_SEPARATOR . $newFileName;
 
-        $converted = self::convertToWebp($sourcePath, $destPath, $maxWidth, $maxHeight, $quality);
+        $converted = self::convertToWebp($sourcePath, $destPath, $maxWidth, $maxHeight, $quality, $parsedCrop);
         if ($converted) {
             return $newFileName;
         }
@@ -193,9 +220,70 @@ class Uploader
     }
 
     /**
+     * Normalize GD image orientation according to EXIF metadata (e.g. mobile camera portraits).
+     */
+    private static function applyExifOrientation($gdImage, string $sourcePath)
+    {
+        if (!function_exists('exif_read_data') || !is_file($sourcePath)) {
+            return $gdImage;
+        }
+
+        $exif = @exif_read_data($sourcePath);
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        switch ($orientation) {
+            case 2:
+                imageflip($gdImage, IMG_FLIP_HORIZONTAL);
+                break;
+            case 3:
+                $rotated = @imagerotate($gdImage, 180, 0);
+                if ($rotated) {
+                    @imagedestroy($gdImage);
+                    $gdImage = $rotated;
+                }
+                break;
+            case 4:
+                imageflip($gdImage, IMG_FLIP_VERTICAL);
+                break;
+            case 5:
+                imageflip($gdImage, IMG_FLIP_VERTICAL);
+                $rotated = @imagerotate($gdImage, -90, 0);
+                if ($rotated) {
+                    @imagedestroy($gdImage);
+                    $gdImage = $rotated;
+                }
+                break;
+            case 6:
+                $rotated = @imagerotate($gdImage, -90, 0);
+                if ($rotated) {
+                    @imagedestroy($gdImage);
+                    $gdImage = $rotated;
+                }
+                break;
+            case 7:
+                imageflip($gdImage, IMG_FLIP_HORIZONTAL);
+                $rotated = @imagerotate($gdImage, -90, 0);
+                if ($rotated) {
+                    @imagedestroy($gdImage);
+                    $gdImage = $rotated;
+                }
+                break;
+            case 8:
+                $rotated = @imagerotate($gdImage, 90, 0);
+                if ($rotated) {
+                    @imagedestroy($gdImage);
+                    $gdImage = $rotated;
+                }
+                break;
+        }
+
+        return $gdImage;
+    }
+
+    /**
      * Convert an image file on disk into a compressed WebP file with alpha transparency support.
      */
-    public static function convertToWebp(string $sourcePath, string $destPath, ?int $maxWidth = null, ?int $maxHeight = null, int $quality = 82): bool
+    public static function convertToWebp(string $sourcePath, string $destPath, ?int $maxWidth = null, ?int $maxHeight = null, int $quality = 82, ?array $cropData = null): bool
     {
         if (!function_exists('imagewebp') || !is_file($sourcePath)) {
             return false;
@@ -211,25 +299,72 @@ class Uploader
             return false;
         }
 
+        $src = self::applyExifOrientation($src, $sourcePath);
         imagepalettetotruecolor($src);
         imagealphablending($src, true);
         imagesavealpha($src, true);
 
+        if (is_array($cropData) && isset($cropData['width'], $cropData['height']) && (float) $cropData['width'] > 0 && (float) $cropData['height'] > 0) {
+            $scaleX = (float) ($cropData['scaleX'] ?? 1);
+            $scaleY = (float) ($cropData['scaleY'] ?? 1);
+            if ($scaleX < 0) {
+                imageflip($src, IMG_FLIP_HORIZONTAL);
+            }
+            if ($scaleY < 0) {
+                imageflip($src, IMG_FLIP_VERTICAL);
+            }
+
+            $rotate = (float) ($cropData['rotate'] ?? 0);
+            if (abs($rotate) > 0.01 && ((int) round($rotate) % 360) !== 0) {
+                $bg = imagecolorallocatealpha($src, 255, 255, 255, 127);
+                $rotated = @imagerotate($src, -$rotate, $bg);
+                if ($rotated) {
+                    imagealphablending($rotated, true);
+                    imagesavealpha($rotated, true);
+                    @imagedestroy($src);
+                    $src = $rotated;
+                }
+            }
+        }
+
         $origWidth = imagesx($src);
         $origHeight = imagesy($src);
 
-        if ($maxWidth && $maxHeight && ($origWidth > $maxWidth || $origHeight > $maxHeight)) {
-            $ratio = min($maxWidth / $origWidth, $maxHeight / $origHeight);
-            $newWidth = (int) max(1, round($origWidth * $ratio));
-            $newHeight = (int) max(1, round($origHeight * $ratio));
+        $srcX = 0;
+        $srcY = 0;
+        $srcW = $origWidth;
+        $srcH = $origHeight;
+        $hasCrop = false;
 
-            $dst = imagecreatetruecolor($newWidth, $newHeight);
+        if (is_array($cropData) && isset($cropData['width'], $cropData['height']) && (float) $cropData['width'] > 0 && (float) $cropData['height'] > 0) {
+            $rawX = (int) round((float) ($cropData['x'] ?? 0));
+            $rawY = (int) round((float) ($cropData['y'] ?? 0));
+            $rawW = (int) round((float) $cropData['width']);
+            $rawH = (int) round((float) $cropData['height']);
+
+            $srcX = max(0, min($origWidth - 1, $rawX));
+            $srcY = max(0, min($origHeight - 1, $rawY));
+            $srcW = max(1, min($origWidth - $srcX, $rawW - max(0, -$rawX)));
+            $srcH = max(1, min($origHeight - $srcY, $rawH - max(0, -$rawY)));
+            $hasCrop = ($srcW > 0 && $srcH > 0);
+        }
+
+        $targetWidth = $srcW;
+        $targetHeight = $srcH;
+        if ($maxWidth && $maxHeight && ($srcW > $maxWidth || $srcH > $maxHeight)) {
+            $ratio = min($maxWidth / $srcW, $maxHeight / $srcH);
+            $targetWidth = (int) max(1, round($srcW * $ratio));
+            $targetHeight = (int) max(1, round($srcH * $ratio));
+        }
+
+        if ($hasCrop || $targetWidth !== $origWidth || $targetHeight !== $origHeight) {
+            $dst = imagecreatetruecolor($targetWidth, $targetHeight);
             imagealphablending($dst, false);
             imagesavealpha($dst, true);
             $transparent = imagecolorallocatealpha($dst, 255, 255, 255, 127);
-            imagefilledrectangle($dst, 0, 0, $newWidth, $newHeight, $transparent);
+            imagefilledrectangle($dst, 0, 0, $targetWidth, $targetHeight, $transparent);
 
-            imagecopyresampled($dst, $src, 0, 0, 0, 0, $newWidth, $newHeight, $origWidth, $origHeight);
+            imagecopyresampled($dst, $src, 0, 0, $srcX, $srcY, $targetWidth, $targetHeight, $srcW, $srcH);
             @imagedestroy($src);
             $src = $dst;
         }

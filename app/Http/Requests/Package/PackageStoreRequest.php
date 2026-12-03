@@ -26,7 +26,8 @@ class PackageStoreRequest extends FormRequest
         $rules =  [
             'title' => 'required|max:255',
             'term' => 'required',
-            'price' => 'required',
+            'price' => 'required|numeric|min:0',
+            'renewal_price' => 'nullable|numeric|min:0',
             'status' => 'required',
             'product_limit' => 'required',
             'categories_limit' => 'required',

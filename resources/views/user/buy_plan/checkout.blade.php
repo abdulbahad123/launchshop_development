@@ -59,13 +59,34 @@
           <input type="hidden" name="package_id" value="{{ $checkout_package->id }}">
           <input type="hidden" name="user_id" value="{{ auth()->id() }}">
           <input type="hidden" name="payment_method" id="payment" value="{{ $defaultPlanPayment }}">
+          @php
+            $effectiveBasePrice = $base_price ?? $checkout_package->price;
+            $isRenewalCheckout = !empty($is_renewal);
+            $effectiveFirstYearPrice = $first_year_price ?? $checkout_package->price;
+            $effectiveRenewalPrice = $renewal_price ?? $checkout_package->effectiveRenewalPrice();
+            $isStandardPlan = stripos($checkout_package->title, 'standard') !== false;
+            $isPremiumPlan = stripos($checkout_package->title, 'premium') !== false;
+          @endphp
           <div class="card-header">
             <h4 class="card-title">{{ __($checkout_package->title) }}</h4>
             <div class="card-price">
               <span
-                class="price">{{ $checkout_package->price == 0 ? __('Free') : format_price($checkout_package->price) }}</span>
+                class="price">{{ $effectiveBasePrice == 0 ? __('Free') : format_price($effectiveBasePrice) }}</span>
               <span class="text">/{{ __($checkout_package->term) }}</span>
             </div>
+            @if ($isRenewalCheckout && $effectiveRenewalPrice < $effectiveFirstYearPrice)
+              <div class="mt-2">
+                <span class="badge badge-success" style="font-size: 11px; padding: 5px 10px; border-radius: 999px;">
+                  {{ __('Renewal Rate Applied') }} ({{ __('1st Year') }}: {{ format_price($effectiveFirstYearPrice) }})
+                </span>
+              </div>
+            @elseif ($checkout_package->hasLowerRenewalPrice())
+              <div class="mt-2">
+                <span class="badge badge-light" style="font-size: 11px; padding: 5px 10px; border-radius: 999px; color: #047857;">
+                  {{ __('1st Year Price · Renews at') }} {{ format_price($effectiveRenewalPrice) }}/{{ __('yr every year') }}
+                </span>
+              </div>
+            @endif
           </div>
           <div class="card-body">
             <ul class="specification-list">
@@ -73,6 +94,17 @@
                 <span class="name-specification">{{ __('Membership') }}</span>
                 <span class="status-specification">{{ __('Yes') }}</span>
               </li>
+              @if ($isPremiumPlan)
+                <li>
+                  <span class="name-specification">{{ __('Domain Coverage') }}</span>
+                  <span class="status-specification">{{ $isRenewalCheckout ? __('Site Renewal Only · Domain Separate') : __('Free Domain (1st Year Only) · Renewal Separate') }}</span>
+                </li>
+              @elseif ($isStandardPlan)
+                <li>
+                  <span class="name-specification">{{ __('Domain Coverage') }}</span>
+                  <span class="status-specification">{{ __('No Free Domain · Domain Separate') }}</span>
+                </li>
+              @endif
               <li>
                 <span class="name-specification">{{ __('Start Date') }}</span>
                 <input type="hidden" name="start_date" value="{{ $calc_start_date->format('d-m-Y') }}">
@@ -95,7 +127,7 @@
                 <span class="status-specification">
                   @if ($discount > 0)
                     <span style="text-decoration: line-through; opacity: 0.6; margin-right: 8px;">
-                      {{ format_price($checkout_package->price) }}
+                      {{ format_price($effectiveBasePrice) }}
                     </span>
                     <span style="font-weight: 700; color: #22c55e;">
                       {{ format_price($final_price) }}
@@ -109,7 +141,7 @@
                   @endif
                 </span>
               </li>
-              @if ($checkout_package->price != 0)
+              @if ($effectiveBasePrice != 0)
                 <li>
                   <div class="form-group px-0">
                     <label class="text-white">{{ __('Payment Method') }} <span class="text-danger">**</span></label>
