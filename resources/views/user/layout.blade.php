@@ -36,6 +36,15 @@
         <div class="main-panel">
             <div class="content">
                 <div class="page-inner">
+                    @if (Auth::guard('web')->check() && (int) (Auth::guard('web')->user()->preview_template ?? 0) === 1)
+                        <div class="alert alert-warning d-flex align-items-center justify-content-between mb-3 border-left border-warning shadow-sm" role="alert" style="border-left-width: 4px !important;">
+                            <div>
+                                <i class="fas fa-lock mr-2"></i>
+                                <strong>{{ __('Demo Template Preview (Read-Only):') }}</strong>
+                                {{ __('Creating, editing, updating, and deleting items or settings are disabled on demo template accounts.') }}
+                            </div>
+                        </div>
+                    @endif
                     @includeIf('user.partials.pending-payment-banner')
                     @yield('content')
                 </div>

@@ -247,3 +247,4 @@ class PackageRenewalPricingTest extends TestCase
         }
     }
 }
+

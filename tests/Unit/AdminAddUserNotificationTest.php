@@ -54,3 +54,4 @@ class AdminAddUserNotificationTest extends TestCase
         $this->assertStringNotContainsString('OTP', strtoupper($template));
     }
 }
+

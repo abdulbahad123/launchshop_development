@@ -88,25 +88,45 @@ function bootnotify(message, title, type) {
  ==========Demo code ==========
  ******************************************************/
 if (demo_mode == 'active') {
+    function showDemoBlockedNotice() {
+        if ($(".request-loader").length > 0) {
+            $(".request-loader").removeClass('show');
+        }
+        if ($(".modal").length > 0) {
+            $(".modal").modal('hide');
+        }
+        $("button[disabled], input[disabled]").prop('disabled', false).removeAttr('disabled');
+        bootnotify('This is a demo template account. Creating, editing, updating, and deleting data are disabled.', 'Demo Mode', 'warning');
+    }
+
     $.ajaxSetup({
         beforeSend: function (jqXHR, settings, event) {
-            if (settings.type == 'POST') {
-                if ($(".request-loader").length > 0) {
-                    $(".request-loader").removeClass('show');
-                }
-                if ($(".modal").length > 0) {
-                    $(".modal").modal('hide');
-                }
-                if ($("button[disabled='disabled']").length > 0) {
-                    $("button[disabled='disabled']").removeAttr('disabled');
-                }
-                bootnotify('This is demo version. You cannot change anything here!', 'Demo Version', 'warning')
+            var reqMethod = (settings.type || settings.method || 'GET').toUpperCase();
+            if (reqMethod === 'POST' || reqMethod === 'PUT' || reqMethod === 'PATCH' || reqMethod === 'DELETE') {
+                showDemoBlockedNotice();
                 jqXHR.abort(event);
             }
         },
         complete: function () {
             // hide progress spinner
         }
+    });
+
+    $(document).on('submit', 'form', function (e) {
+        var method = ($(this).attr('method') || 'GET').toUpperCase();
+        if (method !== 'GET') {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            showDemoBlockedNotice();
+            return false;
+        }
+    });
+
+    $(document).on('click', '.deleteBtn, .bulk-delete, a[href*="remove-img"], a[href*="remove-image"], a[href*="delete-option"], a[href*="variation/delete"], a[href*="variation/option/delete"], a[href*="qr-code/clear"], a[href*="bacground_img_remove"]', function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        showDemoBlockedNotice();
+        return false;
     });
 }
 /*****************************************************

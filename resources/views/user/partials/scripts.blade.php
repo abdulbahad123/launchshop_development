@@ -12,7 +12,11 @@
   var yes = "{{ __('Yes') }}";
   var default_currency_msg =
     "{{ __('Important: Changing your default currency will affect the pricing of your products. You may need to adjust or reset your product prices to reflect the new currency settings') }}";
-  var demo_mode = "{{ env('DEMO_MODE') }}";
+  @php
+    $__authWebUser = Auth::guard('web')->user();
+    $__isDemoTemplateUser = $__authWebUser && (int) ($__authWebUser->preview_template ?? 0) === 1;
+  @endphp
+  var demo_mode = "{{ (env('DEMO_MODE') == 'active' || $__isDemoTemplateUser) ? 'active' : env('DEMO_MODE') }}";
   var shopSetting = "{{ $shopSetting->time_format }}";
   var processing_text = "{{ __('Processing') }}...";
   var WarningText = "{{ __('Warning') }}";

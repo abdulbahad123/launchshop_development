@@ -28,3 +28,4 @@ class ItemSliderValidationTest extends TestCase
         $this->assertNotNull(ItemController::validateSliderImageFilenames(['noextension']));
     }
 }
+
