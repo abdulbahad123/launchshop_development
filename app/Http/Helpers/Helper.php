@@ -658,31 +658,7 @@ if (!function_exists('attachAgencyProducts')) {
         $scheme = (request()->secure() || str_contains(request()->fullUrl(), 'https://')) ? 'https://' : 'http://';
 
         $products = [];
-        if (!$pdo && !$dbName) {
-            try {
-                $cpanelUser = env('CPANEL_USER', 'nooryak');
-                $dbNameCand = env('SASS_ADMIN_DB') ?: env('DB_DATABASE_admin', "{$cpanelUser}_Sass_admindb");
-                $dbHostCand = env('SASS_ADMIN_DB_HOST', '127.0.0.1');
-                $dbPortCand = env('SASS_ADMIN_DB_PORT', '3306');
-                $userPairs = array_values(array_filter([
-                    ['user' => (string)config('database.connections.mysql.username'), 'pass' => (string)config('database.connections.mysql.password')],
-                    ['user' => env('DB_USERNAME'), 'pass' => env('DB_PASSWORD', '')],
-                    ['user' => env('SASS_ADMIN_DB_USER') ?: env('DB_USERNAME_admin'), 'pass' => env('SASS_ADMIN_DB_PASS') ?: env('DB_PASSWORD_admin', '')],
-                    ['user' => 'root', 'pass' => ''],
-                ], function($item) { return !empty($item['user']) || $item['user'] === ''; }));
-
-                $candDbs = array_unique(array_filter([$dbNameCand, strtolower($dbNameCand), "{$cpanelUser}_sass_admindb", "{$cpanelUser}_Sass_admindb", 'sass_admin']));
-                foreach ($candDbs as $cdb) {
-                    foreach ($userPairs as $pair) {
-                        try {
-                            $pdo = new \PDO("mysql:host={$dbHostCand};port={$dbPortCand};dbname={$cdb};charset=utf8mb4", $pair['user'], $pair['pass'], [\PDO::ATTR_TIMEOUT => 2]);
-                            if ($pdo) break 2;
-                        } catch (\Throwable $e) {}
-                    }
-                }
-            } catch (\Throwable $e) {}
-        }
-
+        // Standalone LaunchShop: never probe external Sass_admin / nooryak / root databases.
         try {
             if ($pdo) {
                 $stmt = $pdo->prepare("
@@ -693,13 +669,13 @@ if (!function_exists('attachAgencyProducts')) {
                 ");
                 $stmt->execute([$agency->id]);
                 $products = $stmt->fetchAll(\PDO::FETCH_OBJ);
-            } elseif ($dbName) {
-                $products = \Illuminate\Support\Facades\DB::table("{$dbName}.agency_products as ap")
-                    ->join("{$dbName}.products as p", "p.id", "=", "ap.product_id")
-                    ->where("ap.agency_id", $agency->id)
-                    ->where("ap.status", "enabled")
-                    ->where("p.is_active", 1)
-                    ->select("p.id", "p.name", "p.slug", "p.tagline", "p.description", "p.icon", "p.app_url", "ap.db_name", "ap.status as agency_product_status")
+            } elseif ($dbName && $dbName === \Illuminate\Support\Facades\DB::connection()->getDatabaseName()) {
+                $products = \Illuminate\Support\Facades\DB::table('agency_products as ap')
+                    ->join('products as p', 'p.id', '=', 'ap.product_id')
+                    ->where('ap.agency_id', $agency->id)
+                    ->where('ap.status', 'enabled')
+                    ->where('p.is_active', 1)
+                    ->select('p.id', 'p.name', 'p.slug', 'p.tagline', 'p.description', 'p.icon', 'p.app_url', 'ap.db_name', 'ap.status as agency_product_status')
                     ->get()
                     ->toArray();
             }
@@ -707,15 +683,15 @@ if (!function_exists('attachAgencyProducts')) {
             // fallback
         }
 
-        // If no products found in agency_products, try to fetch all active products as default
+        // If no products found in agency_products, try to fetch all active products from local DB
         if (empty($products)) {
             try {
                 if ($pdo) {
                     $stmt = $pdo->query("SELECT id, name, slug, tagline, description, icon, app_url FROM products WHERE is_active = 1");
                     $products = $stmt->fetchAll(\PDO::FETCH_OBJ);
-                } elseif ($dbName) {
-                    $products = \Illuminate\Support\Facades\DB::table("{$dbName}.products")
-                        ->where("is_active", 1)
+                } elseif ($dbName && $dbName === \Illuminate\Support\Facades\DB::connection()->getDatabaseName()) {
+                    $products = \Illuminate\Support\Facades\DB::table('products')
+                        ->where('is_active', 1)
                         ->get()
                         ->toArray();
                 }
@@ -793,90 +769,16 @@ if (!function_exists('getAgencyFromHost')) {
         $rootHost = $cleanHost;
         $subSlug = explode('.', $cleanHost)[0];
 
-        $userPairs = array_values(array_filter([
-            ['user' => 'nooryak_sassadmindbuser', 'pass' => 'MySecretPass123!'],
-            ['user' => trim((string)(env('DB_USERNAME_admin') ?: env('SASS_ADMIN_DB_USER'))), 'pass' => trim((string)(env('DB_PASSWORD_admin', '') ?: env('SASS_ADMIN_DB_PASS', '')))],
-            ['user' => (string)config('database.connections.mysql.username'), 'pass' => (string)config('database.connections.mysql.password')],
-            ['user' => env('DB_USERNAME'), 'pass' => env('DB_PASSWORD', '')],
-            ['user' => 'root', 'pass' => ''],
-        ], function($item) { return !empty($item['user']) || $item['user'] === ''; }));
-
-        $dbHost = env('SASS_ADMIN_DB_HOST', env('DB_HOST', '127.0.0.1'));
-        $dbPort = env('SASS_ADMIN_DB_PORT', env('DB_PORT', '3306'));
-
-        $dbName = env('SASS_ADMIN_DB') ?: env('DB_DATABASE_admin', 'sass_admin');
-        $cpanelUser = env('CPANEL_USER', 'nooryak');
-        $dbNameCandidates = array_values(array_unique(array_filter([
-            "{$cpanelUser}_Sass_admindb",
-            "{$cpanelUser}_sass_admindb",
-            'nooryak_Sass_admindb',
-            'nooryak_sass_admindb',
-            $dbName,
-            strtolower($dbName),
-            'sass_admin',
-        ])));
-
-        foreach ($dbNameCandidates as $candDb) {
-                foreach ($userPairs as $pair) {
-                    try {
-                        $dsn = "mysql:host={$dbHost};port={$dbPort};dbname={$candDb};charset=utf8mb4";
-                        $pdo = new \PDO($dsn, $pair['user'], $pair['pass'], [
-                            \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
-                            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_OBJ,
-                            \PDO::ATTR_TIMEOUT            => 1,
-                        ]);
-
-                        $stmt = $pdo->prepare("SELECT * FROM agencies WHERE custom_domain = ? OR custom_domain = ? OR custom_domain = ? OR custom_domain = ? OR custom_domain = ? OR custom_domain LIKE ? OR slug = ? OR slug = ? LIMIT 1");
-                        $stmt->execute([
-                            $cleanHost,
-                            $rootHost,
-                            "https://{$cleanHost}",
-                            "http://{$cleanHost}",
-                            "https://{$rootHost}",
-                            "%{$rootHost}%",
-                            $cleanHost,
-                            $subSlug
-                        ]);
-                        $agency = $stmt->fetch(\PDO::FETCH_OBJ);
-                        if ($agency) {
-                            return attachAgencyProducts($agency, $pdo, $candDb);
-                        }
-
-                        // Agency resolved dynamically via query above
-                    } catch (\Throwable $e) {
-                        // try next candidate
-                    }
-                }
-            }
-
-        // If no agency matched and host is platform base host, return null
         if (in_array($cleanHost, $platformBaseHosts, true)) {
             return null;
         }
 
-        // 2. Cross-db prefix query via Laravel DB facade
+        // Standalone LaunchShop: check only local primary DB agencies table (if present);
+        // never probe external saasreselling / sass_admin / nooryak / root MySQL logins.
         try {
-            $agency = \Illuminate\Support\Facades\DB::table("{$dbName}.agencies")
-                ->where(function ($q) use ($cleanHost, $rootHost, $subSlug) {
-                    $q->where('custom_domain', $cleanHost)
-                      ->orWhere('custom_domain', $rootHost)
-                      ->orWhere('custom_domain', 'www.' . $cleanHost)
-                      ->orWhere('custom_domain', 'https://' . $cleanHost)
-                      ->orWhere('custom_domain', 'http://' . $cleanHost)
-                      ->orWhere('custom_domain', 'LIKE', "%{$rootHost}%")
-                      ->orWhere('slug', $cleanHost)->orWhere('slug', $subSlug);
-                })
-                ->first();
-
-            if ($agency) {
-                return attachAgencyProducts($agency, null, $dbName);
+            if (!\Illuminate\Support\Facades\Schema::hasTable('agencies')) {
+                return null;
             }
-        } catch (\Throwable $e) {
-            // fallback
-        }
-
-        // 3. Try default DB agencies table
-        try {
             $agency = \Illuminate\Support\Facades\DB::table('agencies')
                 ->where(function ($q) use ($cleanHost, $rootHost, $subSlug) {
                     $q->where('custom_domain', $cleanHost)
@@ -1534,7 +1436,7 @@ if (!function_exists('getUser')) {
         if (session('tenant_db')
             || (request() && request()->attributes->get('is_launchshop_custom_domain'))
             || (function_exists('isLaunchShopCustomDomain') && isLaunchShopCustomDomain($cleanCustomHost))
-            || (\Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== env('DB_DATABASE', env('CPANEL_USER', 'nooryak') . '_launchshop'))
+            || (\Illuminate\Support\Facades\DB::connection()->getDatabaseName() !== env('DB_DATABASE', 'launchshop'))
         ) {
             // First try to resolve from the URL path — this handles the case where
             // the user just completed checkout and still has tenant_db in session.

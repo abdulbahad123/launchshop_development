@@ -163,20 +163,18 @@ class WhatsAppNotificationService
             }
         } catch (\Throwable $e) {}
 
-        // Method 2: Query MySQL database directly for active account (status = 1)
-        if (empty($resolvedInstance)) {
-            $dbNames = [
-                $resolvedDb,
-                'nooryak_whatautomation',
-                'replix_automation',
-            ];
+        // Method 2: Query configured WhatsApp MySQL database only if explicitly configured
+        $configuredWhatsappDb = $customDb ?: trim((string) env('WHATSAPP_DB', ''));
+        if (empty($resolvedInstance) && $configuredWhatsappDb !== '') {
+            $dbNames = [$configuredWhatsappDb];
 
             $host = env('DB_HOST', '127.0.0.1');
             $port = env('DB_PORT', '3306');
-            $user = env('DB_USERNAME_admin', env('DB_USERNAME', 'root'));
-            $pass = env('DB_PASSWORD_admin', env('DB_PASSWORD', ''));
+            $user = env('WHATSAPP_DB_USERNAME', env('DB_USERNAME', ''));
+            $pass = env('WHATSAPP_DB_PASSWORD', env('DB_PASSWORD', ''));
 
-            foreach ($dbNames as $dbName) {
+            if (!empty($user)) {
+                foreach ($dbNames as $dbName) {
                 try {
                     $pdo = new \PDO("mysql:host={$host};port={$port};dbname={$dbName};charset=utf8mb4", $user, $pass, [
                         \PDO::ATTR_ERRMODE => \PDO::ERRMODE_SILENT,
@@ -201,6 +199,7 @@ class WhatsAppNotificationService
                         break;
                     }
                 } catch (\Throwable $ex) {}
+                }
             }
         }
 
