@@ -20,7 +20,7 @@
   @if ($ubs->slider_section == 1)
     <!-- Home Slider Start -->
     <section class="home-slider home-slider-5 header-next"
-      style="background-image: url({{ !is_null(@$hero_slider->hero_section_background_image) ? asset('assets/front/img/hero_slider/' . @$hero_slider->hero_section_background_image) : asset('assets/user-front/images/kid/banner/banner-1.jpg') }})">
+      style="background-image: url({{ !empty(@$hero_slider->hero_section_background_image) ? asset('assets/front/img/hero_slider/' . @$hero_slider->hero_section_background_image) : asset('assets/user-front/images/kid/banner/banner-1.jpg') }})">
 
       <div class="container">
         <div class="animated-slider" id="home-slider-2"

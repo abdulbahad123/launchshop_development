@@ -140,25 +140,28 @@ class SeedTemplateCatalogForUser extends Command
                 }
 
                 // Update only hero_section_background_image on existing BasicExtende rows, preserving all other content
-                foreach (BasicExtende::where('user_id', $templateUser->id)->get() as $sourceBasicExtende) {
-                    if (!isset($sourceBasicExtende->hero_section_background_image)) {
-                        continue;
-                    }
-                    $targetLangId = isset($sourceBasicExtende->language_id)
-                        ? ($languageMap[$sourceBasicExtende->language_id] ?? $sourceBasicExtende->language_id)
-                        : null;
+                $sourceBasicExtendes = BasicExtende::where('user_id', $templateUser->id)->get();
+                if ($sourceBasicExtendes->isEmpty()) {
+                    BasicExtende::where('user_id', $targetUser->id)->update(['hero_section_background_image' => null]);
+                } else {
+                    foreach ($sourceBasicExtendes as $sourceBasicExtende) {
+                        $targetLangId = isset($sourceBasicExtende->language_id)
+                            ? ($languageMap[$sourceBasicExtende->language_id] ?? $sourceBasicExtende->language_id)
+                            : null;
 
-                    $query = BasicExtende::where('user_id', $targetUser->id);
-                    if ($targetLangId !== null) {
-                        $query->where('language_id', $targetLangId);
-                    }
-                    $targetBasicExtende = $query->first();
-                    if ($targetBasicExtende) {
-                        $targetBasicExtende->hero_section_background_image = $this->duplicateAsset(
-                            $sourceBasicExtende->hero_section_background_image,
-                            'assets/front/img/hero_slider/'
-                        );
-                        $this->safeSave($targetBasicExtende);
+                        $query = BasicExtende::where('user_id', $targetUser->id);
+                        if ($targetLangId !== null) {
+                            $query->where('language_id', $targetLangId);
+                        }
+
+                        $newHeroBg = !empty($sourceBasicExtende->hero_section_background_image)
+                            ? $this->duplicateAsset($sourceBasicExtende->hero_section_background_image, 'assets/front/img/hero_slider/')
+                            : null;
+
+                        foreach ($query->get() as $targetBasicExtende) {
+                            $targetBasicExtende->hero_section_background_image = $newHeroBg;
+                            $this->safeSave($targetBasicExtende);
+                        }
                     }
                 }
 
