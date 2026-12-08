@@ -797,6 +797,14 @@ class SeedTemplateCatalogForUser extends Command
             }
         }
 
+        if (empty($map)) {
+            $sourceDefault = UserLanguage::where('user_id', $sourceUserId)->orderByDesc('is_default')->value('id');
+            $targetDefault = UserLanguage::where('user_id', $targetUserId)->orderByDesc('is_default')->value('id');
+            if ($sourceDefault && $targetDefault) {
+                $map[(int) $sourceDefault] = (int) $targetDefault;
+            }
+        }
+
         return $map;
     }
 
@@ -823,24 +831,59 @@ class SeedTemplateCatalogForUser extends Command
             return null;
         }
 
-        $sourcePath = $isStorageDirectory
-            ? rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename
-            : public_path(trim($directory, '/\\') . DIRECTORY_SEPARATOR . $filename);
+        if ($isStorageDirectory) {
+            $sourcePath = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename;
+            if (!file_exists($sourcePath)) {
+                return $filename;
+            }
+            $extension = pathinfo($filename, PATHINFO_EXTENSION);
+            $newFilename = uniqid() . ($extension ? '.' . $extension : '');
+            $destinationPath = rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFilename;
+            @mkdir(dirname($destinationPath), 0775, true);
+            return @copy($sourcePath, $destinationPath) ? $newFilename : $filename;
+        }
 
-        if (!file_exists($sourcePath)) {
-            // Source file missing — return null so the target row doesn't store a broken path
-            return null;
+        $trimmedDir = trim($directory, '/\\');
+        $relPath = $trimmedDir . DIRECTORY_SEPARATOR . $filename;
+
+        $candidateRoots = array_unique(array_filter([
+            public_path(),
+            base_path('public'),
+            !empty($_SERVER['DOCUMENT_ROOT']) ? rtrim($_SERVER['DOCUMENT_ROOT'], '/\\') : null,
+        ]));
+
+        $sourcePath = null;
+        $targetRoot = public_path();
+        foreach ($candidateRoots as $root) {
+            $candidate = rtrim($root, '/\\') . DIRECTORY_SEPARATOR . $relPath;
+            if (file_exists($candidate)) {
+                $sourcePath = $candidate;
+                $targetRoot = rtrim($root, '/\\');
+                break;
+            }
+            // StaticHeroSectionController stores images in assets/front/img/hero-section/
+            if ($trimmedDir === 'assets/front/img/hero_slider' || $trimmedDir === 'assets\\front\\img\\hero_slider') {
+                $altCandidate = rtrim($root, '/\\') . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'front' . DIRECTORY_SEPARATOR . 'img' . DIRECTORY_SEPARATOR . 'hero-section' . DIRECTORY_SEPARATOR . $filename;
+                if (file_exists($altCandidate)) {
+                    $sourcePath = $altCandidate;
+                    $targetRoot = rtrim($root, '/\\');
+                    break;
+                }
+            }
+        }
+
+        if (!$sourcePath) {
+            // Preserve the original filename rather than wiping it to null
+            return $filename;
         }
 
         $extension = pathinfo($filename, PATHINFO_EXTENSION);
         $newFilename = uniqid() . ($extension ? '.' . $extension : '');
-        $destinationPath = $isStorageDirectory
-            ? rtrim($directory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $newFilename
-            : public_path(trim($directory, '/\\') . DIRECTORY_SEPARATOR . $newFilename);
+        $destinationPath = $targetRoot . DIRECTORY_SEPARATOR . $trimmedDir . DIRECTORY_SEPARATOR . $newFilename;
 
         @mkdir(dirname($destinationPath), 0775, true);
         if (!@copy($sourcePath, $destinationPath)) {
-            return null;
+            return $filename;
         }
 
         return $newFilename;
