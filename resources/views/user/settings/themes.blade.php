@@ -67,17 +67,12 @@
                       @endphp
                       <div class="col-6 col-sm-4 mb-4">
                         <div style="position: relative;">
-                          <label class="imagecheck mb-2" style="{{ $isSelected ? 'border: 2px solid #22c55e; border-radius: 8px; box-shadow: 0 4px 12px rgba(34,197,94,0.25); cursor: pointer;' : 'opacity: 0.65; filter: grayscale(40%); cursor: not-allowed; pointer-events: none;' }}">
+                          <label class="imagecheck mb-2 theme-card-label" style="{{ $isSelected ? 'border: 2px solid #22c55e; border-radius: 8px; box-shadow: 0 4px 12px rgba(34,197,94,0.25); cursor: pointer;' : 'border: 2px solid transparent; border-radius: 8px; cursor: pointer;' }}">
                             <input name="theme" type="radio" value="{{ $thm['key'] }}" class="imagecheck-input"
-                              {{ $isSelected ? 'checked' : 'disabled' }}>
+                              {{ $isSelected ? 'checked' : '' }}>
                             <figure class="imagecheck-figure" style="position: relative; overflow: hidden; margin-bottom: 0; border-radius: 6px;">
                               <img src="{{ asset('assets/front/img/user/themes/' . $thm['img']) }}" alt="{{ $thm['name'] }}"
                                 class="imagecheck-image">
-                              @if(!$isSelected)
-                                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 2;">
-                                  <span class="badge badge-warning" style="font-size: 11px; font-weight: 700; padding: 5px 10px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);">{{ __('Coming Soon') }}</span>
-                                </div>
-                              @endif
                             </figure>
                           </label>
                           <h5 class="text-center mb-1" style="font-weight: 600; font-size: 14px;">
@@ -124,6 +119,17 @@
 @section('scripts')
 <script>
 $(document).ready(function() {
+  $('input[name="theme"]').on('change', function() {
+    $('.theme-card-label').css({
+      'border': '2px solid transparent',
+      'box-shadow': 'none'
+    });
+    $(this).closest('.theme-card-label').css({
+      'border': '2px solid #22c55e',
+      'box-shadow': '0 4px 12px rgba(34,197,94,0.25)'
+    });
+  });
+
   $('#themeSubmitBtn').on('click', function(e) {
     e.preventDefault();
     $('.request-loader').addClass('show');
@@ -145,6 +151,9 @@ $(document).ready(function() {
         $('.request-loader').removeClass('show');
         $btn.prop('disabled', false);
         bootnotify("{{ __('Theme updated successfully!') }}", 'Success', 'success');
+        setTimeout(function() {
+          location.reload();
+        }, 800);
       },
       error: function(xhr) {
         $('.request-loader').removeClass('show');

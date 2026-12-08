@@ -53,17 +53,6 @@ class BasicController extends Controller
             $data->save();
         }
 
-        // Automatically seed template catalog for the newly selected theme
-        try {
-            Artisan::call('template:seed-user', [
-                'user'     => $user->id,
-                '--source' => $request->theme,
-                '--force'  => true,
-            ]);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Theme change seeding failed for user ' . $user->id . ': ' . $e->getMessage());
-        }
-
         Session::flash('success', __('Updated Successfully'));
         return 'success';
     }
