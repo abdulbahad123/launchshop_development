@@ -27,6 +27,12 @@
   </IfModule>
 </FilesMatch>
 
+<IfModule mod_headers.c>
+  <FilesMatch "\.(ttf|ttc|otf|eot|woff|woff2|svg|webp|png|jpg|jpeg|gif|css|js)$">
+    Header set Access-Control-Allow-Origin "*"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_php7.c>
   php_value upload_max_filesize 32M
   php_value post_max_size 40M

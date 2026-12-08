@@ -43,6 +43,33 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        // On tenant subdomains (e.g. store.domain.top), serve static assets from the main domain
+        // so assets load with valid SSL even if the subdomain lacks a wildcard certificate.
+        if (!app()->runningInConsole() && empty(config('app.asset_url'))) {
+            $reqHost = strtolower(preg_replace('/:\d+$/', '', preg_replace('/^www\./i', '', $_SERVER['HTTP_HOST'] ?? '')));
+            $appUrl = (string) config('app.url', '');
+            $appHost = strtolower(preg_replace('/^www\./i', '', (string) parse_url($appUrl, PHP_URL_HOST)));
+            $envHost = strtolower(preg_replace('/:\d+$/', '', preg_replace('/^www\./i', '', (string) env('WEBSITE_HOST', ''))));
+
+            $candidateBaseHosts = array_values(array_unique(array_filter([
+                (!empty($envHost) && !in_array($envHost, ['localhost', '127.0.0.1'], true)) ? $envHost : null,
+                (!empty($appHost) && !in_array($appHost, ['localhost', '127.0.0.1'], true)) ? $appHost : null,
+            ])));
+
+            foreach ($candidateBaseHosts as $baseHost) {
+                if (!empty($reqHost) && $reqHost !== $baseHost && str_ends_with($reqHost, '.' . $baseHost)) {
+                    $scheme = ($baseHost === $appHost) ? parse_url($appUrl, PHP_URL_SCHEME) : null;
+                    if (empty($scheme)) {
+                        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+                        $scheme = $isHttps ? 'https' : 'http';
+                    }
+                    config(['app.asset_url' => $scheme . '://' . $baseHost]);
+                    break;
+                }
+            }
+        }
+
         // Register fallback MIME guesser as early as possible so that any
         // request handling / error reporting / validation has guesser support.
         try {
