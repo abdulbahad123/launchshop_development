@@ -863,6 +863,11 @@ if (!function_exists('isLaunchShopCustomDomain')) {
         $tenantBaseHosts = array_values(array_unique(array_filter([
             'localhost',
             '127.0.0.1',
+            'launchshop.in',
+            'launchshop.top',
+            'cockroachjantaparty.top',
+            'saasreselling.com',
+            'saasreselling.in',
             $envHost,
             $appHost,
             $reqHost,
@@ -958,15 +963,31 @@ if (!function_exists('getParam')) {
     function getParam()
     {
         $cleanHost = preg_replace('/:\d+$/', '', preg_replace('/^www\./i', '', strtolower(request()->getHost() ?: ($_SERVER['HTTP_HOST'] ?? ''))));
-        $tenantBaseHosts = ['saasreselling.com', 'saasreselling.in', 'launchshop.in', 'launchshop.top', 'localhost', '127.0.0.1'];
+        $envHostParam = preg_replace('/:\d+$/', '', strtolower(trim((string) env('WEBSITE_HOST', ''))));
+        $appHostParam = preg_replace('/:\d+$/', '', strtolower((string) parse_url(env('APP_URL', ''), PHP_URL_HOST)));
+        $tenantBaseHosts = array_values(array_unique(array_filter([
+            'saasreselling.com',
+            'saasreselling.in',
+            'launchshop.in',
+            'launchshop.top',
+            'cockroachjantaparty.top',
+            'localhost',
+            '127.0.0.1',
+            $envHostParam,
+            $appHostParam,
+        ])));
+        $matchesBaseSubdomain = false;
+        foreach ($tenantBaseHosts as $tbHost) {
+            if ($tbHost !== '' && $tbHost !== 'localhost' && $tbHost !== '127.0.0.1' && str_ends_with($cleanHost, '.' . $tbHost)) {
+                $matchesBaseSubdomain = true;
+                break;
+            }
+        }
         $isCustomDomain = !empty(request()->attributes->get('is_launchshop_custom_domain'))
             || (function_exists('isLaunchShopCustomDomain') && isLaunchShopCustomDomain($cleanHost))
             || (!empty($cleanHost)
                 && !in_array($cleanHost, $tenantBaseHosts)
-                && !str_ends_with($cleanHost, '.saasreselling.com')
-                && !str_ends_with($cleanHost, '.saasreselling.in')
-                && !str_ends_with($cleanHost, '.launchshop.in')
-                && !str_ends_with($cleanHost, '.launchshop.top'));
+                && !$matchesBaseSubdomain);
 
         if ($isCustomDomain) {
             return null;
@@ -1743,6 +1764,7 @@ if (!function_exists('detailsUrl')) {
             $appHost,
             'launchshop.in',
             'launchshop.top',
+            'cockroachjantaparty.top',
             'saasreselling.com',
             'saasreselling.in',
         ], function ($h) {

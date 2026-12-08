@@ -28,6 +28,7 @@ $tenantBaseHosts = array_values(array_unique(array_filter([
     '127.0.0.1',
     'launchshop.in',
     'launchshop.top',
+    'cockroachjantaparty.top',
     'saasreselling.com',
     'saasreselling.in',
     $envHost,

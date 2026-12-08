@@ -5,8 +5,10 @@ use Illuminate\Support\Facades\Route;
 // Register supported base hosts for tenant subdomain routing.
 $tenantBaseHosts = array_values(array_unique(array_filter([
     strtolower((string) env('WEBSITE_HOST', '')),
+    strtolower((string) parse_url(env('APP_URL', ''), PHP_URL_HOST)),
     'launchshop.in',
     'launchshop.top',
+    'cockroachjantaparty.top',
     'saasreselling.com',
     'saasreselling.in',
     'localhost',
