@@ -52,7 +52,8 @@ class SeedTemplateCatalogForUser extends Command
                             {user? : Target user id, username, email, or shop_name}
                             {--source= : Template source username}
                             {--list : List recent users to help find the right one}
-                            {--force : Seed even if target already has categories or products}';
+                            {--force : Seed even if target already has categories or products}
+                            {--banners-only : Only replace banners and hero banners from the template source}';
 
     protected $description = 'Seed full template storefront data for an existing user tenant';
 
@@ -74,6 +75,7 @@ class SeedTemplateCatalogForUser extends Command
         }
         $sourceOption = $this->option('source');
         $force = (bool) $this->option('force');
+        $bannersOnly = (bool) $this->option('banners-only');
 
         $targetUser = $this->resolveUser($targetArg);
         if (empty($targetUser)) {
@@ -86,6 +88,7 @@ class SeedTemplateCatalogForUser extends Command
             'fashion' => 'fashclo',
             'furniture' => 'furial',
             'grocery' => 'ecomgrocery',
+            'grocery2' => 'ecomgrocery',
             'kids' => 'kidsfa',
             'manti' => 'manti',
             'pet' => 'petrashop',
@@ -126,6 +129,46 @@ class SeedTemplateCatalogForUser extends Command
             return self::FAILURE;
         }
 
+        $languageMap = $this->buildLanguageMap($templateUser->id, $targetUser->id);
+
+        if ($bannersOnly) {
+            DB::transaction(function () use ($templateUser, $targetUser, $languageMap) {
+                foreach (['user_hero_sliders', 'user_banners', 'static_hero_sections'] as $table) {
+                    if (\Illuminate\Support\Facades\Schema::hasTable($table)) {
+                        DB::table($table)->where('user_id', $targetUser->id)->delete();
+                    }
+                }
+
+                // Update only hero_section_background_image on existing BasicExtende rows, preserving all other content
+                foreach (BasicExtende::where('user_id', $templateUser->id)->get() as $sourceBasicExtende) {
+                    if (!isset($sourceBasicExtende->hero_section_background_image)) {
+                        continue;
+                    }
+                    $targetLangId = isset($sourceBasicExtende->language_id)
+                        ? ($languageMap[$sourceBasicExtende->language_id] ?? $sourceBasicExtende->language_id)
+                        : null;
+
+                    $query = BasicExtende::where('user_id', $targetUser->id);
+                    if ($targetLangId !== null) {
+                        $query->where('language_id', $targetLangId);
+                    }
+                    $targetBasicExtende = $query->first();
+                    if ($targetBasicExtende) {
+                        $targetBasicExtende->hero_section_background_image = $this->duplicateAsset(
+                            $sourceBasicExtende->hero_section_background_image,
+                            'assets/front/img/hero_slider/'
+                        );
+                        $this->safeSave($targetBasicExtende);
+                    }
+                }
+
+                $this->seedBannersAndHeroSliders($templateUser, $targetUser, $languageMap);
+            });
+
+            $this->info("Template banners seeded successfully for {$targetUser->username} from {$templateUser->username}.");
+            return self::SUCCESS;
+        }
+
         $hasItems = UserItem::where('user_id', $targetUser->id)->exists();
         $hasCategories = UserItemCategory::where('user_id', $targetUser->id)->exists();
 
@@ -142,8 +185,6 @@ class SeedTemplateCatalogForUser extends Command
             $this->error('Target user has no default currency.');
             return self::FAILURE;
         }
-
-        $languageMap = $this->buildLanguageMap($templateUser->id, $targetUser->id);
 
         $package = \App\Http\Helpers\UserPermissionHelper::currentPackagePermission($targetUser->id);
         if (empty($package)) {
@@ -482,25 +523,7 @@ class SeedTemplateCatalogForUser extends Command
                 $this->safeSave($newBasicExtende);
             }
 
-            if ($this->tableExists((new HeroSlider)->getTable())) {
-                foreach (HeroSlider::where('user_id', $templateUser->id)->get() as $sourceHeroSlider) {
-                    $newHeroSlider = $sourceHeroSlider->replicate();
-                    $newHeroSlider->user_id = $targetUser->id;
-                    $newHeroSlider->language_id = $languageMap[$sourceHeroSlider->language_id] ?? $sourceHeroSlider->language_id;
-                    $newHeroSlider->img = $this->duplicateAsset($sourceHeroSlider->img, 'assets/front/img/hero_slider/');
-                    $this->safeSave($newHeroSlider);
-                }
-            }
-
-            if ($this->tableExists((new Banner)->getTable())) {
-                foreach (Banner::where('user_id', $templateUser->id)->get() as $sourceBanner) {
-                    $newBanner = $sourceBanner->replicate();
-                    $newBanner->user_id = $targetUser->id;
-                    $newBanner->language_id = $languageMap[$sourceBanner->language_id] ?? $sourceBanner->language_id;
-                    $newBanner->banner_img = $this->duplicateAsset($sourceBanner->banner_img, 'assets/front/img/user/banners/');
-                    $this->safeSave($newBanner);
-                }
-            }
+            $this->seedBannersAndHeroSliders($templateUser, $targetUser, $languageMap);
 
             if ($this->tableExists((new Tab)->getTable())) {
                 foreach (Tab::where('user_id', $templateUser->id)->get() as $sourceTab) {
@@ -625,17 +648,7 @@ class SeedTemplateCatalogForUser extends Command
                 }
             }
 
-            // StaticHeroSection — used by pet and jewellery themes
-            if ($this->tableExists((new StaticHeroSection)->getTable())) {
-                foreach (StaticHeroSection::where('user_id', $templateUser->id)->get() as $source) {
-                    $new = $source->replicate();
-                    $new->user_id = $targetUser->id;
-                    $new->language_id = $languageMap[$source->language_id] ?? $source->language_id;
-                    $new->background_image = $this->duplicateAsset($source->background_image, 'assets/front/img/hero_slider/');
-                    $new->hero_image = $this->duplicateAsset($source->hero_image, 'assets/front/img/hero_slider/');
-                    $this->safeSave($new);
-                }
-            }
+            // StaticHeroSection is seeded in seedBannersAndHeroSliders()
 
             // AboutUs — used by the About page
             if ($this->tableExists((new AboutUs)->getTable())) {
@@ -831,5 +844,43 @@ class SeedTemplateCatalogForUser extends Command
         }
 
         return $newFilename;
+    }
+
+    /**
+     * Replicate hero sliders, banners, and static hero sections from the template user.
+     */
+    private function seedBannersAndHeroSliders($templateUser, $targetUser, array $languageMap)
+    {
+        if ($this->tableExists((new HeroSlider)->getTable())) {
+            foreach (HeroSlider::where('user_id', $templateUser->id)->get() as $sourceHeroSlider) {
+                $newHeroSlider = $sourceHeroSlider->replicate();
+                $newHeroSlider->user_id = $targetUser->id;
+                $newHeroSlider->language_id = $languageMap[$sourceHeroSlider->language_id] ?? $sourceHeroSlider->language_id;
+                $newHeroSlider->img = $this->duplicateAsset($sourceHeroSlider->img, 'assets/front/img/hero_slider/');
+                $this->safeSave($newHeroSlider);
+            }
+        }
+
+        if ($this->tableExists((new Banner)->getTable())) {
+            foreach (Banner::where('user_id', $templateUser->id)->get() as $sourceBanner) {
+                $newBanner = $sourceBanner->replicate();
+                $newBanner->user_id = $targetUser->id;
+                $newBanner->language_id = $languageMap[$sourceBanner->language_id] ?? $sourceBanner->language_id;
+                $newBanner->banner_img = $this->duplicateAsset($sourceBanner->banner_img, 'assets/front/img/user/banners/');
+                $this->safeSave($newBanner);
+            }
+        }
+
+        // StaticHeroSection — used by pet and jewellery themes
+        if ($this->tableExists((new StaticHeroSection)->getTable())) {
+            foreach (StaticHeroSection::where('user_id', $templateUser->id)->get() as $source) {
+                $new = $source->replicate();
+                $new->user_id = $targetUser->id;
+                $new->language_id = $languageMap[$source->language_id] ?? $source->language_id;
+                $new->background_image = $this->duplicateAsset($source->background_image, 'assets/front/img/hero_slider/');
+                $new->hero_image = $this->duplicateAsset($source->hero_image, 'assets/front/img/hero_slider/');
+                $this->safeSave($new);
+            }
+        }
     }
 }

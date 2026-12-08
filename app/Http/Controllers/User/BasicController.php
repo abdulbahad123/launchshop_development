@@ -53,6 +53,17 @@ class BasicController extends Controller
             $data->save();
         }
 
+        // Seed only the selected theme's default banners (preserve products, logo, and content)
+        try {
+            Artisan::call('template:seed-user', [
+                'user'           => $user->id,
+                '--source'       => $request->theme,
+                '--banners-only' => true,
+            ]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Theme change banner seeding failed for user ' . $user->id . ': ' . $e->getMessage());
+        }
+
         Session::flash('success', __('Updated Successfully'));
         return 'success';
     }
