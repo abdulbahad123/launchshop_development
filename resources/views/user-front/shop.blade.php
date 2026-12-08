@@ -599,6 +599,34 @@
           if (rowRect.width <= 0) return;
 
           var isRtl = document.documentElement.getAttribute('dir') === 'rtl' || document.body.classList.contains('rtl');
+
+          // For Ecom Grocery (grocery2) only: start the category slider directly below the header search input placeholder
+          if (document.body.classList.contains('theme-grocery2')) {
+            var g2SearchInput = document.querySelector('header .grocery2-search-input-wrapper input[name="keyword"], header .grocery2-search-input-wrapper input, header .grocery2-search-input-wrapper');
+            if (g2SearchInput) {
+              var inputRect = g2SearchInput.getBoundingClientRect();
+              if (inputRect.width > 0 && inputRect.height > 0) {
+                var inputStyle = window.getComputedStyle(g2SearchInput);
+                var inputPad = isRtl ? (parseFloat(inputStyle.paddingRight) || 0) : (parseFloat(inputStyle.paddingLeft) || 0);
+                var targetStart = isRtl ? (inputRect.right - inputPad) : (inputRect.left + inputPad);
+                var g2ColStyle = window.getComputedStyle(sliderCol);
+                var g2Pad = isRtl ? (parseFloat(g2ColStyle.paddingRight) || 12) : (parseFloat(g2ColStyle.paddingLeft) || 12);
+                var g2RawOffset = isRtl ? (rowRect.right - targetStart - g2Pad) : (targetStart - rowRect.left - g2Pad);
+                var g2MinWidth = 130;
+                var g2MaxWidth = Math.max(g2MinWidth, Math.round(rowRect.width * 0.45));
+                var g2HeadingWidth = Math.max(g2MinWidth, Math.min(Math.round(g2RawOffset), g2MaxWidth));
+
+                headingCol.style.flex = '0 0 ' + g2HeadingWidth + 'px';
+                headingCol.style.maxWidth = g2HeadingWidth + 'px';
+                sliderCol.style.flex = '1 1 0%';
+                sliderCol.style.maxWidth = 'none';
+                sliderCol.style.minWidth = '0';
+                updateArrowStates();
+                return;
+              }
+            }
+          }
+
           var homeUrl = @json(rtrim(route('front.user.detail.view', getParam()), '/'));
           var homeLabel = @json(strtolower(trim($keywords['Home'] ?? 'Home')));
           var targetNav = null;
