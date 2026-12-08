@@ -22,7 +22,15 @@
     }
 })();
 
-document.addEventListener("DOMContentLoaded", () => {
+function onDomReady(fn) {
+    if (document.readyState !== "loading") {
+        fn();
+    } else {
+        document.addEventListener("DOMContentLoaded", fn);
+    }
+}
+
+onDomReady(() => {
 
     const skeletonSections = document.querySelectorAll('.lazy');
     const sections = document.querySelectorAll('.actual-content');
@@ -678,28 +686,45 @@ document.addEventListener("DOMContentLoaded", () => {
         Image to Background Image
     ============================================*/
 
-    document.addEventListener("DOMContentLoaded", function () {
+    function applyBgImages() {
         document.querySelectorAll(".bg-img").forEach(function (el) {
             // Guard: Never apply background replacement or hide logo images
             if (el.closest('.navbar-brand') || el.closest('.brand-logo') || el.closest('.footer-logo') || el.closest('.site-logo') || el.closest('.footer-widget .navbar-brand')) {
                 return;
             }
             var parent = el.parentElement;
+            if (!parent) {
+                return;
+            }
 
-            // Add classes for blur effect and lazy loading
+            var bgSrc = el.getAttribute('data-src') || el.getAttribute('src');
+            if (bgSrc && bgSrc.indexOf('placeholder.png') === -1) {
+                if (el.getAttribute('src') !== bgSrc) {
+                    el.setAttribute('src', bgSrc);
+                }
+                parent.style.background = `url("${bgSrc}") no-repeat center bottom / cover`;
+                el.style.display = "none";
+                return;
+            }
+
+            // Add classes for blur effect and lazy loading if data-src is not yet ready
             parent.classList.add('blur-up', 'lazyload');
-
-            // Use lazysizes to handle lazy loading
             el.classList.add('lazyload');
 
-            el.addEventListener("lazyloaded", function () {
-
-                // When the image is loaded, set it as the parent's background and hide the img tag
-                parent.style.background = `url(${el.dataset.src}) no-repeat center bottom / cover`;
-                el.style.display = "none";
-            });
+            if (!el._bgListenerAttached) {
+                el._bgListenerAttached = true;
+                el.addEventListener("lazyloaded", function () {
+                    var loadedSrc = el.dataset.src || el.getAttribute('src');
+                    if (loadedSrc) {
+                        parent.style.background = `url("${loadedSrc}") no-repeat center bottom / cover`;
+                        el.style.display = "none";
+                    }
+                });
+            }
         });
-    });
+    }
+
+    onDomReady(applyBgImages);
 
     /*===========================================
         Lazyload Image
@@ -1118,7 +1143,7 @@ document.addEventListener("DOMContentLoaded", () => {
     /*============================================
         footerdescription
     ============================================*/
-    document.addEventListener('DOMContentLoaded', function () {
+    onDomReady(function () {
         const content = document.querySelector('.footer_description');
         const showMoreButton = document.querySelector('.show-more-footer');
 
